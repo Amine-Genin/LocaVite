@@ -190,7 +190,10 @@ export class SaleFormComponent implements OnInit {
         control.clearValidators();
       }
     }
-    Object.values(controls).forEach((control) => control.updateValueAndValidity());
+    Object.values(controls).forEach((control) =>
+      control.updateValueAndValidity({ emitEvent: false }),
+    );
+    this.vehicleForm.updateValueAndValidity({ emitEvent: false });
   }
 
   private updateConditionValidators(etat: SaleCondition | null): void {
@@ -199,24 +202,25 @@ export class SaleFormComponent implements OnInit {
     const owners = this.detailsForm.controls.nombreProprietaires;
 
     if (etat === 'NEW') {
-      kilometers.setValue(0);
-      kilometers.disable();
-      date.setValue(null);
-      date.disable();
+      kilometers.setValue(0, { emitEvent: false });
+      kilometers.disable({ emitEvent: false });
+      date.setValue(null, { emitEvent: false });
+      date.disable({ emitEvent: false });
       date.clearValidators();
-      owners.setValue(0);
-      owners.disable();
+      owners.setValue(0, { emitEvent: false });
+      owners.disable({ emitEvent: false });
     } else {
-      kilometers.enable();
+      kilometers.enable({ emitEvent: false });
       kilometers.setValidators([Validators.required, Validators.min(1)]);
-      date.enable();
+      date.enable({ emitEvent: false });
       date.setValidators([Validators.required]);
-      owners.enable();
+      owners.enable({ emitEvent: false });
       owners.setValidators([Validators.required, Validators.min(1)]);
     }
-    kilometers.updateValueAndValidity();
-    date.updateValueAndValidity();
-    owners.updateValueAndValidity();
+    kilometers.updateValueAndValidity({ emitEvent: false });
+    date.updateValueAndValidity({ emitEvent: false });
+    owners.updateValueAndValidity({ emitEvent: false });
+    this.detailsForm.updateValueAndValidity({ emitEvent: false });
   }
 
   onVehicleChanged(vehicleId: number): void {
