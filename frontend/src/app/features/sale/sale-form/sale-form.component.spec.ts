@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateModule } from '@ngx-translate/core';
 import { provideRouter, Router } from '@angular/router';
@@ -104,9 +104,8 @@ describe('SaleFormComponent', () => {
     );
 
     await TestBed.configureTestingModule({
-      imports: [SaleFormComponent, TranslateModule.forRoot()],
+      imports: [SaleFormComponent, NoopAnimationsModule, TranslateModule.forRoot()],
       providers: [
-        provideNoopAnimations(),
         provideRouter([]),
         { provide: VehicleService, useValue: vehicleService },
         { provide: SaleListingService, useValue: saleListingService },
@@ -119,10 +118,6 @@ describe('SaleFormComponent', () => {
     fixture = TestBed.createComponent(SaleFormComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
-
-  afterEach(() => {
-    fixture.destroy();
   });
 
   it('creates a listing from a valid existing vehicle form', () => {
