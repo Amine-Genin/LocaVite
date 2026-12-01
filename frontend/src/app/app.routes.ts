@@ -4,6 +4,15 @@ import { roleGuard } from './core/auth/role.guard';
 
 export const routes: Routes = [
   {
+    path: 'admin/maintenance',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['AGENCE', 'ADMIN'] },
+    loadComponent: () =>
+      import('./features/maintenance/admin-maintenance/admin-maintenance.component').then(
+        (m) => m.AdminMaintenanceComponent,
+      ),
+  },
+  {
     path: 'admin/pricing',
     canActivate: [authGuard, roleGuard],
     data: { roles: ['AGENCE', 'ADMIN'] },
