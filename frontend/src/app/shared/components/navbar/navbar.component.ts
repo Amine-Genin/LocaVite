@@ -22,6 +22,7 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
       ADD_VEHICLE: 'Ajouter véhicule',
       ADMIN_RESERVATIONS: 'Réservations',
       ADMIN_PAYMENTS: 'Paiements',
+      ADMIN_USERS: 'Utilisateurs',
       PROFILE: 'Mon profil',
       LOGIN: 'Connexion',
       REGISTER: 'Inscription',
@@ -39,6 +40,7 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
       ADD_VEHICLE: 'Add Vehicle',
       ADMIN_RESERVATIONS: 'Reservations',
       ADMIN_PAYMENTS: 'Payments',
+      ADMIN_USERS: 'Users',
       PROFILE: 'Profile',
       LOGIN: 'Sign in',
       REGISTER: 'Register',
@@ -56,6 +58,7 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
       ADD_VEHICLE: 'إضافة سيارة',
       ADMIN_RESERVATIONS: 'الحجوزات',
       ADMIN_PAYMENTS: 'المدفوعات',
+      ADMIN_USERS: 'المستخدمون',
       PROFILE: 'ملفي الشخصي',
       LOGIN: 'تسجيل الدخول',
       REGISTER: 'إنشاء حساب',
@@ -403,6 +406,12 @@ export class NavbarComponent {
     }
   }
 
+  readonly isAdmin = computed(() => {
+    this.auth.isLoggedIn();
+    this.auth.currentUser();
+    return this.auth.hasRole('ADMIN');
+  });
+
   readonly isAdminOrAgency = computed(() => {
     this.auth.isLoggedIn();
     this.auth.currentUser();
@@ -423,13 +432,17 @@ export class NavbarComponent {
     }
 
     if (this.isAdminOrAgency()) {
-      return [
+      const links: NavLinkItem[] = [
         { labelKey: 'NAV.ADMIN_VEHICLES', route: '/admin/vehicles', exact: true },
         { labelKey: 'NAV.ADD_VEHICLE', route: '/admin/vehicles/new', exact: true },
         { labelKey: 'NAV.ADMIN_RESERVATIONS', route: '/admin/reservations', exact: true },
         { labelKey: 'NAV.ADMIN_PAYMENTS', route: '/admin/payments', exact: true },
         { labelKey: 'NAV.CATALOGUE', route: '/vehicles', exact: false },
       ];
+      if (this.isAdmin()) {
+        links.splice(4, 0, { labelKey: 'NAV.ADMIN_USERS', route: '/admin/users', exact: true });
+      }
+      return links;
     }
 
     if (this.isClient()) {

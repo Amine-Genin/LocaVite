@@ -390,5 +390,113 @@
         "VIEW_RESERVATION": "View associated reservation"
       }
     }
+  },
+  "ADMIN_USERS": {
+    "TITLE": "User Management",
+    "SUBTITLE": "Control access, verify documents, and manage user roles across LocaVite",
+    "EXPORT_CSV": "Export CSV",
+    "REFRESH": "Refresh",
+    "STATS": {
+      "TOTAL": "Total Users",
+      "CLIENTS": "Clients",
+      "AGENCES": "Agencies",
+      "ADMINS": "Administrators",
+      "PENDING_DOCS": "Pending Verification"
+    },
+    "TABS": {
+      "ALL": "All",
+      "CLIENT": "Clients",
+      "AGENCE": "Agencies",
+      "ADMIN": "Admins"
+    },
+    "FILTERS": {
+      "SEARCH": "Search (name, email, phone)",
+      "SEARCH_PLACEHOLDER": "e.g. Fatima Alaoui, @locavite.ma, 06...",
+      "ROLE": "Role",
+      "STATUS": "Account status",
+      "DOCUMENTS": "Documents",
+      "ALL": "All",
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "DOC_VERIFIED": "Verified",
+      "DOC_PENDING": "Pending",
+      "DOC_REJECTED": "Rejected",
+      "DOC_NONE": "No documents",
+      "RESET": "Reset",
+      "APPLY": "Filter"
+    },
+    "TABLE": {
+      "USER": "User",
+      "EMAIL": "Email",
+      "PHONE": "Phone",
+      "ROLES": "Roles",
+      "STATUS": "Status",
+      "DOCUMENTS": "Documents",
+      "CREATED_AT": "Joined",
+      "ACTIONS": "Actions",
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "DELETED": "Deleted",
+      "EMPTY_TITLE": "No users found",
+      "EMPTY_DESC": "No accounts match the selected filters.",
+      "LOADING": "Loading users…"
+    },
+    "DOCS": {
+      "NONE": "None",
+      "PENDING": "Pending",
+      "VALIDATED": "Verified",
+      "REJECTED": "Rejected",
+      "PERMIS": "Driver's license",
+      "CIN": "National ID (CIN)",
+      "PASSEPORT": "Passport"
+    },
+    "ACTIONS": {
+      "VIEW_PROFILE": "View detailed profile",
+      "EDIT_ROLES": "Edit roles",
+      "ACTIVATE": "Activate account",
+      "DEACTIVATE": "Deactivate account",
+      "VERIFY_DOCS": "Verify documents",
+      "VIEW_AUDIT": "View action history",
+      "DELETE": "Delete (soft delete)"
+    },
+    "MODALS": {
+      "ROLE_TITLE": "Edit Roles",
+      "ROLE_SUBTITLE": "Select one or more roles for this user",
+      "ROLE_REQUIRED": "Please select at least one role.",
+      "SAVE": "Save",
+      "CANCEL": "Cancel",
+      "CLOSE": "Close",
+      "CONFIRM_DELETE_TITLE": "Confirm deletion",
+      "CONFIRM_DELETE_MSG": "Are you sure you want to delete {{name}}'s account? The account will be deactivated (soft delete).",
+      "CONFIRM_DELETE_BTN": "Delete",
+      "DOC_VIEWER_TITLE": "Document Verification",
+      "NO_DOCUMENTS": "This user has not uploaded any documents.",
+      "VALIDATE_DOC": "Approve",
+      "REJECT_DOC": "Reject",
+      "OPEN_NEW_TAB": "Open in new tab",
+      "ZOOM_IN": "Zoom in",
+      "ZOOM_OUT": "Zoom out",
+      "ROTATE": "Rotate",
+      "DETAIL_TITLE": "User Profile",
+      "TAB_PROFILE": "Information",
+      "TAB_DOCUMENTS": "Documents",
+      "TAB_AUDIT": "Action history",
+      "AUDIT_EMPTY": "No recorded actions for this user.",
+      "AUDIT_LOADING": "Loading history…"
+    },
+    "MESSAGES": {
+      "ROLES_UPDATED": "Roles updated successfully.",
+      "ROLES_ERROR": "Unable to update roles.",
+      "STATUS_ACTIVATED": "Account activated successfully.",
+      "STATUS_DEACTIVATED": "Account deactivated successfully.",
+      "STATUS_ERROR": "Unable to update account status.",
+      "DELETED": "Account deleted successfully.",
+      "DELETE_ERROR": "Unable to delete this user.",
+      "DOC_VALIDATED": "Document approved successfully.",
+      "DOC_REJECTED": "Document rejected.",
+      "DOC_ERROR": "Error verifying document.",
+      "LOAD_ERROR": "Error loading users.",
+      "EXPORT_EMPTY": "No users to export."
+    }
   }
 }
