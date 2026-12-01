@@ -12,8 +12,10 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 
@@ -63,5 +65,15 @@ public class AdminMaintenanceController {
     @PutMapping("/{id}/complete")
     public MaintenanceResponse complete(@PathVariable Long id) {
         return maintenanceService.complete(id);
+    }
+
+    @PostMapping(value = "/{id}/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public MaintenanceResponse uploadDocument(@PathVariable Long id, @RequestParam("file") MultipartFile file) {
+        return maintenanceService.uploadDocument(id, file);
+    }
+
+    @GetMapping("/{id}/documents/{index}")
+    public java.util.Map<String, String> getDocumentUrl(@PathVariable Long id, @PathVariable int index) {
+        return java.util.Map.of("url", maintenanceService.getDocumentUrl(id, index));
     }
 }

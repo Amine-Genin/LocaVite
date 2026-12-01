@@ -8,6 +8,9 @@ import ma.locavite.vehicle.event.MaintenanceScheduledEvent;
 import ma.locavite.vehicle.exception.VehicleNotFoundException;
 import ma.locavite.vehicle.repository.MaintenanceRepository;
 import ma.locavite.vehicle.repository.VehicleRepository;
+import ma.locavite.document.service.MinioService;
+import org.apache.tika.Tika;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,20 +21,27 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class MaintenanceService {
+    private static final long MAX_DOCUMENT_SIZE = 8L * 1024 * 1024;
+
     private final MaintenanceRepository maintenanceRepository;
     private final VehicleRepository vehicleRepository;
     private final CurrentUserService currentUser;
     private final ApplicationEventPublisher eventPublisher;
+    private final MinioService minioService;
+    private final Tika tika = new Tika();
 
     public MaintenanceService(MaintenanceRepository maintenanceRepository, VehicleRepository vehicleRepository,
-                              CurrentUserService currentUser, ApplicationEventPublisher eventPublisher) {
+                              CurrentUserService currentUser, ApplicationEventPublisher eventPublisher,
+                              MinioService minioService) {
         this.maintenanceRepository = maintenanceRepository;
         this.vehicleRepository = vehicleRepository;
         this.currentUser = currentUser;
         this.eventPublisher = eventPublisher;
+        this.minioService = minioService;
     }
 
     @Transactional
@@ -127,6 +137,47 @@ public class MaintenanceService {
         vehicleRepository.save(vehicle);
         syncVehicleStatus(saved);
         return toResponse(saved);
+    }
+
+    @Transactional
+    public MaintenanceResponse uploadDocument(Long id, MultipartFile file) {
+        Maintenance maintenance = maintenanceRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Maintenance introuvable"));
+        manageableVehicle(maintenance.getVehicleId());
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("Le fichier est obligatoire");
+        }
+        if (file.getSize() > MAX_DOCUMENT_SIZE) {
+            throw new IllegalArgumentException("Le fichier ne doit pas dépasser 8 Mo");
+        }
+
+        try {
+            byte[] content = file.getBytes();
+            String contentType = tika.detect(content);
+            if (!List.of("application/pdf", "image/jpeg", "image/png").contains(contentType)) {
+                throw new IllegalArgumentException("Formats autorisés : PDF, JPG et PNG");
+            }
+            String path = "maintenances/" + id + "/" + UUID.randomUUID();
+            minioService.putObject(path, new java.io.ByteArrayInputStream(content), content.length, contentType);
+            String existing = maintenance.getDocuments();
+            maintenance.setDocuments(existing == null || existing.isBlank() ? path : existing + "," + path);
+            return toResponse(maintenanceRepository.save(maintenance));
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("Impossible de lire le document téléversé", e);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public String getDocumentUrl(Long id, int index) {
+        Maintenance maintenance = maintenanceRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Maintenance introuvable"));
+        manageableVehicle(maintenance.getVehicleId());
+        List<String> documents = maintenance.getDocuments() == null || maintenance.getDocuments().isBlank()
+                ? List.of() : Arrays.asList(maintenance.getDocuments().split(","));
+        if (index < 0 || index >= documents.size()) {
+            throw new IllegalArgumentException("Document introuvable");
+        }
+        return minioService.getPresignedUrl(documents.get(index));
     }
 
     public boolean overlaps(Long vehicleId, LocalDate dateDebut, LocalDate dateFin) {

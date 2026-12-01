@@ -1,0 +1,237 @@
+<main class="maintenance-page container" data-testid="admin-maintenance-page">
+  <header class="page-header">
+    <div>
+      <h1>Gestion des maintenances</h1>
+      <p>Planifiez les interventions et suivez leur impact sur votre flotte.</p>
+    </div>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      (click)="openForm()"
+      data-testid="new-maintenance"
+    >
+      <mat-icon>add</mat-icon> Nouvelle maintenance
+    </button>
+  </header>
+
+  <app-maintenance-alerts
+    [upcomingCount]="alerts().upcoming"
+    [inspectionCount]="alerts().inspections"
+    [overdueCount]="alerts().overdue"
+  ></app-maintenance-alerts>
+
+  <section class="summary-grid" aria-label="Statistiques maintenance">
+    <article class="summary-card">
+      <span>Coût total ce mois</span>
+      <strong data-testid="monthly-maintenance-cost"
+        >{{ monthlyCost() | number: '1.2-2' }} MAD</strong
+      >
+    </article>
+    @for (item of costsByVehicle(); track item.vehicleId) {
+      <article class="summary-card">
+        <span>{{ item.vehicle }}</span>
+        <strong>{{ item.cost | number: '1.2-2' }} MAD</strong>
+      </article>
+    }
+  </section>
+
+  <section class="controls">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Statut</mat-label>
+      <mat-select
+        [ngModel]="statusFilter()"
+        (ngModelChange)="statusFilter.set($event)"
+        data-testid="filter-status"
+      >
+        <mat-option value="">Tous</mat-option>
+        @for (status of statuses; track status) {
+          <mat-option [value]="status">{{ statusLabels[status] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Type</mat-label>
+      <mat-select
+        [ngModel]="typeFilter()"
+        (ngModelChange)="typeFilter.set($event)"
+        data-testid="filter-type"
+      >
+        <mat-option value="">Tous</mat-option>
+        @for (type of types; track type) {
+          <mat-option [value]="type">{{ typeLabels[type] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Véhicule</mat-label>
+      <mat-select
+        [ngModel]="vehicleFilter()"
+        (ngModelChange)="vehicleFilter.set($event)"
+        data-testid="filter-vehicle"
+      >
+        <mat-option value="">Tous</mat-option>
+        @for (vehicle of vehicles(); track vehicle.id) {
+          <mat-option [value]="vehicle.id"
+            >{{ vehicle.marque }} {{ vehicle.modele }} · {{ vehicle.matricule }}</mat-option
+          >
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>À partir du</mat-label
+      ><input
+        matInput
+        type="date"
+        [ngModel]="startFilter()"
+        (ngModelChange)="startFilter.set($event)"
+      />
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Jusqu’au</mat-label
+      ><input
+        matInput
+        type="date"
+        [ngModel]="endFilter()"
+        (ngModelChange)="endFilter.set($event)"
+      />
+    </mat-form-field>
+    <button mat-button type="button" (click)="clearFilters()" data-testid="clear-filters">
+      Effacer les filtres
+    </button>
+    <div class="view-switch" role="group" aria-label="Vue maintenance">
+      <button
+        mat-stroked-button
+        type="button"
+        [class.active]="view() === 'table'"
+        (click)="setView('table')"
+        data-testid="view-list"
+      >
+        <mat-icon>table_rows</mat-icon> Liste
+      </button>
+      <button
+        mat-stroked-button
+        type="button"
+        [class.active]="view() === 'calendar'"
+        (click)="setView('calendar')"
+        data-testid="view-calendar"
+      >
+        <mat-icon>calendar_month</mat-icon> Calendrier
+      </button>
+    </div>
+  </section>
+
+  @if (loading()) {
+    <div class="state-card" data-testid="maintenance-loading">
+      <mat-spinner diameter="38"></mat-spinner><span>Chargement…</span>
+    </div>
+  } @else if (error()) {
+    <div class="state-card error" data-testid="maintenance-error">
+      <mat-icon>error_outline</mat-icon><span>Chargement des maintenances impossible.</span>
+      <button mat-stroked-button type="button" (click)="loadAll()">Réessayer</button>
+    </div>
+  } @else if (view() === 'calendar') {
+    <app-maintenance-calendar
+      [maintenances]="filteredMaintenances()"
+      [vehicleNames]="vehicleNames()"
+    ></app-maintenance-calendar>
+  } @else {
+    <section class="table-card">
+      <div class="table-scroll">
+        <table mat-table [dataSource]="filteredMaintenances()" data-testid="maintenance-table">
+          <ng-container matColumnDef="vehicle">
+            <th mat-header-cell *matHeaderCellDef>Véhicule</th>
+            <td mat-cell *matCellDef="let item">{{ vehicleName(item.vehicleId) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef>Type</th>
+            <td mat-cell *matCellDef="let item">{{ typeLabel(item.type) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="dates">
+            <th mat-header-cell *matHeaderCellDef>Dates</th>
+            <td mat-cell *matCellDef="let item">
+              {{ item.dateDebut | date: 'dd/MM/yyyy' }} –
+              {{ item.dateFin ? (item.dateFin | date: 'dd/MM/yyyy') : '—' }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="cost">
+            <th mat-header-cell *matHeaderCellDef>Coût</th>
+            <td mat-cell *matCellDef="let item">
+              {{
+                item.cout === null || item.cout === undefined
+                  ? '—'
+                  : (item.cout | number: '1.2-2') + ' MAD'
+              }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Statut</th>
+            <td mat-cell *matCellDef="let item">
+              <span class="status-pill status-{{ item.statut.toLowerCase() }}">{{
+                statusLabel(item.statut)
+              }}</span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let item">
+              <button
+                mat-icon-button
+                type="button"
+                aria-label="Modifier"
+                (click)="openForm(item)"
+                data-testid="edit-maintenance"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+              @if (item.statut === 'PLANNED' || item.statut === 'IN_PROGRESS') {
+                <button
+                  mat-icon-button
+                  type="button"
+                  aria-label="Compléter"
+                  (click)="complete(item)"
+                  data-testid="complete-maintenance"
+                >
+                  <mat-icon>task_alt</mat-icon>
+                </button>
+                <button
+                  mat-icon-button
+                  type="button"
+                  aria-label="Annuler"
+                  (click)="cancel(item)"
+                  data-testid="cancel-maintenance"
+                >
+                  <mat-icon>event_busy</mat-icon>
+                </button>
+              }
+              @if (item.documents?.length) {
+                @for (document of item.documents; track $index) {
+                  <button
+                    mat-icon-button
+                    type="button"
+                    [attr.aria-label]="'Voir le document ' + ($index + 1)"
+                    (click)="viewDocument(item, $index)"
+                    data-testid="view-maintenance-document"
+                  >
+                    <mat-icon>description</mat-icon>
+                  </button>
+                }
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: columns"
+            [attr.data-testid]="'maintenance-row-' + row.id"
+          ></tr>
+          <tr class="mat-mdc-row" *matNoDataRow>
+            <td class="mat-mdc-cell empty-cell" [attr.colspan]="columns.length">
+              Aucune maintenance ne correspond aux filtres.
+            </td>
+          </tr>
+        </table>
+      </div>
+    </section>
+  }
+</main>

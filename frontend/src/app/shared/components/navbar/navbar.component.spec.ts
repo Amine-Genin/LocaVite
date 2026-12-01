@@ -74,6 +74,7 @@ describe('NavbarComponent', () => {
       '/admin/reservations',
       '/admin/payments',
       '/admin/pricing',
+      '/admin/maintenance',
       '/vehicles',
       '/sale',
     ]);
