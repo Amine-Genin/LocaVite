@@ -237,6 +237,9 @@ class MochawesomeReporter {
 
     runner.on('fail', (test, err) => {
       this.recordTest(test, 'failed', err);
+      const title = typeof test.fullTitle === 'function' ? test.fullTitle() : test.title;
+      console.error(`[cypress] FAILED: ${title}`);
+      console.error(err?.stack || err?.message || 'No failure details were provided.');
     });
 
     runner.on('pending', (test) => {

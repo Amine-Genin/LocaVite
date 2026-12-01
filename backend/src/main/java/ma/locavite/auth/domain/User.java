@@ -45,8 +45,11 @@ public class User implements UserDetails {
     @Column(name = "notification_opt_in")
     private Boolean notificationOptIn = Boolean.TRUE;
 
-    @Column(name = "actif", nullable = false)
-    private boolean actif = true;
+    @Column(nullable = false)
+    private Boolean active = Boolean.TRUE;
+
+    @Column(nullable = false)
+    private Boolean deleted = Boolean.FALSE;
 
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
@@ -185,29 +188,20 @@ public class User implements UserDetails {
         this.notificationOptIn = notificationOptIn != null ? notificationOptIn : Boolean.TRUE;
     }
 
-    public boolean isNotificationOptedIn() {
-        return Boolean.TRUE.equals(this.notificationOptIn)
-                && this.preferenceNotification != null
-                && this.preferenceNotification != NotificationPreference.NONE;
+    public Boolean getActive() {
+        return active != null ? active : Boolean.TRUE;
     }
 
-    public void optOutNotifications() {
-        this.notificationOptIn = false;
-        this.preferenceNotification = NotificationPreference.NONE;
+    public void setActive(Boolean active) {
+        this.active = active != null ? active : Boolean.TRUE;
     }
 
-    public void optInNotifications(NotificationPreference preference) {
-        this.notificationOptIn = true;
-        this.preferenceNotification = (preference != null && preference != NotificationPreference.NONE)
-                ? preference : NotificationPreference.SMS;
+    public Boolean getDeleted() {
+        return deleted != null ? deleted : Boolean.FALSE;
     }
 
-    public boolean isActif() {
-        return actif;
-    }
-
-    public void setActif(boolean actif) {
-        this.actif = actif;
+    public void setDeleted(Boolean deleted) {
+        this.deleted = deleted != null ? deleted : Boolean.FALSE;
     }
 
     public LocalDateTime getDeletedAt() {
@@ -226,6 +220,23 @@ public class User implements UserDetails {
         this.lastLoginAt = lastLoginAt;
     }
 
+    public boolean isNotificationOptedIn() {
+        return Boolean.TRUE.equals(this.notificationOptIn)
+                && this.preferenceNotification != null
+                && this.preferenceNotification != NotificationPreference.NONE;
+    }
+
+    public void optOutNotifications() {
+        this.notificationOptIn = false;
+        this.preferenceNotification = NotificationPreference.NONE;
+    }
+
+    public void optInNotifications(NotificationPreference preference) {
+        this.notificationOptIn = true;
+        this.preferenceNotification = (preference != null && preference != NotificationPreference.NONE)
+                ? preference : NotificationPreference.SMS;
+    }
+
     public static UserBuilder builder() {
         return new UserBuilder();
     }
@@ -240,6 +251,9 @@ public class User implements UserDetails {
         private Set<Role> roles = new HashSet<>();
         private NotificationPreference preferenceNotification = NotificationPreference.SMS;
         private Boolean notificationOptIn = Boolean.TRUE;
+        private Boolean active = Boolean.TRUE;
+        private Boolean deleted = Boolean.FALSE;
+        private LocalDateTime deletedAt;
         private LocalDateTime createdAt;
         private LocalDateTime updatedAt;
 
@@ -293,6 +307,21 @@ public class User implements UserDetails {
             return this;
         }
 
+        public UserBuilder active(Boolean active) {
+            this.active = active;
+            return this;
+        }
+
+        public UserBuilder deleted(Boolean deleted) {
+            this.deleted = deleted;
+            return this;
+        }
+
+        public UserBuilder deletedAt(LocalDateTime deletedAt) {
+            this.deletedAt = deletedAt;
+            return this;
+        }
+
         public UserBuilder createdAt(LocalDateTime createdAt) {
             this.createdAt = createdAt;
             return this;
@@ -304,7 +333,11 @@ public class User implements UserDetails {
         }
 
         public User build() {
-            return new User(id, nom, prenom, email, telephone, password, roles, preferenceNotification, notificationOptIn, createdAt, updatedAt);
+            User user = new User(id, nom, prenom, email, telephone, password, roles, preferenceNotification, notificationOptIn, createdAt, updatedAt);
+            user.setActive(active);
+            user.setDeleted(deleted);
+            user.setDeletedAt(deletedAt);
+            return user;
         }
     }
 
@@ -340,7 +373,7 @@ public class User implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return actif && deletedAt == null;
+        return !Boolean.FALSE.equals(active) && !Boolean.TRUE.equals(deleted);
     }
 
     @Override

@@ -1,32 +1,34 @@
 package ma.locavite.admin.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import ma.locavite.admin.dto.AdminUserResponse;
-import ma.locavite.admin.dto.AdminUserUpdateRequest;
-import ma.locavite.admin.dto.UserActionLogResponse;
+import ma.locavite.admin.dto.AdminUserStatsResponse;
+import ma.locavite.admin.dto.AuditLogResponse;
+import ma.locavite.admin.dto.UpdateUserStatusRequest;
 import ma.locavite.admin.service.AdminUserService;
+import ma.locavite.auth.dto.UserResponse;
 import ma.locavite.document.dto.DocumentResponse;
-import ma.locavite.document.dto.VerifyDocumentRequest;
 import ma.locavite.user.dto.AssignRolesRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
 import java.util.List;
-import java.util.Locale;
 
 @RestController
 @RequestMapping("/api/admin/users")
-@Tag(name = "Users", description = "Endpoints d'administration des utilisateurs et attribution des rôles")
+@Tag(name = "Users", description = "Endpoints d'administration des utilisateurs, rôles, statuts, documents et audit")
 @SecurityRequirement(name = "BearerAuth")
-@PreAuthorize("hasRole('ADMIN')")
 public class AdminUserController {
 
     private final AdminUserService adminUserService;
@@ -36,93 +38,92 @@ public class AdminUserController {
     }
 
     @GetMapping
-    @Operation(summary = "Lister et filtrer les utilisateurs")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Lister les utilisateurs (ADMIN)", description = "Retourne la liste paginée et filtrée des utilisateurs sans exposer les mots de passe.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste paginée des utilisateurs récupérée"),
+            @ApiResponse(responseCode = "401", description = "Non authentifié", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès interdit (rôle ADMIN requis)", content = @Content)
+    })
     public ResponseEntity<Page<AdminUserResponse>> getUsers(
+            @RequestParam(required = false) String search,
             @RequestParam(required = false) String role,
             @RequestParam(required = false) String status,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo,
-            @RequestParam(required = false) Boolean documentsVerified,
-            @RequestParam(required = false) String search,
-            Pageable pageable
-    ) {
-        return ResponseEntity.ok(adminUserService.getUsers(
-                role, parseStatus(status), dateFrom, dateTo, documentsVerified, search, pageable));
+            @RequestParam(required = false) String documentStatus,
+            @RequestParam(required = false, defaultValue = "false") boolean includeDeleted,
+            @Parameter(description = "Paramètres de pagination (page, size, sort)") Pageable pageable) {
+        return ResponseEntity.ok(
+                adminUserService.searchUsers(search, role, status, documentStatus, includeDeleted, pageable));
+    }
+
+    @GetMapping("/stats")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Statistiques utilisateurs (ADMIN)", description = "Retourne les compteurs globaux par rôle et documents en attente de vérification.")
+    public ResponseEntity<AdminUserStatsResponse> getStats() {
+        return ResponseEntity.ok(adminUserService.getStats());
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Consulter le détail et les statistiques d'un utilisateur")
-    public ResponseEntity<AdminUserResponse> getUser(@PathVariable Long id) {
-        return ResponseEntity.ok(adminUserService.getUser(id));
-    }
-
-    @PutMapping("/{id}")
-    @Operation(summary = "Modifier les informations d'un utilisateur")
-    public ResponseEntity<AdminUserResponse> updateUser(
-            @PathVariable Long id,
-            @Valid @RequestBody AdminUserUpdateRequest request
-    ) {
-        return ResponseEntity.ok(adminUserService.updateUser(id, request));
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Détail d'un utilisateur (ADMIN)", description = "Retourne le profil complet d'un utilisateur avec ses documents.")
+    public ResponseEntity<AdminUserResponse> getUserById(@PathVariable Long id) {
+        return ResponseEntity.ok(adminUserService.getUserById(id));
     }
 
     @PutMapping("/{id}/roles")
-    @Operation(summary = "Modifier les rôles d'un utilisateur")
-    public ResponseEntity<AdminUserResponse> assignRoles(
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Attribuer des rôles à un utilisateur (ADMIN)", description = "Modifie l'ensemble des rôles attribués à un utilisateur (CLIENT, AGENCE, ADMIN). Un administrateur ne peut pas se retirer lui-même le rôle ADMIN.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Rôles mis à jour avec succès",
+                    content = @Content(schema = @Schema(implementation = UserResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Rôle invalide ou tentative d'auto-rétrogradation de l'administrateur", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Non authentifié", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Accès interdit (rôle ADMIN requis)", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Utilisateur introuvable", content = @Content)
+    })
+    public ResponseEntity<UserResponse> assignRoles(
+            @Parameter(description = "Identifiant de l'utilisateur cible", required = true) @PathVariable Long id,
+            @Valid @RequestBody AssignRolesRequest request) {
+        return ResponseEntity.ok(adminUserService.assignRoles(id, request.getRoles()));
+    }
+
+    @PatchMapping("/{id}/status")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Activer ou désactiver un utilisateur (ADMIN)")
+    public ResponseEntity<AdminUserResponse> updateStatus(
             @PathVariable Long id,
-            @Valid @RequestBody AssignRolesRequest request
-    ) {
-        return ResponseEntity.ok(adminUserService.changeRoles(id, request.getRoles()));
+            @Valid @RequestBody UpdateUserStatusRequest request) {
+        return ResponseEntity.ok(adminUserService.updateUserStatus(id, Boolean.TRUE.equals(request.active())));
     }
 
-    @PutMapping("/{id}/activate")
-    @Operation(summary = "Réactiver un compte utilisateur")
-    public ResponseEntity<AdminUserResponse> activate(@PathVariable Long id) {
-        return ResponseEntity.ok(adminUserService.setActive(id, true));
-    }
-
-    @PutMapping("/{id}/deactivate")
-    @Operation(summary = "Désactiver un compte utilisateur")
-    public ResponseEntity<AdminUserResponse> deactivate(@PathVariable Long id) {
-        return ResponseEntity.ok(adminUserService.setActive(id, false));
+    @PutMapping("/{id}/status")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Activer ou désactiver un utilisateur via PUT (ADMIN)")
+    public ResponseEntity<AdminUserResponse> updateStatusPut(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateUserStatusRequest request) {
+        return ResponseEntity.ok(adminUserService.updateUserStatus(id, Boolean.TRUE.equals(request.active())));
     }
 
     @DeleteMapping("/{id}")
-    @Operation(summary = "Supprimer logiquement un utilisateur")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Supprimer logiquement un utilisateur (ADMIN)")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
-        adminUserService.softDelete(id);
+        adminUserService.softDeleteUser(id);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{id}/documents")
-    @Operation(summary = "Consulter les documents d'un utilisateur")
-    public ResponseEntity<List<DocumentResponse>> getDocuments(@PathVariable Long id) {
-        return ResponseEntity.ok(adminUserService.getDocuments(id));
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Lister les documents d'un utilisateur (ADMIN)")
+    public ResponseEntity<List<DocumentResponse>> getUserDocuments(@PathVariable Long id) {
+        return ResponseEntity.ok(adminUserService.getUserDocuments(id));
     }
 
-    @PutMapping("/{id}/documents/{docId}/verify")
-    @Operation(summary = "Vérifier un document appartenant à l'utilisateur")
-    public ResponseEntity<DocumentResponse> verifyDocument(
-            @PathVariable Long id,
-            @PathVariable Long docId,
-            @Valid @RequestBody VerifyDocumentRequest request
-    ) {
-        return ResponseEntity.ok(adminUserService.verifyDocument(id, docId, request));
-    }
-
-    @GetMapping("/{id}/history")
-    @Operation(summary = "Consulter l'historique des actions sur un utilisateur")
-    public ResponseEntity<List<UserActionLogResponse>> getActionHistory(@PathVariable Long id) {
-        return ResponseEntity.ok(adminUserService.getActionHistory(id));
-    }
-
-    private Boolean parseStatus(String status) {
-        if (status == null || status.isBlank()) {
-            return null;
-        }
-        return switch (status.trim().toUpperCase(Locale.ROOT)) {
-            case "ACTIVE", "ACTIF", "TRUE" -> true;
-            case "INACTIVE", "INACTIF", "FALSE" -> false;
-            default -> throw new IllegalArgumentException("Le statut doit être ACTIVE ou INACTIVE");
-        };
+    @GetMapping("/{id}/audit")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Historique d'audit d'un utilisateur (ADMIN)")
+    public ResponseEntity<List<AuditLogResponse>> getUserAuditHistory(@PathVariable Long id) {
+        return ResponseEntity.ok(adminUserService.getUserAuditHistory(id));
     }
 }

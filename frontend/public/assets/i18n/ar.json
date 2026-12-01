@@ -546,5 +546,113 @@
         "VIEW_RESERVATION": "عرض الحجز المرتبط"
       }
     }
+  },
+  "ADMIN_USERS": {
+    "TITLE": "إدارة المستخدمين",
+    "SUBTITLE": "التحكم في الصلاحيات والتحقق من الوثائق وإدارة أدوار الحسابات",
+    "EXPORT_CSV": "تصدير CSV",
+    "REFRESH": "تحديث",
+    "STATS": {
+      "TOTAL": "إجمالي المستخدمين",
+      "CLIENTS": "الزبناء",
+      "AGENCES": "الوكالات",
+      "ADMINS": "المشرفون",
+      "PENDING_DOCS": "قيد التحقق"
+    },
+    "TABS": {
+      "ALL": "الكل",
+      "CLIENT": "الزبناء",
+      "AGENCE": "الوكالات",
+      "ADMIN": "المشرفون"
+    },
+    "FILTERS": {
+      "SEARCH": "بحث (الاسم، البريد، الهاتف)",
+      "SEARCH_PLACEHOLDER": "مثال: فاطمة، @locavite.ma، 06...",
+      "ROLE": "الدور",
+      "STATUS": "حالة الحساب",
+      "DOCUMENTS": "الوثائق",
+      "ALL": "الكل",
+      "ACTIVE": "نشط",
+      "INACTIVE": "معطل",
+      "DOC_VERIFIED": "موثقة",
+      "DOC_PENDING": "قيد الانتظار",
+      "DOC_REJECTED": "مرفوضة",
+      "DOC_NONE": "بدون وثائق",
+      "RESET": "إعادة تعيين",
+      "APPLY": "تصفية"
+    },
+    "TABLE": {
+      "USER": "المستخدم",
+      "EMAIL": "البريد الإلكتروني",
+      "PHONE": "الهاتف",
+      "ROLES": "الأدوار",
+      "STATUS": "الحالة",
+      "DOCUMENTS": "الوثائق",
+      "CREATED_AT": "تاريخ التسجيل",
+      "ACTIONS": "الإجراءات",
+      "ACTIVE": "نشط",
+      "INACTIVE": "معطل",
+      "DELETED": "محذوف",
+      "EMPTY_TITLE": "لم يتم العثور على مستخدمين",
+      "EMPTY_DESC": "لا يوجد أي حساب يطابق معايير البحث المحددة.",
+      "LOADING": "جاري تحميل المستخدمين…"
+    },
+    "DOCS": {
+      "NONE": "لا يوجد",
+      "PENDING": "قيد الانتظار",
+      "VALIDATED": "موثقة",
+      "REJECTED": "مرفوضة",
+      "PERMIS": "رخصة السياقة",
+      "CIN": "البطاقة الوطنية",
+      "PASSEPORT": "جواز السفر"
+    },
+    "ACTIONS": {
+      "VIEW_PROFILE": "عرض الملف التفصيلي",
+      "EDIT_ROLES": "تعديل الأدوار",
+      "ACTIVATE": "تفعيل الحساب",
+      "DEACTIVATE": "تعطيل الحساب",
+      "VERIFY_DOCS": "التحقق من الوثائق",
+      "VIEW_AUDIT": "عرض سجل الأنشطة",
+      "DELETE": "حذف الحساب"
+    },
+    "MODALS": {
+      "ROLE_TITLE": "تعديل الأدوار",
+      "ROLE_SUBTITLE": "اختر دوراً واحداً أو أكثر لهذا المستخدم",
+      "ROLE_REQUIRED": "يرجى اختيار دور واحد على الأقل.",
+      "SAVE": "حفظ",
+      "CANCEL": "إلغاء",
+      "CLOSE": "إغلاق",
+      "CONFIRM_DELETE_TITLE": "تأكيد الحذف",
+      "CONFIRM_DELETE_MSG": "هل تريد حقاً حذف حساب {{name}}؟ سيتم تعطيل الحساب.",
+      "CONFIRM_DELETE_BTN": "حذف",
+      "DOC_VIEWER_TITLE": "التحقق من الوثائق",
+      "NO_DOCUMENTS": "لم يقم هذا المستخدم برفع أي وثائق.",
+      "VALIDATE_DOC": "مصادقة",
+      "REJECT_DOC": "رفض",
+      "OPEN_NEW_TAB": "فتح في نافذة جديدة",
+      "ZOOM_IN": "تكبير",
+      "ZOOM_OUT": "تصغير",
+      "ROTATE": "تدوير",
+      "DETAIL_TITLE": "ملف المستخدم",
+      "TAB_PROFILE": "المعلومات",
+      "TAB_DOCUMENTS": "الوثائق",
+      "TAB_AUDIT": "سجل الأنشطة",
+      "AUDIT_EMPTY": "لا توجد أنشطة مسجلة لهذا المستخدم.",
+      "AUDIT_LOADING": "جاري تحميل السجل…"
+    },
+    "MESSAGES": {
+      "ROLES_UPDATED": "تم تحديث الأدوار بنجاح.",
+      "ROLES_ERROR": "تعذر تعديل الأدوار.",
+      "STATUS_ACTIVATED": "تم تفعيل الحساب بنجاح.",
+      "STATUS_DEACTIVATED": "تم تعطيل الحساب بنجاح.",
+      "STATUS_ERROR": "تعذر تحديث حالة الحساب.",
+      "DELETED": "تم حذف الحساب بنجاح.",
+      "DELETE_ERROR": "تعذر حذف هذا المستخدم.",
+      "DOC_VALIDATED": "تمت المصادقة على الوثيقة بنجاح.",
+      "DOC_REJECTED": "تم رفض الوثيقة.",
+      "DOC_ERROR": "حدث خطأ أثناء التحقق من الوثيقة.",
+      "LOAD_ERROR": "حدث خطأ أثناء تحميل المستخدمين.",
+      "EXPORT_EMPTY": "لا يوجد مستخدمون للتصدير."
+    }
   }
 }

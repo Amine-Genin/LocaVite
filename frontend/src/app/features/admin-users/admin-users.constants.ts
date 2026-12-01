@@ -1,0 +1,122 @@
+import { TranslateService } from '@ngx-translate/core';
+
+export const ADMIN_USERS_FALLBACK_FR = {
+  ADMIN_USERS: {
+    TITLE: 'Gestion des utilisateurs',
+    SUBTITLE: 'Contrôlez les accès, vérifiez les documents et gérez les rôles des comptes LocaVite',
+    EXPORT_CSV: 'Exporter CSV',
+    REFRESH: 'Actualiser',
+    STATS: {
+      TOTAL: 'Total utilisateurs',
+      CLIENTS: 'Clients',
+      AGENCES: 'Agences',
+      ADMINS: 'Administrateurs',
+      PENDING_DOCS: 'Vérifications en attente',
+    },
+    TABS: {
+      ALL: 'Tous',
+      CLIENT: 'Clients',
+      AGENCE: 'Agences',
+      ADMIN: 'Admins',
+    },
+    FILTERS: {
+      SEARCH: 'Rechercher (nom, e-mail, téléphone)',
+      SEARCH_PLACEHOLDER: 'Ex: Fatima Alaoui, @locavite.ma, 06...',
+      ROLE: 'Rôle',
+      STATUS: 'Statut du compte',
+      DOCUMENTS: 'Documents',
+      ALL: 'Tous',
+      ACTIVE: 'Actif',
+      INACTIVE: 'Inactif',
+      DOC_VERIFIED: 'Vérifiés',
+      DOC_PENDING: 'En attente',
+      DOC_REJECTED: 'Rejetés',
+      DOC_NONE: 'Aucun document',
+      RESET: 'Réinitialiser',
+      APPLY: 'Filtrer',
+    },
+    TABLE: {
+      USER: 'Utilisateur',
+      EMAIL: 'E-mail',
+      PHONE: 'Téléphone',
+      ROLES: 'Rôles',
+      STATUS: 'Statut',
+      DOCUMENTS: 'Documents',
+      CREATED_AT: 'Inscrit le',
+      ACTIONS: 'Actions',
+      ACTIVE: 'Actif',
+      INACTIVE: 'Inactif',
+      DELETED: 'Supprimé',
+      EMPTY_TITLE: 'Aucun utilisateur trouvé',
+      EMPTY_DESC: 'Aucun compte ne correspond aux filtres sélectionnés.',
+      LOADING: 'Chargement des utilisateurs…',
+    },
+    DOCS: {
+      NONE: 'Aucun',
+      PENDING: 'En attente',
+      VALIDATED: 'Vérifiés',
+      REJECTED: 'Rejetés',
+      PERMIS: 'Permis de conduire',
+      CIN: 'CIN',
+      PASSEPORT: 'Passeport',
+    },
+    ACTIONS: {
+      VIEW_PROFILE: 'Voir le profil détaillé',
+      EDIT_ROLES: 'Modifier les rôles',
+      ACTIVATE: 'Activer le compte',
+      DEACTIVATE: 'Désactiver le compte',
+      VERIFY_DOCS: 'Vérifier les documents',
+      VIEW_AUDIT: "Voir l'historique des actions",
+      DELETE: 'Supprimer (soft delete)',
+    },
+    MODALS: {
+      ROLE_TITLE: 'Modifier les rôles',
+      ROLE_SUBTITLE: 'Sélectionnez un ou plusieurs rôles pour cet utilisateur',
+      ROLE_REQUIRED: 'Veuillez sélectionner au moins un rôle.',
+      SAVE: 'Enregistrer',
+      CANCEL: 'Annuler',
+      CLOSE: 'Fermer',
+      CONFIRM_DELETE_TITLE: 'Confirmer la suppression',
+      CONFIRM_DELETE_MSG: 'Voulez-vous vraiment supprimer le compte de {{name}} ? Le compte sera désactivé (suppression logique).',
+      CONFIRM_DELETE_BTN: 'Supprimer',
+      DOC_VIEWER_TITLE: 'Vérification des documents',
+      NO_DOCUMENTS: 'Cet utilisateur n’a téléversé aucun document.',
+      VALIDATE_DOC: 'Valider',
+      REJECT_DOC: 'Rejeter',
+      OPEN_NEW_TAB: 'Ouvrir dans un nouvel onglet',
+      ZOOM_IN: 'Zoom +',
+      ZOOM_OUT: 'Zoom -',
+      ROTATE: 'Pivoter',
+      DETAIL_TITLE: 'Profil utilisateur',
+      TAB_PROFILE: 'Informations',
+      TAB_DOCUMENTS: 'Documents',
+      TAB_AUDIT: "Historique d'actions",
+      AUDIT_EMPTY: 'Aucune action enregistrée pour cet utilisateur.',
+      AUDIT_LOADING: "Chargement de l'historique…",
+    },
+    MESSAGES: {
+      ROLES_UPDATED: 'Rôles mis à jour avec succès.',
+      ROLES_ERROR: 'Impossible de modifier les rôles.',
+      STATUS_ACTIVATED: 'Compte activé avec succès.',
+      STATUS_DEACTIVATED: 'Compte désactivé avec succès.',
+      STATUS_ERROR: 'Impossible de modifier le statut du compte.',
+      DELETED: 'Compte supprimé avec succès.',
+      DELETE_ERROR: 'Impossible de supprimer cet utilisateur.',
+      DOC_VALIDATED: 'Document validé avec succès.',
+      DOC_REJECTED: 'Document rejeté.',
+      DOC_ERROR: 'Erreur lors de la vérification du document.',
+      LOAD_ERROR: 'Erreur lors du chargement des utilisateurs.',
+      EXPORT_EMPTY: 'Aucun utilisateur à exporter.',
+    },
+  },
+};
+
+export function setupAdminUsersFallbackTranslations(translate?: TranslateService | null): void {
+  if (!translate) return;
+  if (translate.instant('ADMIN_USERS.TITLE') === 'ADMIN_USERS.TITLE') {
+    translate.setTranslation('fr', ADMIN_USERS_FALLBACK_FR, true);
+    if (!translate.currentLang) {
+      translate.use('fr');
+    }
+  }
+}

@@ -10,6 +10,15 @@ import { ReservationService } from './services/reservation.service';
 import { VehicleService } from '../vehicles/services/vehicle.service';
 import { Reservation, ReservationPageResponse } from './models/reservation.model';
 
+const isoDaysFromToday = (offsetDays: number): string => {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+
 describe('MyReservationsComponent', () => {
   let component: MyReservationsComponent;
   let fixture: ComponentFixture<MyReservationsComponent>;
@@ -19,19 +28,13 @@ describe('MyReservationsComponent', () => {
   let dialogSpy: jasmine.SpyObj<MatDialog>;
   let router: Router;
 
-  const getRelativeDate = (days: number): string => {
-    const d = new Date();
-    d.setUTCDate(d.getUTCDate() + days);
-    return d.toISOString().split('T')[0];
-  };
-
   const mockReservations: Reservation[] = [
     {
       id: 1,
       code: 'LV-UPCOMING1',
       statut: 'PENDING',
-      dateDebut: getRelativeDate(2),
-      dateFin: getRelativeDate(7),
+      dateDebut: isoDaysFromToday(5),
+      dateFin: isoDaysFromToday(10),
       prixTotal: 1200,
       vehicleId: 10,
     },
@@ -39,8 +42,8 @@ describe('MyReservationsComponent', () => {
       id: 2,
       code: 'LV-ACTIVE1',
       statut: 'ACTIVE',
-      dateDebut: getRelativeDate(-2),
-      dateFin: getRelativeDate(3),
+      dateDebut: isoDaysFromToday(-2),
+      dateFin: isoDaysFromToday(3),
       prixTotal: 2500,
       vehicleId: 11,
     },
@@ -48,8 +51,8 @@ describe('MyReservationsComponent', () => {
       id: 3,
       code: 'LV-COMPLETED1',
       statut: 'COMPLETED',
-      dateDebut: getRelativeDate(-30),
-      dateFin: getRelativeDate(-25),
+      dateDebut: isoDaysFromToday(-30),
+      dateFin: isoDaysFromToday(-25),
       prixTotal: 900,
       vehicleId: 10,
     },
@@ -57,8 +60,8 @@ describe('MyReservationsComponent', () => {
       id: 4,
       code: 'LV-CANCELLED1',
       statut: 'CANCELLED',
-      dateDebut: getRelativeDate(-15),
-      dateFin: getRelativeDate(-10),
+      dateDebut: isoDaysFromToday(-20),
+      dateFin: isoDaysFromToday(-18),
       prixTotal: 600,
       vehicleId: 12,
     },

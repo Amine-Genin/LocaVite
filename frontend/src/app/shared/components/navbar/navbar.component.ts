@@ -25,6 +25,7 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
       ADD_SALE: 'Publier une annonce',
       ADMIN_RESERVATIONS: 'Réservations',
       ADMIN_PAYMENTS: 'Paiements',
+      ADMIN_USERS: 'Utilisateurs',
       ADMIN_PRICING: 'Tarifs',
       ADMIN_MAINTENANCE: 'Maintenances',
       PROFILE: 'Mon profil',
@@ -47,6 +48,7 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
       ADD_SALE: 'Publish listing',
       ADMIN_RESERVATIONS: 'Reservations',
       ADMIN_PAYMENTS: 'Payments',
+      ADMIN_USERS: 'Users',
       ADMIN_PRICING: 'Pricing',
       ADMIN_MAINTENANCE: 'Maintenance',
       PROFILE: 'Profile',
@@ -69,6 +71,7 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
       ADD_SALE: 'نشر إعلان',
       ADMIN_RESERVATIONS: 'الحجوزات',
       ADMIN_PAYMENTS: 'المدفوعات',
+      ADMIN_USERS: 'المستخدمون',
       ADMIN_PRICING: 'التسعير',
       ADMIN_MAINTENANCE: 'الصيانة',
       PROFILE: 'ملفي الشخصي',
@@ -420,6 +423,12 @@ export class NavbarComponent {
     }
   }
 
+  readonly isAdmin = computed(() => {
+    this.auth.isLoggedIn();
+    this.auth.currentUser();
+    return this.auth.hasRole('ADMIN');
+  });
+
   readonly isAdminOrAgency = computed(() => {
     this.auth.isLoggedIn();
     this.auth.currentUser();
@@ -445,7 +454,7 @@ export class NavbarComponent {
     }
 
     if (this.isAdminOrAgency()) {
-      return [
+      const links: NavLinkItem[] = [
         { labelKey: 'NAV.ADMIN_VEHICLES', route: '/admin/fleet', exact: true },
         { labelKey: 'NAV.ADD_VEHICLE', route: '/admin/vehicles/new', exact: true },
         { labelKey: 'NAV.ADMIN_SALES', route: '/admin/sale', exact: true },
@@ -457,6 +466,10 @@ export class NavbarComponent {
         { labelKey: 'NAV.CATALOGUE', route: '/vehicles', exact: false },
         { labelKey: 'NAV.BUY_CAR', route: '/sale', exact: true },
       ];
+      if (this.isAdmin()) {
+        links.splice(4, 0, { labelKey: 'NAV.ADMIN_USERS', route: '/admin/users', exact: true });
+      }
+      return links;
     }
 
     if (this.isClient()) {
