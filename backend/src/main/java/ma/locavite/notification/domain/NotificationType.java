@@ -17,7 +17,10 @@ public enum NotificationType {
     SALE_VISIT_REMINDER_J1,
     SALE_LISTING_PUBLISHED,
     SALE_LISTING_SOLD,
-    SALE_MESSAGE_RECEIVED;
+    SALE_MESSAGE_RECEIVED,
+    MAINTENANCE_REMINDER_J30,
+    MAINTENANCE_REMINDER_J7,
+    MAINTENANCE_REMINDER_J1;
 
     public static NotificationType from(String value) {
         if (value == null || value.isBlank()) {
