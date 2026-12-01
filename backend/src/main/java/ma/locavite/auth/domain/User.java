@@ -45,6 +45,15 @@ public class User implements UserDetails {
     @Column(name = "notification_opt_in")
     private Boolean notificationOptIn = Boolean.TRUE;
 
+    @Column(name = "actif", nullable = false)
+    private boolean actif = true;
+
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
+
+    @Column(name = "last_login_at")
+    private LocalDateTime lastLoginAt;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
         name = "user_roles",
@@ -193,6 +202,30 @@ public class User implements UserDetails {
                 ? preference : NotificationPreference.SMS;
     }
 
+    public boolean isActif() {
+        return actif;
+    }
+
+    public void setActif(boolean actif) {
+        this.actif = actif;
+    }
+
+    public LocalDateTime getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
+    }
+
+    public LocalDateTime getLastLoginAt() {
+        return lastLoginAt;
+    }
+
+    public void setLastLoginAt(LocalDateTime lastLoginAt) {
+        this.lastLoginAt = lastLoginAt;
+    }
+
     public static UserBuilder builder() {
         return new UserBuilder();
     }
@@ -307,7 +340,7 @@ public class User implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return actif && deletedAt == null;
     }
 
     @Override

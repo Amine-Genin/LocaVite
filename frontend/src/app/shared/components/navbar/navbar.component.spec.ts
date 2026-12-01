@@ -67,12 +67,14 @@ describe('NavbarComponent', () => {
     authServiceMock.hasAnyRole.and.returnValue(true);
 
     expect(component.navLinks().map((l) => l.route)).toEqual([
-      '/admin/vehicles',
+      '/admin/fleet',
       '/admin/vehicles/new',
       '/admin/sale',
       '/admin/sale/new',
       '/admin/reservations',
       '/admin/payments',
+      '/admin/pricing',
+      '/admin/maintenance',
       '/vehicles',
       '/sale',
     ]);

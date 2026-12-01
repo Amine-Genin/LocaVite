@@ -25,6 +25,8 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
       ADD_SALE: 'Publier une annonce',
       ADMIN_RESERVATIONS: 'Réservations',
       ADMIN_PAYMENTS: 'Paiements',
+      ADMIN_PRICING: 'Tarifs',
+      ADMIN_MAINTENANCE: 'Maintenances',
       PROFILE: 'Mon profil',
       LOGIN: 'Connexion',
       REGISTER: 'Inscription',
@@ -45,6 +47,8 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
       ADD_SALE: 'Publish listing',
       ADMIN_RESERVATIONS: 'Reservations',
       ADMIN_PAYMENTS: 'Payments',
+      ADMIN_PRICING: 'Pricing',
+      ADMIN_MAINTENANCE: 'Maintenance',
       PROFILE: 'Profile',
       LOGIN: 'Sign in',
       REGISTER: 'Register',
@@ -65,6 +69,8 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
       ADD_SALE: 'نشر إعلان',
       ADMIN_RESERVATIONS: 'الحجوزات',
       ADMIN_PAYMENTS: 'المدفوعات',
+      ADMIN_PRICING: 'التسعير',
+      ADMIN_MAINTENANCE: 'الصيانة',
       PROFILE: 'ملفي الشخصي',
       LOGIN: 'تسجيل الدخول',
       REGISTER: 'إنشاء حساب',
@@ -440,12 +446,14 @@ export class NavbarComponent {
 
     if (this.isAdminOrAgency()) {
       return [
-        { labelKey: 'NAV.ADMIN_VEHICLES', route: '/admin/vehicles', exact: true },
+        { labelKey: 'NAV.ADMIN_VEHICLES', route: '/admin/fleet', exact: true },
         { labelKey: 'NAV.ADD_VEHICLE', route: '/admin/vehicles/new', exact: true },
         { labelKey: 'NAV.ADMIN_SALES', route: '/admin/sale', exact: true },
         { labelKey: 'NAV.ADD_SALE', route: '/admin/sale/new', exact: true },
         { labelKey: 'NAV.ADMIN_RESERVATIONS', route: '/admin/reservations', exact: true },
         { labelKey: 'NAV.ADMIN_PAYMENTS', route: '/admin/payments', exact: true },
+        { labelKey: 'NAV.ADMIN_PRICING', route: '/admin/pricing', exact: true },
+        { labelKey: 'NAV.ADMIN_MAINTENANCE', route: '/admin/maintenance', exact: true },
         { labelKey: 'NAV.CATALOGUE', route: '/vehicles', exact: false },
         { labelKey: 'NAV.BUY_CAR', route: '/sale', exact: true },
       ];

@@ -163,6 +163,7 @@ class AuthServiceTest {
         assertThat(response.getExpiresIn()).isEqualTo(86400L);
         assertThat(response.getUser()).isNotNull();
         assertThat(response.getUser().getEmail()).isEqualTo("karim.benali@example.com");
+        assertThat(existingUser.getLastLoginAt()).isNotNull();
 
         verify(authenticationManager).authenticate(any(UsernamePasswordAuthenticationToken.class));
         verify(jwtService).generateToken(existingUser);

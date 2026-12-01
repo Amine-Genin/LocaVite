@@ -1,22 +1,12 @@
-describe('Annulation de réservation (/my-reservations)', () => {
-  const dateFromToday = (daysFromToday: number): string => {
-    const date = new Date();
-    date.setHours(12, 0, 0, 0);
-    date.setDate(date.getDate() + daysFromToday);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  };
+import { withCurrentReservationDates } from '../support/reservation-fixtures';
 
+describe('Annulation de réservation (/my-reservations)', () => {
   beforeEach(() => {
     cy.task('db:reset');
     cy.clearLocalStorage();
 
     cy.fixture('reservations.json').then((resData) => {
-      resData.myReservations[0].dateDebut = dateFromToday(5);
-      resData.myReservations[0].dateFin = dateFromToday(10);
-
+      const myReservations = withCurrentReservationDates(resData.myReservations);
       cy.intercept('GET', '/api/users/me', {
         statusCode: 200,
         body: resData.clientUser,
@@ -25,8 +15,8 @@ describe('Annulation de réservation (/my-reservations)', () => {
       cy.intercept('GET', /\/api\/reservations\/me.*/, {
         statusCode: 200,
         body: {
-          content: resData.myReservations,
-          totalElements: resData.myReservations.length,
+          content: myReservations,
+          totalElements: myReservations.length,
           totalPages: 1,
           size: 20,
           number: 0,

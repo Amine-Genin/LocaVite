@@ -4,6 +4,40 @@ import { roleGuard } from './core/auth/role.guard';
 
 export const routes: Routes = [
   {
+    path: 'admin/maintenance',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['AGENCE', 'ADMIN'] },
+    loadComponent: () =>
+      import('./features/maintenance/admin-maintenance/admin-maintenance.component').then(
+        (m) => m.AdminMaintenanceComponent,
+      ),
+  },
+  {
+    path: 'admin/pricing',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['AGENCE', 'ADMIN'] },
+    loadComponent: () =>
+      import('./features/pricing/admin-pricing/admin-pricing.component').then(
+        (m) => m.AdminPricingComponent,
+      ),
+  },
+  {
+    path: 'admin/fleet',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['AGENCE', 'ADMIN'] },
+    loadComponent: () =>
+      import('./features/fleet/admin-fleet/admin-fleet.component').then(
+        (m) => m.AdminFleetComponent,
+      ),
+  },
+  {
+    path: 'admin/dashboard',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['AGENCE', 'ADMIN'] },
+    loadComponent: () =>
+      import('./features/dashboard/admin-dashboard.component').then((m) => m.AdminDashboardComponent),
+  },
+  {
     path: 'admin/sale/new',
     canActivate: [authGuard, roleGuard],
     data: { roles: ['AGENCE', 'ADMIN'] },
@@ -15,8 +49,8 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: { roles: ['AGENCE', 'ADMIN'] },
     loadComponent: () =>
-      import('./features/sale/admin-sale-list-placeholder/admin-sale-list-placeholder.component').then(
-        (m) => m.AdminSaleListPlaceholderComponent,
+      import('./features/sale/admin-sale/admin-sale.component').then(
+        (m) => m.AdminSaleComponent,
       ),
   },
   {
