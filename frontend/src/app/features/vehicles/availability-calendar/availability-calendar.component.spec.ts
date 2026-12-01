@@ -7,25 +7,32 @@ import { AvailabilityCalendarComponent } from './availability-calendar.component
 import { AvailabilityService } from '../services/availability.service';
 import { AvailabilityResponse } from '../models/vehicle.model';
 
+const dateOffset = (days: number): Date => {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + days);
+  return d;
+};
+
+const isoOffset = (days: number): string => {
+  const d = dateOffset(days);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+
 describe('AvailabilityCalendarComponent', () => {
   let component: AvailabilityCalendarComponent;
   let fixture: ComponentFixture<AvailabilityCalendarComponent>;
   let availabilityServiceSpy: jasmine.SpyObj<AvailabilityService>;
 
-  const today = new Date();
-  const formatIsoDate = (d: Date): string => d.toISOString().split('T')[0];
-
-  const futureFrom = new Date(today.getFullYear(), today.getMonth() + 1, 1);
-  const futureTo = new Date(today.getFullYear(), today.getMonth() + 1, 10);
-  const unavailFrom = new Date(today.getFullYear(), today.getMonth() + 1, 15);
-  const unavailTo = new Date(today.getFullYear(), today.getMonth() + 1, 20);
-
   const mockAvailability: AvailabilityResponse = {
     available: [
-      { from: formatIsoDate(futureFrom), to: formatIsoDate(futureTo) },
+      { from: isoOffset(1), to: isoOffset(10) },
     ],
     unavailable: [
-      { from: formatIsoDate(unavailFrom), to: formatIsoDate(unavailTo), reason: 'RESERVED' },
+      { from: isoOffset(15), to: isoOffset(20), reason: 'RESERVED' },
     ],
   };
 
@@ -52,7 +59,7 @@ describe('AvailabilityCalendarComponent', () => {
   });
 
   it('should mark unavailable days with calendar-date-unavailable', () => {
-    const unavailableDate = new Date(unavailFrom.getTime() + 24 * 60 * 60 * 1000);
+    const unavailableDate = dateOffset(17);
     const className = component.dateClass(unavailableDate, 'month');
     expect(className).toBe('calendar-date-unavailable');
   });
@@ -61,22 +68,22 @@ describe('AvailabilityCalendarComponent', () => {
     const pastDate = new Date('2020-01-01T00:00:00');
     expect(component.dateFilter(pastDate)).toBeFalse();
 
-    const unavailableDate = new Date(unavailFrom.getTime() + 24 * 60 * 60 * 1000);
+    const unavailableDate = dateOffset(16);
     expect(component.dateFilter(unavailableDate)).toBeFalse();
 
-    const futureAvailableDate = new Date(futureFrom.getTime() + 24 * 60 * 60 * 1000);
+    const futureAvailableDate = dateOffset(5);
     expect(component.dateFilter(futureAvailableDate)).toBeTrue();
   });
 
   it('should allow range selection and emit dateRangeChange', () => {
     spyOn(component.dateRangeChange, 'emit');
 
-    const startDate = new Date(futureFrom.getTime() + 24 * 60 * 60 * 1000);
+    const startDate = dateOffset(2);
     component.onDateSelected(startDate);
     expect(component.selectedRange.start).toEqual(startDate);
     expect(component.selectedRange.end).toBeNull();
 
-    const endDate = new Date(futureFrom.getTime() + 3 * 24 * 60 * 60 * 1000);
+    const endDate = dateOffset(6);
     component.onDateSelected(endDate);
     expect(component.selectedRange.end).toEqual(endDate);
     expect(component.dateRangeChange.emit).toHaveBeenCalledWith({
@@ -86,10 +93,10 @@ describe('AvailabilityCalendarComponent', () => {
   });
 
   it('should show tooltip for unavailable dates', () => {
-    const unavail = new Date(unavailFrom.getTime() + 24 * 60 * 60 * 1000);
+    const unavail = dateOffset(15);
     component.evaluateStatus(unavail);
 
     expect(component.selectedStatus).toBe('UNAVAILABLE');
-    expect(component.selectedTooltip).toContain(`Indisponible (réservé du ${formatIsoDate(unavailFrom)} au ${formatIsoDate(unavailTo)})`);
+    expect(component.selectedTooltip).toContain(`Indisponible (réservé du ${isoOffset(15)} au ${isoOffset(20)})`);
   });
 });

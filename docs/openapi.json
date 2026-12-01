@@ -30,11 +30,14 @@
     "name" : "Payments",
     "description" : "Endpoints de gestion et suivi des paiements"
   }, {
+    "name" : "Users",
+    "description" : "Endpoints d'administration des utilisateurs, rôles, statuts, documents et audit"
+  }, {
+    "name" : "Pricing Admin",
+    "description" : "Administration des options tarifaires, remises et simulation de prix"
+  }, {
     "name" : "Documents",
     "description" : "Endpoints d'administration et de validation des documents utilisateurs"
-  }, {
-    "name" : "Users",
-    "description" : "Endpoints d'administration des utilisateurs et attribution des rôles"
   }, {
     "name" : "Seasons Admin",
     "description" : "Endpoints d'administration et de configuration des coefficients saisonniers"
@@ -216,8 +219,8 @@
         "description" : "Retourne les informations du profil de l'utilisateur actuellement authentifié via JWT.",
         "operationId" : "getMe",
         "responses" : {
-          "403" : {
-            "description" : "Accès refusé"
+          "401" : {
+            "description" : "Non authentifié (token JWT manquant ou invalide)"
           },
           "200" : {
             "description" : "Profil récupéré avec succès",
@@ -229,8 +232,8 @@
               }
             }
           },
-          "401" : {
-            "description" : "Non authentifié (token JWT manquant ou invalide)"
+          "403" : {
+            "description" : "Accès refusé"
           }
         },
         "security" : [ {
@@ -253,15 +256,6 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Données de formulaire invalides"
-          },
-          "401" : {
-            "description" : "Non authentifié"
-          },
-          "403" : {
-            "description" : "Accès refusé"
-          },
           "200" : {
             "description" : "Profil mis à jour avec succès",
             "content" : {
@@ -271,6 +265,15 @@
                 }
               }
             }
+          },
+          "400" : {
+            "description" : "Données de formulaire invalides"
+          },
+          "401" : {
+            "description" : "Non authentifié"
+          },
+          "403" : {
+            "description" : "Accès refusé"
           }
         },
         "security" : [ {
@@ -655,6 +658,160 @@
         } ]
       }
     },
+    "/api/admin/vehicles/{id}/status" : {
+      "put" : {
+        "tags" : [ "admin-fleet-controller" ],
+        "operationId" : "updateStatus",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleStatusRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FleetVehicleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/vehicles/{id}/agency" : {
+      "put" : {
+        "tags" : [ "admin-fleet-controller" ],
+        "operationId" : "transfer",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleTransferRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FleetVehicleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users/{id}/status" : {
+      "put" : {
+        "tags" : [ "Users" ],
+        "summary" : "Activer ou désactiver un utilisateur via PUT (ADMIN)",
+        "operationId" : "updateStatusPut",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateUserStatusRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUserResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "BearerAuth" : [ ]
+        } ]
+      },
+      "patch" : {
+        "tags" : [ "Users" ],
+        "summary" : "Activer ou désactiver un utilisateur (ADMIN)",
+        "operationId" : "updateStatus_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateUserStatusRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUserResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "BearerAuth" : [ ]
+        } ]
+      }
+    },
     "/api/admin/users/{id}/roles" : {
       "put" : {
         "tags" : [ "Users" ],
@@ -682,11 +839,11 @@
           "required" : true
         },
         "responses" : {
-          "401" : {
-            "description" : "Non authentifié"
+          "400" : {
+            "description" : "Rôle invalide ou tentative d'auto-rétrogradation de l'administrateur"
           },
-          "403" : {
-            "description" : "Accès interdit (rôle ADMIN requis)"
+          "404" : {
+            "description" : "Utilisateur introuvable"
           },
           "200" : {
             "description" : "Rôles mis à jour avec succès",
@@ -698,11 +855,11 @@
               }
             }
           },
-          "404" : {
-            "description" : "Utilisateur introuvable"
+          "401" : {
+            "description" : "Non authentifié"
           },
-          "400" : {
-            "description" : "Rôle invalide ou tentative d'auto-rétrogradation de l'administrateur"
+          "403" : {
+            "description" : "Accès interdit (rôle ADMIN requis)"
           }
         },
         "security" : [ {
@@ -736,14 +893,11 @@
           "required" : true
         },
         "responses" : {
+          "400" : {
+            "description" : "Données invalides ou dates incohérentes"
+          },
           "401" : {
             "description" : "Non authentifié"
-          },
-          "403" : {
-            "description" : "Accès refusé"
-          },
-          "404" : {
-            "description" : "Saison introuvable"
           },
           "200" : {
             "description" : "Saison modifiée avec succès",
@@ -755,8 +909,11 @@
               }
             }
           },
-          "400" : {
-            "description" : "Données invalides ou dates incohérentes"
+          "403" : {
+            "description" : "Accès refusé"
+          },
+          "404" : {
+            "description" : "Saison introuvable"
           }
         },
         "security" : [ {
@@ -784,11 +941,11 @@
           "403" : {
             "description" : "Accès refusé"
           },
-          "404" : {
-            "description" : "Saison introuvable"
-          },
           "204" : {
             "description" : "Saison supprimée avec succès"
+          },
+          "404" : {
+            "description" : "Saison introuvable"
           }
         },
         "security" : [ {
@@ -899,6 +1056,176 @@
         } ]
       }
     },
+    "/api/admin/options/{id}" : {
+      "put" : {
+        "tags" : [ "Pricing Admin" ],
+        "summary" : "Modifier une option tarifaire",
+        "operationId" : "updateOption",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OptionPriceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OptionPriceResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "BearerAuth" : [ ]
+        } ]
+      },
+      "delete" : {
+        "tags" : [ "Pricing Admin" ],
+        "summary" : "Supprimer une option tarifaire",
+        "operationId" : "deleteOption",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "BearerAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/maintenances/{id}" : {
+      "get" : {
+        "tags" : [ "admin-maintenance-controller" ],
+        "operationId" : "get",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "admin-maintenance-controller" ],
+        "operationId" : "update_4",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MaintenanceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "admin-maintenance-controller" ],
+        "operationId" : "delete_2",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/admin/maintenances/{id}/complete" : {
+      "put" : {
+        "tags" : [ "admin-maintenance-controller" ],
+        "operationId" : "complete",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/documents/{id}/verify" : {
       "put" : {
         "tags" : [ "Documents" ],
@@ -926,11 +1253,14 @@
           "required" : true
         },
         "responses" : {
+          "400" : {
+            "description" : "Requête invalide (statut non supporté)"
+          },
+          "404" : {
+            "description" : "Document introuvable"
+          },
           "401" : {
             "description" : "Non authentifié"
-          },
-          "403" : {
-            "description" : "Accès interdit (rôle ADMIN requis)"
           },
           "200" : {
             "description" : "Document vérifié avec succès",
@@ -942,11 +1272,71 @@
               }
             }
           },
-          "400" : {
-            "description" : "Requête invalide (statut non supporté)"
+          "403" : {
+            "description" : "Accès interdit (rôle ADMIN requis)"
+          }
+        },
+        "security" : [ {
+          "BearerAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/discounts/{id}" : {
+      "put" : {
+        "tags" : [ "Pricing Admin" ],
+        "summary" : "Modifier une remise existante",
+        "operationId" : "updateDiscount",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DiscountRequest"
+              }
+            }
           },
-          "404" : {
-            "description" : "Document introuvable"
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiscountResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "BearerAuth" : [ ]
+        } ]
+      },
+      "delete" : {
+        "tags" : [ "Pricing Admin" ],
+        "summary" : "Supprimer une remise",
+        "operationId" : "deleteDiscount",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
           }
         },
         "security" : [ {
@@ -1171,9 +1561,6 @@
         "description" : "Retourne tous les documents téléversés par l'utilisateur connecté avec leurs URL de visualisation sécurisées.",
         "operationId" : "getUserDocuments",
         "responses" : {
-          "401" : {
-            "description" : "Non authentifié"
-          },
           "200" : {
             "description" : "Liste des documents récupérée",
             "content" : {
@@ -1186,6 +1573,9 @@
                 }
               }
             }
+          },
+          "401" : {
+            "description" : "Non authentifié"
           }
         },
         "security" : [ {
@@ -1225,6 +1615,9 @@
           }
         },
         "responses" : {
+          "400" : {
+            "description" : "Fichier invalide (type non supporté ou taille max dépassée)"
+          },
           "401" : {
             "description" : "Non authentifié"
           },
@@ -1237,9 +1630,6 @@
                 }
               }
             }
-          },
-          "400" : {
-            "description" : "Fichier invalide (type non supporté ou taille max dépassée)"
           }
         },
         "security" : [ {
@@ -1408,6 +1798,34 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ContactRequestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sale-listings/estimate" : {
+      "post" : {
+        "tags" : [ "sale-listing-controller" ],
+        "operationId" : "estimate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaleListingSearchFilter"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PriceEstimateResponse"
                 }
               }
             }
@@ -2263,6 +2681,9 @@
           "required" : true
         },
         "responses" : {
+          "400" : {
+            "description" : "Données d'inscription invalides ou email déjà utilisé"
+          },
           "201" : {
             "description" : "Utilisateur créé avec succès",
             "content" : {
@@ -2272,9 +2693,6 @@
                 }
               }
             }
-          },
-          "400" : {
-            "description" : "Données d'inscription invalides ou email déjà utilisé"
           }
         }
       }
@@ -2296,12 +2714,6 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Requête invalide"
-          },
-          "401" : {
-            "description" : "Refresh token invalide ou expiré"
-          },
           "200" : {
             "description" : "Tokens rafraîchis avec succès",
             "content" : {
@@ -2311,6 +2723,12 @@
                 }
               }
             }
+          },
+          "401" : {
+            "description" : "Refresh token invalide ou expiré"
+          },
+          "400" : {
+            "description" : "Requête invalide"
           }
         }
       }
@@ -2357,6 +2775,9 @@
           "400" : {
             "description" : "Format de la requête invalide"
           },
+          "401" : {
+            "description" : "Email ou mot de passe incorrect"
+          },
           "200" : {
             "description" : "Authentification réussie",
             "content" : {
@@ -2366,9 +2787,80 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/admin/vehicles/{id}/maintenance" : {
+      "post" : {
+        "tags" : [ "admin-fleet-controller" ],
+        "operationId" : "addMaintenance",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleMaintenanceRequest"
+              }
+            }
           },
-          "401" : {
-            "description" : "Email ou mot de passe incorrect"
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FleetHistoryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/vehicles/{id}/incidents" : {
+      "post" : {
+        "tags" : [ "admin-fleet-controller" ],
+        "operationId" : "addIncident",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleIncidentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FleetHistoryResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -2414,11 +2906,8 @@
           "required" : true
         },
         "responses" : {
-          "401" : {
-            "description" : "Non authentifié"
-          },
-          "403" : {
-            "description" : "Accès refusé"
+          "400" : {
+            "description" : "Données invalides ou dates incohérentes"
           },
           "201" : {
             "description" : "Saison créée avec succès",
@@ -2430,8 +2919,11 @@
               }
             }
           },
-          "400" : {
-            "description" : "Données invalides ou dates incohérentes"
+          "401" : {
+            "description" : "Non authentifié"
+          },
+          "403" : {
+            "description" : "Accès refusé"
           }
         },
         "security" : [ {
@@ -2529,6 +3021,38 @@
         } ]
       }
     },
+    "/api/admin/pricing/simulate" : {
+      "post" : {
+        "tags" : [ "Pricing Admin" ],
+        "summary" : "Simuler le calcul complet d'un prix (saisons, options, remises, code promo, TVA, caution)",
+        "operationId" : "simulatePrice",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PricingSimulateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PricingSimulateResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "BearerAuth" : [ ]
+        } ]
+      }
+    },
     "/api/admin/payments/{id}/refund" : {
       "post" : {
         "tags" : [ "Admin Payments" ],
@@ -2591,6 +3115,251 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/RefundResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "BearerAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/options" : {
+      "get" : {
+        "tags" : [ "Pricing Admin" ],
+        "summary" : "Lister toutes les options tarifaires",
+        "operationId" : "getAllOptions",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OptionPriceResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "BearerAuth" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "Pricing Admin" ],
+        "summary" : "Créer une option tarifaire",
+        "operationId" : "createOption",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OptionPriceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OptionPriceResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "BearerAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/maintenances" : {
+      "get" : {
+        "tags" : [ "admin-maintenance-controller" ],
+        "operationId" : "list",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "type",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PREVENTIVE", "CURATIVE", "CONTROLE_TECHNIQUE", "VIDANGE", "PNEUS", "CARROSSERIE" ]
+          }
+        }, {
+          "name" : "statut",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PLANNED", "IN_PROGRESS", "COMPLETED", "CANCELLED" ]
+          }
+        }, {
+          "name" : "dateDebut",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "dateFin",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "pageable",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/Pageable"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageMaintenanceResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "admin-maintenance-controller" ],
+        "operationId" : "create_5",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MaintenanceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/maintenances/{id}/documents" : {
+      "post" : {
+        "tags" : [ "admin-maintenance-controller" ],
+        "operationId" : "uploadDocument_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "required" : [ "file" ],
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MaintenanceResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/discounts" : {
+      "get" : {
+        "tags" : [ "Pricing Admin" ],
+        "summary" : "Lister toutes les remises (longue durée et codes promo)",
+        "operationId" : "getAllDiscounts",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/DiscountResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "BearerAuth" : [ ]
+        } ]
+      },
+      "post" : {
+        "tags" : [ "Pricing Admin" ],
+        "summary" : "Créer une remise longue durée ou un code promo",
+        "operationId" : "createDiscount",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DiscountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiscountResponse"
                 }
               }
             }
@@ -2749,7 +3518,7 @@
         "tags" : [ "Reservations" ],
         "summary" : "Terminer une réservation",
         "description" : "Passe le statut à COMPLETED.",
-        "operationId" : "complete",
+        "operationId" : "complete_1",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -2876,12 +3645,6 @@
           }
         } ],
         "responses" : {
-          "401" : {
-            "description" : "Non authentifié"
-          },
-          "403" : {
-            "description" : "Accès non autorisé à ce document"
-          },
           "200" : {
             "description" : "Document récupéré avec succès",
             "content" : {
@@ -2894,6 +3657,12 @@
           },
           "404" : {
             "description" : "Document introuvable"
+          },
+          "401" : {
+            "description" : "Non authentifié"
+          },
+          "403" : {
+            "description" : "Accès non autorisé à ce document"
           }
         },
         "security" : [ {
@@ -2916,17 +3685,17 @@
           }
         } ],
         "responses" : {
-          "403" : {
-            "description" : "Accès non autorisé"
-          },
-          "401" : {
-            "description" : "Non authentifié"
-          },
           "204" : {
             "description" : "Document supprimé avec succès"
           },
           "404" : {
             "description" : "Document introuvable"
+          },
+          "403" : {
+            "description" : "Accès non autorisé"
+          },
+          "401" : {
+            "description" : "Non authentifié"
           }
         },
         "security" : [ {
@@ -3547,13 +4316,79 @@
         } ]
       }
     },
+    "/api/admin/vehicles/{id}/history" : {
+      "get" : {
+        "tags" : [ "admin-fleet-controller" ],
+        "operationId" : "getHistory_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FleetHistoryResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/users" : {
       "get" : {
         "tags" : [ "Users" ],
         "summary" : "Lister les utilisateurs (ADMIN)",
-        "description" : "Retourne la liste paginée de tous les utilisateurs inscrits sans exposer les mots de passe. Réservé aux administrateurs.",
+        "description" : "Retourne la liste paginée et filtrée des utilisateurs sans exposer les mots de passe.",
         "operationId" : "getUsers",
         "parameters" : [ {
+          "name" : "search",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "role",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "documentStatus",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "includeDeleted",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
           "name" : "pageable",
           "in" : "query",
           "description" : "Paramètres de pagination (page, size, sort)",
@@ -3574,7 +4409,152 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/PageUserResponse"
+                  "$ref" : "#/components/schemas/PageAdminUserResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "BearerAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/users/{id}" : {
+      "get" : {
+        "tags" : [ "Users" ],
+        "summary" : "Détail d'un utilisateur (ADMIN)",
+        "description" : "Retourne le profil complet d'un utilisateur avec ses documents.",
+        "operationId" : "getUserById",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUserResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "BearerAuth" : [ ]
+        } ]
+      },
+      "delete" : {
+        "tags" : [ "Users" ],
+        "summary" : "Supprimer logiquement un utilisateur (ADMIN)",
+        "operationId" : "deleteUser",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "BearerAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/users/{id}/documents" : {
+      "get" : {
+        "tags" : [ "Users" ],
+        "summary" : "Lister les documents d'un utilisateur (ADMIN)",
+        "operationId" : "getUserDocuments_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/DocumentResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "BearerAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/users/{id}/audit" : {
+      "get" : {
+        "tags" : [ "Users" ],
+        "summary" : "Historique d'audit d'un utilisateur (ADMIN)",
+        "operationId" : "getUserAuditHistory",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AuditLogResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "BearerAuth" : [ ]
+        } ]
+      }
+    },
+    "/api/admin/users/stats" : {
+      "get" : {
+        "tags" : [ "Users" ],
+        "summary" : "Statistiques utilisateurs (ADMIN)",
+        "description" : "Retourne les compteurs globaux par rôle et documents en attente de vérification.",
+        "operationId" : "getStats",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUserStatsResponse"
                 }
               }
             }
@@ -3751,6 +4731,88 @@
         } ]
       }
     },
+    "/api/admin/maintenances/{id}/documents/{index}" : {
+      "get" : {
+        "tags" : [ "admin-maintenance-controller" ],
+        "operationId" : "getDocumentUrl",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "index",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/fleet" : {
+      "get" : {
+        "tags" : [ "admin-fleet-controller" ],
+        "operationId" : "getFleet",
+        "parameters" : [ {
+          "name" : "statut",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "PUBLISHED", "RENTED", "MAINTENANCE", "SOLD", "ARCHIVED" ]
+          }
+        }, {
+          "name" : "categorie",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "ville",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FleetVehicleResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/documents/{id}" : {
       "get" : {
         "tags" : [ "Documents" ],
@@ -3768,12 +4830,6 @@
           }
         } ],
         "responses" : {
-          "401" : {
-            "description" : "Non authentifié"
-          },
-          "403" : {
-            "description" : "Accès interdit (rôle ADMIN requis)"
-          },
           "200" : {
             "description" : "Document récupéré avec succès",
             "content" : {
@@ -3786,6 +4842,12 @@
           },
           "404" : {
             "description" : "Document introuvable"
+          },
+          "401" : {
+            "description" : "Non authentifié"
+          },
+          "403" : {
+            "description" : "Accès interdit (rôle ADMIN requis)"
           }
         },
         "security" : [ {
@@ -4014,7 +5076,7 @@
           },
           "statut" : {
             "type" : "string",
-            "enum" : [ "DRAFT", "PUBLISHED", "RENTED", "SOLD", "ARCHIVED" ]
+            "enum" : [ "DRAFT", "PUBLISHED", "RENTED", "MAINTENANCE", "SOLD", "ARCHIVED" ]
           }
         }
       },
@@ -4075,7 +5137,7 @@
           },
           "statut" : {
             "type" : "string",
-            "enum" : [ "DRAFT", "PUBLISHED", "RENTED", "SOLD", "ARCHIVED" ]
+            "enum" : [ "DRAFT", "PUBLISHED", "RENTED", "MAINTENANCE", "SOLD", "ARCHIVED" ]
           },
           "agenceId" : {
             "type" : "integer",
@@ -4178,6 +5240,16 @@
             "type" : "string",
             "description" : "Date et heure d'inscription",
             "format" : "date-time"
+          },
+          "active" : {
+            "type" : "boolean",
+            "description" : "Statut actif du compte",
+            "example" : true
+          },
+          "deleted" : {
+            "type" : "boolean",
+            "description" : "Indicateur de suppression logique",
+            "example" : false
           }
         },
         "description" : "Représentation publique d'un utilisateur sans mot de passe"
@@ -4298,6 +5370,31 @@
           "statut" : {
             "type" : "string",
             "enum" : [ "DRAFT", "PUBLISHED", "RESERVED", "SOLD", "ARCHIVED" ]
+          },
+          "marque" : {
+            "type" : "string"
+          },
+          "modele" : {
+            "type" : "string"
+          },
+          "annee" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ville" : {
+            "type" : "string"
+          },
+          "carburant" : {
+            "type" : "string"
+          },
+          "transmission" : {
+            "type" : "string"
+          },
+          "categorie" : {
+            "type" : "string"
+          },
+          "photoUrl" : {
+            "type" : "string"
           },
           "createdAt" : {
             "type" : "string",
@@ -4534,6 +5631,220 @@
             "type" : "string"
           }
         }
+      },
+      "VehicleStatusRequest" : {
+        "required" : [ "statut" ],
+        "type" : "object",
+        "properties" : {
+          "statut" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "PUBLISHED", "RENTED", "MAINTENANCE", "SOLD", "ARCHIVED" ]
+          },
+          "raison" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }
+      },
+      "FleetVehicleResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "matricule" : {
+            "type" : "string"
+          },
+          "marque" : {
+            "type" : "string"
+          },
+          "modele" : {
+            "type" : "string"
+          },
+          "annee" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "categorie" : {
+            "type" : "string"
+          },
+          "statut" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "PUBLISHED", "RENTED", "MAINTENANCE", "SOLD", "ARCHIVED" ]
+          },
+          "ville" : {
+            "type" : "string"
+          },
+          "localisationActuelle" : {
+            "type" : "string"
+          },
+          "prochaineReservationId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "prochaineReservation" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "kilometrage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "derniereMaintenance" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "prochaineMaintenance" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "revenusMois" : {
+            "type" : "number"
+          },
+          "revenusAnnee" : {
+            "type" : "number"
+          },
+          "tauxOccupation" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "agenceId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "VehicleTransferRequest" : {
+        "required" : [ "agenceId" ],
+        "type" : "object",
+        "properties" : {
+          "agenceId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "UpdateUserStatusRequest" : {
+        "required" : [ "active" ],
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "AdminUserResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "prenom" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "telephone" : {
+            "type" : "string"
+          },
+          "roles" : {
+            "uniqueItems" : true,
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "deleted" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deletedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "documents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DocumentResponse"
+            }
+          },
+          "documentStatusSummary" : {
+            "type" : "string"
+          }
+        }
+      },
+      "DocumentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "Identifiant unique du document",
+            "format" : "int64",
+            "example" : 10
+          },
+          "userId" : {
+            "type" : "integer",
+            "description" : "Identifiant de l'utilisateur propriétaire du document",
+            "format" : "int64",
+            "example" : 1
+          },
+          "type" : {
+            "type" : "string",
+            "description" : "Type de document (CIN, PERMIS)",
+            "example" : "PERMIS",
+            "enum" : [ "PERMIS", "CIN", "PASSEPORT" ]
+          },
+          "path" : {
+            "type" : "string",
+            "description" : "Chemin de stockage dans le bucket MinIO",
+            "example" : "1/PERMIS/550e8400-e29b-41d4-a716-446655440000.pdf"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "Statut actuel de vérification",
+            "example" : "VALIDATED",
+            "enum" : [ "PENDING", "VALIDATED", "REJECTED" ]
+          },
+          "url" : {
+            "type" : "string",
+            "description" : "URL présignée sécurisée pour télécharger/visualiser le document",
+            "example" : "http://localhost:9000/locavite-documents/..."
+          },
+          "uploadedAt" : {
+            "type" : "string",
+            "description" : "Date et heure de téléversement",
+            "format" : "date-time"
+          },
+          "verifiedAt" : {
+            "type" : "string",
+            "description" : "Date et heure de validation/rejet",
+            "format" : "date-time"
+          },
+          "verifiedBy" : {
+            "type" : "integer",
+            "description" : "Identifiant de l'administrateur ayant vérifié le document",
+            "format" : "int64",
+            "example" : 2
+          }
+        },
+        "description" : "Détails d'un document justificatif téléversé"
       },
       "AssignRolesRequest" : {
         "required" : [ "roles" ],
@@ -4799,6 +6110,180 @@
           }
         }
       },
+      "OptionPriceRequest" : {
+        "required" : [ "libelle", "prixJour", "type" ],
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "enum" : [ "GPS", "BABY_SEAT", "EXTRA_DRIVER" ]
+          },
+          "libelle" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "prixJour" : {
+            "minimum" : 0.0,
+            "exclusiveMinimum" : false,
+            "type" : "number"
+          },
+          "actif" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "OptionPriceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "GPS", "BABY_SEAT", "EXTRA_DRIVER" ]
+          },
+          "libelle" : {
+            "type" : "string"
+          },
+          "prixJour" : {
+            "type" : "number"
+          },
+          "actif" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MaintenanceRequest" : {
+        "required" : [ "dateDebut", "kilometrage", "type", "vehicleId" ],
+        "type" : "object",
+        "properties" : {
+          "vehicleId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "PREVENTIVE", "CURATIVE", "CONTROLE_TECHNIQUE", "VIDANGE", "PNEUS", "CARROSSERIE" ]
+          },
+          "dateDebut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "dateFin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "kilometrage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "cout" : {
+            "type" : "number"
+          },
+          "garage" : {
+            "maxLength" : 255,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "description" : {
+            "maxLength" : 5000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "statut" : {
+            "type" : "string",
+            "enum" : [ "PLANNED", "IN_PROGRESS", "COMPLETED", "CANCELLED" ]
+          },
+          "documents" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "intervalKm" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "intervalMois" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "echeance" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
+      "MaintenanceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "vehicleId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "PREVENTIVE", "CURATIVE", "CONTROLE_TECHNIQUE", "VIDANGE", "PNEUS", "CARROSSERIE" ]
+          },
+          "dateDebut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "dateFin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "kilometrage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "cout" : {
+            "type" : "number"
+          },
+          "garage" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "statut" : {
+            "type" : "string",
+            "enum" : [ "PLANNED", "IN_PROGRESS", "COMPLETED", "CANCELLED" ]
+          },
+          "documents" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "intervalKm" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "intervalMois" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "echeance" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "VerifyDocumentRequest" : {
         "required" : [ "status" ],
         "type" : "object",
@@ -4812,61 +6297,93 @@
         },
         "description" : "Requête de vérification/validation d'un document utilisateur par un administrateur"
       },
-      "DocumentResponse" : {
+      "DiscountRequest" : {
+        "required" : [ "libelle", "pourcentage", "type" ],
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "enum" : [ "LONG_DURATION", "PROMO_CODE" ]
+          },
+          "code" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "libelle" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "minDays" : {
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pourcentage" : {
+            "maximum" : 100.0,
+            "exclusiveMaximum" : false,
+            "minimum" : 0.01,
+            "exclusiveMinimum" : false,
+            "type" : "number"
+          },
+          "dateDebut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "dateFin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "actif" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "DiscountResponse" : {
         "type" : "object",
         "properties" : {
           "id" : {
             "type" : "integer",
-            "description" : "Identifiant unique du document",
-            "format" : "int64",
-            "example" : 10
-          },
-          "userId" : {
-            "type" : "integer",
-            "description" : "Identifiant de l'utilisateur propriétaire du document",
-            "format" : "int64",
-            "example" : 1
+            "format" : "int64"
           },
           "type" : {
             "type" : "string",
-            "description" : "Type de document (CIN, PERMIS)",
-            "example" : "PERMIS",
-            "enum" : [ "PERMIS", "CIN", "PASSEPORT" ]
+            "enum" : [ "LONG_DURATION", "PROMO_CODE" ]
           },
-          "path" : {
-            "type" : "string",
-            "description" : "Chemin de stockage dans le bucket MinIO",
-            "example" : "1/PERMIS/550e8400-e29b-41d4-a716-446655440000.pdf"
+          "code" : {
+            "type" : "string"
           },
-          "status" : {
-            "type" : "string",
-            "description" : "Statut actuel de vérification",
-            "example" : "VALIDATED",
-            "enum" : [ "PENDING", "VALIDATED", "REJECTED" ]
+          "libelle" : {
+            "type" : "string"
           },
-          "url" : {
-            "type" : "string",
-            "description" : "URL présignée sécurisée pour télécharger/visualiser le document",
-            "example" : "http://localhost:9000/locavite-documents/..."
-          },
-          "uploadedAt" : {
-            "type" : "string",
-            "description" : "Date et heure de téléversement",
-            "format" : "date-time"
-          },
-          "verifiedAt" : {
-            "type" : "string",
-            "description" : "Date et heure de validation/rejet",
-            "format" : "date-time"
-          },
-          "verifiedBy" : {
+          "minDays" : {
             "type" : "integer",
-            "description" : "Identifiant de l'administrateur ayant vérifié le document",
-            "format" : "int64",
-            "example" : 2
+            "format" : "int32"
+          },
+          "pourcentage" : {
+            "type" : "number"
+          },
+          "dateDebut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "dateFin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "actif" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
           }
-        },
-        "description" : "Détails d'un document justificatif téléversé"
+        }
       },
       "ContactReplyBody" : {
         "required" : [ "replyMessage" ],
@@ -4966,6 +6483,81 @@
             "maxLength" : 5000,
             "minLength" : 0,
             "type" : "string"
+          }
+        }
+      },
+      "SaleListingSearchFilter" : {
+        "type" : "object",
+        "properties" : {
+          "etat" : {
+            "type" : "string",
+            "enum" : [ "NEW", "USED" ]
+          },
+          "marque" : {
+            "type" : "string"
+          },
+          "modele" : {
+            "type" : "string"
+          },
+          "categorie" : {
+            "type" : "string"
+          },
+          "carburant" : {
+            "type" : "string",
+            "enum" : [ "ESSENCE", "DIESEL", "HYBRIDE", "ELECTRIQUE" ]
+          },
+          "transmission" : {
+            "type" : "string",
+            "enum" : [ "MANUELLE", "AUTOMATIQUE" ]
+          },
+          "anneeMin" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "anneeMax" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "prixMin" : {
+            "minimum" : 0.0,
+            "exclusiveMinimum" : false,
+            "type" : "number"
+          },
+          "prixMax" : {
+            "minimum" : 0.0,
+            "exclusiveMinimum" : false,
+            "type" : "number"
+          },
+          "kilometrageMax" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ville" : {
+            "type" : "string"
+          },
+          "premierProprietaire" : {
+            "type" : "boolean"
+          },
+          "garantie" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "PriceEstimateResponse" : {
+        "type" : "object",
+        "properties" : {
+          "estimatedPrice" : {
+            "type" : "number"
+          },
+          "minimumPrice" : {
+            "type" : "number"
+          },
+          "maximumPrice" : {
+            "type" : "number"
+          },
+          "comparableListings" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -5301,6 +6893,82 @@
         },
         "description" : "Requête d'authentification par email et mot de passe"
       },
+      "VehicleMaintenanceRequest" : {
+        "required" : [ "date", "description", "kilometrage" ],
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "description" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "kilometrage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "prochaineMaintenance" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
+      "FleetHistoryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "dateHeure" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "ancienStatut" : {
+            "type" : "string"
+          },
+          "nouveauStatut" : {
+            "type" : "string"
+          },
+          "kilometrage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "referenceId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "VehicleIncidentRequest" : {
+        "required" : [ "date", "description", "gravite" ],
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "description" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "gravite" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }
+      },
       "CreateVehicleHistoryRequest" : {
         "required" : [ "date", "description", "kilometrage", "typeEvenement" ],
         "type" : "object",
@@ -5359,6 +7027,85 @@
           },
           "verified" : {
             "type" : "boolean"
+          }
+        }
+      },
+      "PricingSimulateRequest" : {
+        "required" : [ "dateDebut", "dateFin" ],
+        "type" : "object",
+        "properties" : {
+          "vehicleId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "prixJour" : {
+            "minimum" : 0.01,
+            "exclusiveMinimum" : false,
+            "type" : "number"
+          },
+          "caution" : {
+            "minimum" : 0.0,
+            "exclusiveMinimum" : false,
+            "type" : "number"
+          },
+          "agenceId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "dateDebut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "dateFin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "options" : {
+            "uniqueItems" : true,
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "GPS", "BABY_SEAT", "EXTRA_DRIVER" ]
+            }
+          },
+          "promoCode" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PricingSimulateResponse" : {
+        "type" : "object",
+        "properties" : {
+          "sousTotal" : {
+            "type" : "number"
+          },
+          "options" : {
+            "type" : "number"
+          },
+          "remiseDuree" : {
+            "type" : "number"
+          },
+          "remisePromo" : {
+            "type" : "number"
+          },
+          "remiseTotale" : {
+            "type" : "number"
+          },
+          "caution" : {
+            "type" : "number"
+          },
+          "tva" : {
+            "type" : "number"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "jours" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "promoCodeApplique" : {
+            "type" : "string"
           }
         }
       },
@@ -5607,13 +7354,13 @@
       "PageVehicleResponse" : {
         "type" : "object",
         "properties" : {
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
           "totalElements" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "size" : {
             "type" : "integer",
@@ -5629,17 +7376,17 @@
             "type" : "integer",
             "format" : "int32"
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
-          },
           "sort" : {
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/SortObject"
             }
+          },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
           },
           "numberOfElements" : {
             "type" : "integer",
@@ -5674,10 +7421,10 @@
             "type" : "integer",
             "format" : "int32"
           },
-          "unpaged" : {
+          "paged" : {
             "type" : "boolean"
           },
-          "paged" : {
+          "unpaged" : {
             "type" : "boolean"
           }
         }
@@ -5739,13 +7486,13 @@
       "PageSaleListingResponse" : {
         "type" : "object",
         "properties" : {
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
           "totalElements" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "size" : {
             "type" : "integer",
@@ -5761,17 +7508,17 @@
             "type" : "integer",
             "format" : "int32"
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
-          },
           "sort" : {
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/SortObject"
             }
+          },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
           },
           "numberOfElements" : {
             "type" : "integer",
@@ -5781,63 +7528,6 @@
             "$ref" : "#/components/schemas/PageableObject"
           },
           "empty" : {
-            "type" : "boolean"
-          }
-        }
-      },
-      "SaleListingSearchFilter" : {
-        "type" : "object",
-        "properties" : {
-          "etat" : {
-            "type" : "string",
-            "enum" : [ "NEW", "USED" ]
-          },
-          "marque" : {
-            "type" : "string"
-          },
-          "modele" : {
-            "type" : "string"
-          },
-          "categorie" : {
-            "type" : "string"
-          },
-          "carburant" : {
-            "type" : "string",
-            "enum" : [ "ESSENCE", "DIESEL", "HYBRIDE", "ELECTRIQUE" ]
-          },
-          "transmission" : {
-            "type" : "string",
-            "enum" : [ "MANUELLE", "AUTOMATIQUE" ]
-          },
-          "anneeMin" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "anneeMax" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "prixMin" : {
-            "minimum" : 0.0,
-            "exclusiveMinimum" : false,
-            "type" : "number"
-          },
-          "prixMax" : {
-            "minimum" : 0.0,
-            "exclusiveMinimum" : false,
-            "type" : "number"
-          },
-          "kilometrageMax" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "ville" : {
-            "type" : "string"
-          },
-          "premierProprietaire" : {
-            "type" : "boolean"
-          },
-          "garantie" : {
             "type" : "boolean"
           }
         }
@@ -5879,13 +7569,13 @@
       "PageReservationResponse" : {
         "type" : "object",
         "properties" : {
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
           "totalElements" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "size" : {
             "type" : "integer",
@@ -5901,17 +7591,17 @@
             "type" : "integer",
             "format" : "int32"
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
-          },
           "sort" : {
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/SortObject"
             }
+          },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
           },
           "numberOfElements" : {
             "type" : "integer",
@@ -5971,13 +7661,13 @@
       "PagePaymentResponse" : {
         "type" : "object",
         "properties" : {
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
           "totalElements" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "size" : {
             "type" : "integer",
@@ -5993,17 +7683,17 @@
             "type" : "integer",
             "format" : "int32"
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
-          },
           "sort" : {
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/SortObject"
             }
+          },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
           },
           "numberOfElements" : {
             "type" : "integer",
@@ -6017,16 +7707,16 @@
           }
         }
       },
-      "PageUserResponse" : {
+      "PageAdminUserResponse" : {
         "type" : "object",
         "properties" : {
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
           "totalElements" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "size" : {
             "type" : "integer",
@@ -6035,12 +7725,18 @@
           "content" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/UserResponse"
+              "$ref" : "#/components/schemas/AdminUserResponse"
             }
           },
           "number" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "sort" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SortObject"
+            }
           },
           "first" : {
             "type" : "boolean"
@@ -6048,11 +7744,122 @@
           "last" : {
             "type" : "boolean"
           },
+          "numberOfElements" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
+          "empty" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "AuditLogResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "userId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "action" : {
+            "type" : "string"
+          },
+          "entity" : {
+            "type" : "string"
+          },
+          "entityId" : {
+            "type" : "string"
+          },
+          "ip" : {
+            "type" : "string"
+          },
+          "userAgent" : {
+            "type" : "string"
+          },
+          "timestamp" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "details" : {
+            "type" : "string"
+          }
+        }
+      },
+      "AdminUserStatsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "totalUsers" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "activeUsers" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "inactiveUsers" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "clientsCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "agencesCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "adminsCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "pendingVerificationCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageMaintenanceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MaintenanceResponse"
+            }
+          },
+          "number" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "sort" : {
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/SortObject"
             }
+          },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
           },
           "numberOfElements" : {
             "type" : "integer",
