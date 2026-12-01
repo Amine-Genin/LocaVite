@@ -1,5 +1,5 @@
 ALTER TABLE users ADD COLUMN actif BOOLEAN NOT NULL DEFAULT TRUE;
-ALTER TABLE users ADD COLUMN deleted_at TIMESTAMP;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP;
 ALTER TABLE users ADD COLUMN last_login_at TIMESTAMP;
 
 CREATE INDEX idx_users_active_created ON users(actif, created_at DESC);
