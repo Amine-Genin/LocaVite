@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
+import java.time.LocalDateTime;
 
 @Service
 public class AuthService {
@@ -81,7 +82,7 @@ public class AuthService {
         return userMapper.toResponse(savedUser);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public AuthResponse login(LoginRequest request) {
         log.info("Tentative de connexion pour l'email : {}", request.getEmail());
 
@@ -96,6 +97,10 @@ public class AuthService {
 
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new BadCredentialsException("Email ou mot de passe incorrect"));
+        if (!user.isEnabled()) {
+            throw new BadCredentialsException("Ce compte est désactivé");
+        }
+        user.setLastLoginAt(LocalDateTime.now());
 
         String accessToken = jwtService.generateToken(user);
         String refreshToken = refreshTokenService.createRefreshToken(user.getEmail());
@@ -119,6 +124,9 @@ public class AuthService {
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new InvalidTokenException("Utilisateur introuvable pour ce refresh token"));
+        if (!user.isEnabled()) {
+            throw new InvalidTokenException("Ce compte est désactivé");
+        }
 
         // Révocation de l'ancien refresh token et génération d'un nouveau
         refreshTokenService.revokeRefreshToken(refreshToken);
