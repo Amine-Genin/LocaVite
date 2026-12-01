@@ -8,8 +8,11 @@ import ma.locavite.sale.dto.SaleListingFilter;
 import ma.locavite.sale.dto.SaleListingRequest;
 import ma.locavite.sale.dto.SaleListingResponse;
 import ma.locavite.sale.dto.SaleListingSearchFilter;
+import ma.locavite.sale.dto.PriceEstimateResponse;
 import ma.locavite.sale.exception.SaleListingNotFoundException;
 import ma.locavite.sale.exception.VinAlreadyExistsException;
+import ma.locavite.sale.event.SaleListingPublishedEvent;
+import ma.locavite.sale.event.SaleListingSoldEvent;
 import ma.locavite.sale.mapper.SaleListingMapper;
 import ma.locavite.sale.repository.SaleListingRepository;
 import ma.locavite.sale.spec.SaleListingSpecifications;
@@ -19,6 +22,8 @@ import ma.locavite.vehicle.repository.VehicleRepository;
 import ma.locavite.vehicle.service.CurrentUserService;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +33,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,16 +50,28 @@ public class SaleListingService {
     private final VehicleRepository vehicleRepository;
     private final SaleListingMapper mapper;
     private final CurrentUserService currentUser;
+    private final ApplicationEventPublisher eventPublisher;
 
     public SaleListingService(
             SaleListingRepository repository,
             VehicleRepository vehicleRepository,
             SaleListingMapper mapper,
             CurrentUserService currentUser) {
+        this(repository, vehicleRepository, mapper, currentUser, null);
+    }
+
+    @Autowired
+    public SaleListingService(
+            SaleListingRepository repository,
+            VehicleRepository vehicleRepository,
+            SaleListingMapper mapper,
+            CurrentUserService currentUser,
+            ApplicationEventPublisher eventPublisher) {
         this.repository = repository;
         this.vehicleRepository = vehicleRepository;
         this.mapper = mapper;
         this.currentUser = currentUser;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -147,6 +165,35 @@ public class SaleListingService {
                 .map(mapper::toResponse);
     }
 
+    public PriceEstimateResponse estimatePrice(SaleListingSearchFilter filter) {
+        validateSearchFilter(filter);
+        Page<SaleListing> comparable = repository.findAll(
+                SaleListingSpecifications.publicSearch(filter),
+                PageRequest.of(0, 100)
+        );
+        List<BigDecimal> prices = comparable.getContent().stream()
+                .map(SaleListing::getPrixVente)
+                .filter(java.util.Objects::nonNull)
+                .filter(price -> price.compareTo(BigDecimal.ZERO) > 0)
+                .sorted()
+                .toList();
+
+        if (prices.isEmpty()) {
+            return new PriceEstimateResponse(null, null, null, 0);
+        }
+
+        int middle = prices.size() / 2;
+        BigDecimal estimated = prices.size() % 2 == 1
+                ? prices.get(middle)
+                : prices.get(middle - 1).add(prices.get(middle)).divide(BigDecimal.valueOf(2));
+        return new PriceEstimateResponse(
+                estimated.setScale(0, java.math.RoundingMode.HALF_UP),
+                prices.get(0).setScale(0, java.math.RoundingMode.HALF_UP),
+                prices.get(prices.size() - 1).setScale(0, java.math.RoundingMode.HALF_UP),
+                prices.size()
+        );
+    }
+
     @Transactional
     @CacheEvict(value = RedisConfig.CACHE_SALE_SEARCH, allEntries = true)
     public SaleListingResponse update(Long id, SaleListingRequest request) {
@@ -207,6 +254,9 @@ public class SaleListingService {
             listing.setPublishedAt(Instant.now());
         }
         SaleListing saved = repository.save(listing);
+        if (eventPublisher != null) {
+            eventPublisher.publishEvent(new SaleListingPublishedEvent(saved));
+        }
         return mapper.toResponse(saved);
     }
 
@@ -217,6 +267,9 @@ public class SaleListingService {
         listing.setStatut(SaleStatus.SOLD);
         listing.setSoldAt(Instant.now());
         SaleListing saved = repository.save(listing);
+        if (eventPublisher != null) {
+            eventPublisher.publishEvent(new SaleListingSoldEvent(saved));
+        }
         return mapper.toResponse(saved);
     }
 

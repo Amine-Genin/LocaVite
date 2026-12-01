@@ -16,13 +16,18 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
   fr: {
     NAV: {
       CATALOGUE: 'Catalogue',
+      BUY_CAR: 'Acheter une voiture',
       MY_RESERVATIONS: 'Mes réservations',
       MY_PAYMENTS: 'Mes paiements',
       ADMIN_VEHICLES: 'Flotte véhicules',
       ADD_VEHICLE: 'Ajouter véhicule',
+      ADMIN_SALES: 'Annonces de vente',
+      ADD_SALE: 'Publier une annonce',
       ADMIN_RESERVATIONS: 'Réservations',
       ADMIN_PAYMENTS: 'Paiements',
       ADMIN_USERS: 'Utilisateurs',
+      ADMIN_PRICING: 'Tarifs',
+      ADMIN_MAINTENANCE: 'Maintenances',
       PROFILE: 'Mon profil',
       LOGIN: 'Connexion',
       REGISTER: 'Inscription',
@@ -34,13 +39,18 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
   en: {
     NAV: {
       CATALOGUE: 'Vehicles',
+      BUY_CAR: 'Buy a car',
       MY_RESERVATIONS: 'My Reservations',
       MY_PAYMENTS: 'My Payments',
       ADMIN_VEHICLES: 'Fleet',
       ADD_VEHICLE: 'Add Vehicle',
+      ADMIN_SALES: 'Sale listings',
+      ADD_SALE: 'Publish listing',
       ADMIN_RESERVATIONS: 'Reservations',
       ADMIN_PAYMENTS: 'Payments',
       ADMIN_USERS: 'Users',
+      ADMIN_PRICING: 'Pricing',
+      ADMIN_MAINTENANCE: 'Maintenance',
       PROFILE: 'Profile',
       LOGIN: 'Sign in',
       REGISTER: 'Register',
@@ -52,13 +62,18 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
   ar: {
     NAV: {
       CATALOGUE: 'الكتالوج',
+      BUY_CAR: 'شراء سيارة',
       MY_RESERVATIONS: 'حجوزاتي',
       MY_PAYMENTS: 'مدفوعاتي',
       ADMIN_VEHICLES: 'الأسطول',
       ADD_VEHICLE: 'إضافة سيارة',
+      ADMIN_SALES: 'إعلانات البيع',
+      ADD_SALE: 'نشر إعلان',
       ADMIN_RESERVATIONS: 'الحجوزات',
       ADMIN_PAYMENTS: 'المدفوعات',
       ADMIN_USERS: 'المستخدمون',
+      ADMIN_PRICING: 'التسعير',
+      ADMIN_MAINTENANCE: 'الصيانة',
       PROFILE: 'ملفي الشخصي',
       LOGIN: 'تسجيل الدخول',
       REGISTER: 'إنشاء حساب',
@@ -249,7 +264,9 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
         text-decoration: none;
         padding: 6px 10px;
         border-radius: 8px;
-        transition: color 0.15s ease, background-color 0.15s ease;
+        transition:
+          color 0.15s ease,
+          background-color 0.15s ease;
 
         &:hover {
           color: var(--c-primary, #1d4ed8);
@@ -424,20 +441,30 @@ export class NavbarComponent {
     return this.auth.hasRole('CLIENT');
   });
 
-  readonly homeRoute = computed(() => (this.isAdminOrAgency() ? '/admin/reservations' : '/vehicles'));
+  readonly homeRoute = computed(() =>
+    this.isAdminOrAgency() ? '/admin/reservations' : '/vehicles',
+  );
 
   readonly navLinks = computed<NavLinkItem[]>(() => {
     if (!this.auth.isLoggedIn()) {
-      return [{ labelKey: 'NAV.CATALOGUE', route: '/vehicles', exact: false }];
+      return [
+        { labelKey: 'NAV.CATALOGUE', route: '/vehicles', exact: false },
+        { labelKey: 'NAV.BUY_CAR', route: '/sale', exact: true },
+      ];
     }
 
     if (this.isAdminOrAgency()) {
       const links: NavLinkItem[] = [
-        { labelKey: 'NAV.ADMIN_VEHICLES', route: '/admin/vehicles', exact: true },
+        { labelKey: 'NAV.ADMIN_VEHICLES', route: '/admin/fleet', exact: true },
         { labelKey: 'NAV.ADD_VEHICLE', route: '/admin/vehicles/new', exact: true },
+        { labelKey: 'NAV.ADMIN_SALES', route: '/admin/sale', exact: true },
+        { labelKey: 'NAV.ADD_SALE', route: '/admin/sale/new', exact: true },
         { labelKey: 'NAV.ADMIN_RESERVATIONS', route: '/admin/reservations', exact: true },
         { labelKey: 'NAV.ADMIN_PAYMENTS', route: '/admin/payments', exact: true },
+        { labelKey: 'NAV.ADMIN_PRICING', route: '/admin/pricing', exact: true },
+        { labelKey: 'NAV.ADMIN_MAINTENANCE', route: '/admin/maintenance', exact: true },
         { labelKey: 'NAV.CATALOGUE', route: '/vehicles', exact: false },
+        { labelKey: 'NAV.BUY_CAR', route: '/sale', exact: true },
       ];
       if (this.isAdmin()) {
         links.splice(4, 0, { labelKey: 'NAV.ADMIN_USERS', route: '/admin/users', exact: true });
@@ -448,12 +475,16 @@ export class NavbarComponent {
     if (this.isClient()) {
       return [
         { labelKey: 'NAV.CATALOGUE', route: '/vehicles', exact: false },
+        { labelKey: 'NAV.BUY_CAR', route: '/sale', exact: true },
         { labelKey: 'NAV.MY_RESERVATIONS', route: '/my-reservations', exact: true },
         { labelKey: 'NAV.MY_PAYMENTS', route: '/my-payments', exact: true },
       ];
     }
 
-    return [{ labelKey: 'NAV.CATALOGUE', route: '/vehicles', exact: false }];
+    return [
+      { labelKey: 'NAV.CATALOGUE', route: '/vehicles', exact: false },
+      { labelKey: 'NAV.BUY_CAR', route: '/sale', exact: true },
+    ];
   });
 
   toggleMenu(): void {

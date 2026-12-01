@@ -30,6 +30,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long>,
 
     Page<Reservation> findByUserId(Long userId, Pageable pageable);
 
+    long countByUserId(Long userId);
+
     List<Reservation> findByStatutAndDateDebut(ReservationStatus statut, LocalDate dateDebut);
 
     @Query("""
@@ -92,4 +94,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long>,
 
     @Query("SELECT r.id FROM Reservation r WHERE r.vehicleId IN :vehicleIds")
     List<Long> findIdsByVehicleIdIn(@Param("vehicleIds") Collection<Long> vehicleIds);
+
+    List<ma.locavite.reservation.domain.Reservation> findByVehicleIdOrderByDateDebutAsc(Long vehicleId);
 }

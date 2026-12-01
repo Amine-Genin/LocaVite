@@ -79,10 +79,11 @@ describe('DocumentViewerComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should render PDF iframe for PDF document and image preview when image selected', () => {
+  it('should offer a safe PDF link and render an image preview when an image is selected', () => {
     expect(component.activeDocument()?.id).toBe(10);
     expect(component.isPdf(mockDocs[0])).toBeTrue();
-    expect(fixture.nativeElement.querySelector('[data-testid="pdf-iframe"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[data-testid="pdf-preview-link"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[data-cy="btn-open-doc-external"]')).toBeTruthy();
 
     component.selectDocument(mockDocs[1]);
     fixture.detectChanges();

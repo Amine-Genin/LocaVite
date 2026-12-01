@@ -1,6 +1,5 @@
 import { Component, Inject, Input, OnInit, Optional, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -123,12 +122,10 @@ export interface DocumentViewerResult {
                   <p>Aperçu indisponible (URL non fournie)</p>
                 </div>
               } @else if (isPdf(doc)) {
-                <iframe
-                  class="pdf-frame"
-                  [src]="safePdfUrl(doc.url)"
-                  title="Document PDF"
-                  data-testid="pdf-iframe"
-                ></iframe>
+                <div class="no-preview" data-testid="pdf-preview-link">
+                  <mat-icon>picture_as_pdf</mat-icon>
+                  <p>Ouvrez le document PDF dans un nouvel onglet pour le consulter.</p>
+                </div>
               } @else {
                 <div class="image-stage">
                   <img
@@ -322,7 +319,6 @@ export interface DocumentViewerResult {
 })
 export class DocumentViewerComponent implements OnInit {
   private readonly adminUserService = inject(AdminUserService);
-  private readonly sanitizer = inject(DomSanitizer);
   private readonly snackBar = inject(MatSnackBar);
   private readonly translate = inject(TranslateService, { optional: true });
 
@@ -366,10 +362,6 @@ export class DocumentViewerComponent implements OnInit {
   isPdf(doc: AdminUserDocument): boolean {
     const candidate = `${doc.path || ''} ${doc.url || ''}`.toLowerCase();
     return candidate.includes('.pdf');
-  }
-
-  safePdfUrl(url: string): SafeResourceUrl {
-    return this.sanitizer.bypassSecurityTrustResourceUrl(url);
   }
 
   zoomIn(): void {
