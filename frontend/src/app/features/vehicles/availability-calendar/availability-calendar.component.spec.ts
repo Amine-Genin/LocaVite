@@ -14,10 +14,10 @@ describe('AvailabilityCalendarComponent', () => {
 
   const mockAvailability: AvailabilityResponse = {
     available: [
-      { from: '2026-12-01', to: '2026-12-10' },
+    { from: '2027-12-01', to: '2027-12-10' },
     ],
     unavailable: [
-      { from: '2026-11-20', to: '2026-11-25', reason: 'RESERVED' },
+      { from: '2027-11-20', to: '2027-11-25', reason: 'RESERVED' },
     ],
   };
 
@@ -44,7 +44,7 @@ describe('AvailabilityCalendarComponent', () => {
   });
 
   it('should mark unavailable days with calendar-date-unavailable', () => {
-    const unavailableDate = new Date('2026-11-22T00:00:00');
+    const unavailableDate = new Date('2027-11-22T00:00:00');
     const className = component.dateClass(unavailableDate, 'month');
     expect(className).toBe('calendar-date-unavailable');
   });
@@ -53,22 +53,22 @@ describe('AvailabilityCalendarComponent', () => {
     const pastDate = new Date('2020-01-01T00:00:00');
     expect(component.dateFilter(pastDate)).toBeFalse();
 
-    const unavailableDate = new Date('2026-11-21T00:00:00');
+    const unavailableDate = new Date('2027-11-21T00:00:00');
     expect(component.dateFilter(unavailableDate)).toBeFalse();
 
-    const futureAvailableDate = new Date('2026-12-05T00:00:00');
+    const futureAvailableDate = new Date('2027-12-05T00:00:00');
     expect(component.dateFilter(futureAvailableDate)).toBeTrue();
   });
 
   it('should allow range selection and emit dateRangeChange', () => {
     spyOn(component.dateRangeChange, 'emit');
 
-    const startDate = new Date('2026-12-02T00:00:00');
+    const startDate = new Date('2027-12-02T00:00:00');
     component.onDateSelected(startDate);
     expect(component.selectedRange.start).toEqual(startDate);
     expect(component.selectedRange.end).toBeNull();
 
-    const endDate = new Date('2026-12-06T00:00:00');
+    const endDate = new Date('2027-12-06T00:00:00');
     component.onDateSelected(endDate);
     expect(component.selectedRange.end).toEqual(endDate);
     expect(component.dateRangeChange.emit).toHaveBeenCalledWith({
@@ -78,10 +78,10 @@ describe('AvailabilityCalendarComponent', () => {
   });
 
   it('should show tooltip for unavailable dates', () => {
-    const unavail = new Date('2026-11-20T00:00:00');
+    const unavail = new Date('2027-11-20T00:00:00');
     component.evaluateStatus(unavail);
 
     expect(component.selectedStatus).toBe('UNAVAILABLE');
-    expect(component.selectedTooltip).toContain('Indisponible (réservé du 2026-11-20 au 2026-11-25)');
+    expect(component.selectedTooltip).toContain('Indisponible (réservé du 2027-11-20 au 2027-11-25)');
   });
 });
