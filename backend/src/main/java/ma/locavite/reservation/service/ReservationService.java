@@ -91,6 +91,12 @@ public class ReservationService {
     private final RefundService refundService;
     private final CancellationPdfService cancellationPdfService;
     private final CautionService cautionService;
+    private ma.locavite.vehicle.repository.MaintenanceRepository maintenanceRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setMaintenanceRepository(ma.locavite.vehicle.repository.MaintenanceRepository maintenanceRepository) {
+        this.maintenanceRepository = maintenanceRepository;
+    }
 
     public ReservationService(
             ReservationRepository reservationRepository,
@@ -709,6 +715,12 @@ public class ReservationService {
         long count = reservationRepository.countOverlapping(vehicleId, dateDebut, dateFin, excludedId);
         if (count > 0) {
             throw new VehicleNotAvailableException("Le véhicule est déjà réservé sur la période sélectionnée");
+        }
+        if (maintenanceRepository != null && maintenanceRepository.findOverlapping(
+                vehicleId, dateDebut, dateFin,
+                List.of(ma.locavite.vehicle.domain.MaintenanceStatus.PLANNED,
+                        ma.locavite.vehicle.domain.MaintenanceStatus.IN_PROGRESS)).stream().findAny().isPresent()) {
+            throw new VehicleNotAvailableException("Le véhicule est en maintenance sur la période sélectionnée");
         }
         List<Reservation> conflicts = reservationRepository.findOverlappingReservations(
                 vehicleId,
