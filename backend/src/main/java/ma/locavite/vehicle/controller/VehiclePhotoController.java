@@ -47,7 +47,15 @@ public class VehiclePhotoController {
             @PathVariable Long vehicleId,
             @Parameter(hidden = true) @AuthenticationPrincipal User currentUser,
             @Parameter(hidden = true) Authentication authentication) {
-        return ResponseEntity.ok(photoService.getPhotos(vehicleId, resolveCurrentUser(currentUser, authentication)));
+        if (currentUser != null) {
+            return ResponseEntity.ok(photoService.getPhotos(vehicleId, currentUser));
+        }
+        if (authentication != null && authentication.getName() != null) {
+            User resolved = userRepository.findByEmail(authentication.getName())
+                    .orElseThrow(() -> new AccessDeniedException("Utilisateur non trouvé"));
+            return ResponseEntity.ok(photoService.getPhotos(vehicleId, resolved));
+        }
+        return ResponseEntity.ok(photoService.getPhotos(vehicleId, null));
     }
 
     @DeleteMapping("/{photoId}")

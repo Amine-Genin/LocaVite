@@ -93,11 +93,15 @@ class VehiclePhotoControllerTest {
     }
 
     @Test
-    void rejectsAuthenticationWithoutPrincipalOrAuthenticationName() {
-        assertThatThrownBy(() -> controller.getPhotos(VEHICLE_ID, null, null))
-                .isInstanceOf(AccessDeniedException.class)
-                .hasMessage("Authentification requise");
-        verifyNoInteractions(photoService, userRepository);
+    void allowsPublicPhotoListingWithoutPrincipalOrAuthentication() {
+        when(photoService.getPhotos(VEHICLE_ID, null)).thenReturn(List.of(photoResponse));
+
+        var response = controller.getPhotos(VEHICLE_ID, null, null);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).containsExactly(photoResponse);
+        verify(photoService).getPhotos(VEHICLE_ID, null);
+        verifyNoInteractions(userRepository);
     }
 
     @Test
