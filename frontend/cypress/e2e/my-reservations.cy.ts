@@ -4,6 +4,18 @@ describe('Gestion des réservations client (/my-reservations)', () => {
     cy.clearLocalStorage();
 
     cy.fixture('reservations.json').then((resData) => {
+      const futureDate = (daysFromToday: number) => {
+        const date = new Date();
+        date.setHours(12, 0, 0, 0);
+        date.setDate(date.getDate() + daysFromToday);
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      };
+      resData.myReservations[0].dateDebut = futureDate(5);
+      resData.myReservations[0].dateFin = futureDate(10);
+
       cy.intercept('GET', '/api/users/me', {
         statusCode: 200,
         body: resData.clientUser,
