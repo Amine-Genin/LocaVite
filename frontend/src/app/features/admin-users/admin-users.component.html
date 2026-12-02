@@ -1,0 +1,392 @@
+<div class="admin-users-container" data-testid="admin-users-page" data-cy="admin-users-page">
+  <header class="page-header">
+    <div class="title-section">
+      <h1 class="page-title" data-cy="admin-users-title">{{ 'ADMIN_USERS.TITLE' | translate }}</h1>
+      <p class="page-subtitle">{{ 'ADMIN_USERS.SUBTITLE' | translate }}</p>
+    </div>
+
+    <div class="header-actions">
+      <button
+        mat-stroked-button
+        type="button"
+        (click)="refreshAll()"
+        data-testid="btn-refresh-users"
+        data-cy="btn-refresh-users"
+      >
+        <mat-icon>refresh</mat-icon>
+        <span>{{ 'ADMIN_USERS.REFRESH' | translate }}</span>
+      </button>
+
+      <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        class="btn-export"
+        (click)="exportCsv()"
+        data-testid="btn-export-csv"
+        data-cy="btn-export-csv"
+      >
+        <mat-icon>file_download</mat-icon>
+        <span>{{ 'ADMIN_USERS.EXPORT_CSV' | translate }}</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Cartes statistiques -->
+  <section class="stats-grid" data-testid="users-stats" data-cy="users-stats">
+    <mat-card class="kpi-card" data-testid="stat-total-users">
+      <div class="kpi-header">
+        <span class="kpi-title">{{ 'ADMIN_USERS.STATS.TOTAL' | translate }}</span>
+        <div class="icon-circle icon-navy"><mat-icon>group</mat-icon></div>
+      </div>
+      <div class="kpi-value">{{ stats().totalUsers }}</div>
+    </mat-card>
+
+    <mat-card class="kpi-card" data-testid="stat-clients">
+      <div class="kpi-header">
+        <span class="kpi-title">{{ 'ADMIN_USERS.STATS.CLIENTS' | translate }}</span>
+        <div class="icon-circle icon-blue"><mat-icon>person</mat-icon></div>
+      </div>
+      <div class="kpi-value">{{ stats().clientsCount }}</div>
+    </mat-card>
+
+    <mat-card class="kpi-card" data-testid="stat-agences">
+      <div class="kpi-header">
+        <span class="kpi-title">{{ 'ADMIN_USERS.STATS.AGENCES' | translate }}</span>
+        <div class="icon-circle icon-teal"><mat-icon>storefront</mat-icon></div>
+      </div>
+      <div class="kpi-value">{{ stats().agencesCount }}</div>
+    </mat-card>
+
+    <mat-card class="kpi-card" data-testid="stat-admins">
+      <div class="kpi-header">
+        <span class="kpi-title">{{ 'ADMIN_USERS.STATS.ADMINS' | translate }}</span>
+        <div class="icon-circle icon-purple"><mat-icon>admin_panel_settings</mat-icon></div>
+      </div>
+      <div class="kpi-value">{{ stats().adminsCount }}</div>
+    </mat-card>
+
+    <mat-card class="kpi-card" data-testid="stat-pending-docs">
+      <div class="kpi-header">
+        <span class="kpi-title">{{ 'ADMIN_USERS.STATS.PENDING_DOCS' | translate }}</span>
+        <div class="icon-circle icon-orange"><mat-icon>pending_actions</mat-icon></div>
+      </div>
+      <div class="kpi-value">{{ stats().pendingVerificationCount }}</div>
+    </mat-card>
+  </section>
+
+  <!-- Onglets par rôle -->
+  <mat-card class="tabs-card">
+    <mat-tab-group
+      [selectedIndex]="selectedTabIndex()"
+      (selectedIndexChange)="onTabChange($event)"
+      data-testid="users-role-tabs"
+      data-cy="users-role-tabs"
+    >
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <span [matBadge]="stats().totalUsers" matBadgeOverlap="false" matBadgeSize="small" class="tab-label">
+            {{ 'ADMIN_USERS.TABS.ALL' | translate }}
+          </span>
+        </ng-template>
+      </mat-tab>
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <span [matBadge]="stats().clientsCount" matBadgeOverlap="false" matBadgeSize="small" class="tab-label">
+            {{ 'ADMIN_USERS.TABS.CLIENT' | translate }}
+          </span>
+        </ng-template>
+      </mat-tab>
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <span [matBadge]="stats().agencesCount" matBadgeOverlap="false" matBadgeSize="small" class="tab-label">
+            {{ 'ADMIN_USERS.TABS.AGENCE' | translate }}
+          </span>
+        </ng-template>
+      </mat-tab>
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <span [matBadge]="stats().adminsCount" matBadgeOverlap="false" matBadgeSize="small" class="tab-label">
+            {{ 'ADMIN_USERS.TABS.ADMIN' | translate }}
+          </span>
+        </ng-template>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-card>
+
+  <!-- Filtres & Recherche -->
+  <mat-card class="filter-card">
+    <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="filter-form">
+      <div class="filters-grid">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>{{ 'ADMIN_USERS.FILTERS.SEARCH' | translate }}</mat-label>
+          <input
+            matInput
+            formControlName="search"
+            [placeholder]="'ADMIN_USERS.FILTERS.SEARCH_PLACEHOLDER' | translate"
+            data-testid="filter-search-input"
+            data-cy="filter-search-input"
+          />
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'ADMIN_USERS.FILTERS.ROLE' | translate }}</mat-label>
+          <mat-select formControlName="role" data-testid="filter-role-select" data-cy="filter-role-select">
+            <mat-option value="">{{ 'ADMIN_USERS.FILTERS.ALL' | translate }}</mat-option>
+            <mat-option value="CLIENT">CLIENT</mat-option>
+            <mat-option value="AGENCE">AGENCE</mat-option>
+            <mat-option value="ADMIN">ADMIN</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'ADMIN_USERS.FILTERS.STATUS' | translate }}</mat-label>
+          <mat-select formControlName="status" data-testid="filter-status-select" data-cy="filter-status-select">
+            <mat-option value="">{{ 'ADMIN_USERS.FILTERS.ALL' | translate }}</mat-option>
+            <mat-option value="ACTIVE">{{ 'ADMIN_USERS.FILTERS.ACTIVE' | translate }}</mat-option>
+            <mat-option value="INACTIVE">{{ 'ADMIN_USERS.FILTERS.INACTIVE' | translate }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'ADMIN_USERS.FILTERS.DOCUMENTS' | translate }}</mat-label>
+          <mat-select formControlName="documentStatus" data-testid="filter-docs-select" data-cy="filter-docs-select">
+            <mat-option value="">{{ 'ADMIN_USERS.FILTERS.ALL' | translate }}</mat-option>
+            <mat-option value="VALIDATED">{{ 'ADMIN_USERS.FILTERS.DOC_VERIFIED' | translate }}</mat-option>
+            <mat-option value="PENDING">{{ 'ADMIN_USERS.FILTERS.DOC_PENDING' | translate }}</mat-option>
+            <mat-option value="REJECTED">{{ 'ADMIN_USERS.FILTERS.DOC_REJECTED' | translate }}</mat-option>
+            <mat-option value="NONE">{{ 'ADMIN_USERS.FILTERS.DOC_NONE' | translate }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="filter-actions">
+        <button mat-button type="button" (click)="resetFilters()" data-testid="btn-reset-filters" data-cy="btn-reset-filters">
+          {{ 'ADMIN_USERS.FILTERS.RESET' | translate }}
+        </button>
+        <button mat-flat-button color="primary" type="submit" data-testid="btn-apply-filters" data-cy="btn-apply-filters">
+          {{ 'ADMIN_USERS.FILTERS.APPLY' | translate }}
+        </button>
+      </div>
+    </form>
+  </mat-card>
+
+  @if (errorMessage()) {
+    <div class="error-banner" data-testid="error-banner">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  <!-- Tableau des utilisateurs -->
+  <mat-card class="table-card">
+    @if (isLoading()) {
+      <div class="loading-state" data-testid="loading-state" data-cy="loading-state">
+        <mat-progress-spinner mode="indeterminate" diameter="48"></mat-progress-spinner>
+        <span>{{ 'ADMIN_USERS.TABLE.LOADING' | translate }}</span>
+      </div>
+    } @else if (users().length > 0) {
+      <div class="table-responsive">
+        <table mat-table [dataSource]="users()" class="users-table" data-testid="users-table" data-cy="users-table">
+          <!-- Avatar -->
+          <ng-container matColumnDef="avatar">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let user">
+              <div class="avatar-circle" [attr.aria-label]="user.prenom + ' ' + user.nom">
+                {{ getInitials(user) }}
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Nom -->
+          <ng-container matColumnDef="nom">
+            <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN_USERS.TABLE.USER' | translate }}</th>
+            <td mat-cell *matCellDef="let user" data-testid="cell-name">
+              <div class="user-name-cell">
+                <strong>{{ user.prenom }} {{ user.nom }}</strong>
+                <span class="id-sub">#{{ user.id }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Email -->
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN_USERS.TABLE.EMAIL' | translate }}</th>
+            <td mat-cell *matCellDef="let user" data-testid="cell-email">{{ user.email }}</td>
+          </ng-container>
+
+          <!-- Téléphone -->
+          <ng-container matColumnDef="telephone">
+            <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN_USERS.TABLE.PHONE' | translate }}</th>
+            <td mat-cell *matCellDef="let user" data-testid="cell-phone">{{ user.telephone }}</td>
+          </ng-container>
+
+          <!-- Rôles -->
+          <ng-container matColumnDef="roles">
+            <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN_USERS.TABLE.ROLES' | translate }}</th>
+            <td mat-cell *matCellDef="let user" data-testid="cell-roles">
+              <div class="roles-chips">
+                @for (role of user.roles; track role) {
+                  <mat-chip class="role-chip" [ngClass]="getRoleClass(role)">{{ role }}</mat-chip>
+                }
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Statut -->
+          <ng-container matColumnDef="statut">
+            <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN_USERS.TABLE.STATUS' | translate }}</th>
+            <td mat-cell *matCellDef="let user" data-testid="cell-status">
+              <mat-chip
+                class="status-chip"
+                [ngClass]="user.active ? 'chip-success' : 'chip-failed'"
+              >
+                {{ (user.active ? 'ADMIN_USERS.TABLE.ACTIVE' : 'ADMIN_USERS.TABLE.INACTIVE') | translate }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Documents -->
+          <ng-container matColumnDef="documents">
+            <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN_USERS.TABLE.DOCUMENTS' | translate }}</th>
+            <td mat-cell *matCellDef="let user" data-testid="cell-documents">
+              <button
+                type="button"
+                class="doc-summary-btn"
+                [disabled]="!user.documents.length"
+                (click)="openDocumentViewer(user)"
+                [matBadge]="getPendingDocsCount(user) || null"
+                matBadgeColor="warn"
+                matBadgeSize="small"
+                [attr.data-cy]="'btn-user-docs-' + user.id"
+              >
+                <mat-chip [ngClass]="getDocChipClass(user.documentStatusSummary)">
+                  {{ ('ADMIN_USERS.DOCS.' + user.documentStatusSummary) | translate }}
+                </mat-chip>
+              </button>
+            </td>
+          </ng-container>
+
+          <!-- Date inscription -->
+          <ng-container matColumnDef="createdAt">
+            <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN_USERS.TABLE.CREATED_AT' | translate }}</th>
+            <td mat-cell *matCellDef="let user" data-testid="cell-created">
+              {{ user.createdAt | date: 'dd/MM/yyyy' }}
+            </td>
+          </ng-container>
+
+          <!-- Actions -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN_USERS.TABLE.ACTIONS' | translate }}</th>
+            <td mat-cell *matCellDef="let user" data-testid="cell-actions">
+              <div class="row-actions">
+                <button
+                  mat-icon-button
+                  type="button"
+                  [matTooltip]="'ADMIN_USERS.ACTIONS.VIEW_PROFILE' | translate"
+                  (click)="openDetailModal(user, 0)"
+                  [attr.data-testid]="'btn-view-user-' + user.id"
+                  [attr.data-cy]="'btn-view-user-' + user.id"
+                >
+                  <mat-icon>visibility</mat-icon>
+                </button>
+
+                <button
+                  mat-icon-button
+                  type="button"
+                  color="primary"
+                  [matTooltip]="'ADMIN_USERS.ACTIONS.EDIT_ROLES' | translate"
+                  (click)="openRoleModal(user)"
+                  [attr.data-testid]="'btn-edit-roles-' + user.id"
+                  [attr.data-cy]="'btn-edit-roles-' + user.id"
+                >
+                  <mat-icon>manage_accounts</mat-icon>
+                </button>
+
+                @if (user.documents.length > 0) {
+                  <button
+                    mat-icon-button
+                    type="button"
+                    [matTooltip]="'ADMIN_USERS.ACTIONS.VERIFY_DOCS' | translate"
+                    (click)="openDocumentViewer(user)"
+                    [attr.data-testid]="'btn-verify-docs-' + user.id"
+                    [attr.data-cy]="'btn-verify-docs-' + user.id"
+                  >
+                    <mat-icon>verified_user</mat-icon>
+                  </button>
+                }
+
+                <button
+                  mat-icon-button
+                  type="button"
+                  [matMenuTriggerFor]="userMenu"
+                  [attr.data-testid]="'btn-more-actions-' + user.id"
+                  [attr.data-cy]="'btn-more-actions-' + user.id"
+                >
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+
+                <mat-menu #userMenu="matMenu">
+                  <button
+                    mat-menu-item
+                    type="button"
+                    [disabled]="isSelf(user)"
+                    (click)="toggleUserStatus(user)"
+                    [attr.data-cy]="'menu-toggle-status-' + user.id"
+                  >
+                    <mat-icon>{{ user.active ? 'block' : 'check_circle' }}</mat-icon>
+                    <span>
+                      {{ (user.active ? 'ADMIN_USERS.ACTIONS.DEACTIVATE' : 'ADMIN_USERS.ACTIONS.ACTIVATE') | translate }}
+                    </span>
+                  </button>
+
+                  <button
+                    mat-menu-item
+                    type="button"
+                    (click)="openDetailModal(user, 2)"
+                    [attr.data-cy]="'menu-view-audit-' + user.id"
+                  >
+                    <mat-icon>history</mat-icon>
+                    <span>{{ 'ADMIN_USERS.ACTIONS.VIEW_AUDIT' | translate }}</span>
+                  </button>
+
+                  <button
+                    mat-menu-item
+                    type="button"
+                    [disabled]="isSelf(user)"
+                    (click)="confirmDelete(user)"
+                    class="delete-menu-item"
+                    [attr.data-cy]="'menu-delete-user-' + user.id"
+                  >
+                    <mat-icon color="warn">delete</mat-icon>
+                    <span>{{ 'ADMIN_USERS.ACTIONS.DELETE' | translate }}</span>
+                  </button>
+                </mat-menu>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns" class="table-row" [attr.data-cy]="'user-row-' + row.id"></tr>
+        </table>
+      </div>
+
+      <mat-paginator
+        [length]="totalElements()"
+        [pageSize]="pageSize()"
+        [pageIndex]="pageIndex()"
+        [pageSizeOptions]="[5, 10, 20, 50]"
+        (page)="onPageChange($event)"
+        data-testid="users-paginator"
+        data-cy="users-paginator"
+      ></mat-paginator>
+    } @else {
+      <div class="empty-state" data-testid="empty-users-state" data-cy="empty-users-state">
+        <mat-icon class="empty-icon">person_off</mat-icon>
+        <h3>{{ 'ADMIN_USERS.TABLE.EMPTY_TITLE' | translate }}</h3>
+        <p>{{ 'ADMIN_USERS.TABLE.EMPTY_DESC' | translate }}</p>
+      </div>
+    }
+  </mat-card>
+</div>

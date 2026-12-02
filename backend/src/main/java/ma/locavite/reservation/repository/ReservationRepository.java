@@ -30,6 +30,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long>,
 
     Page<Reservation> findByUserId(Long userId, Pageable pageable);
 
+    long countByUserId(Long userId);
+
     List<Reservation> findByStatutAndDateDebut(ReservationStatus statut, LocalDate dateDebut);
 
     @Query("""

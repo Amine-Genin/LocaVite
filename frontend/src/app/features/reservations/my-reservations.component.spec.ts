@@ -10,6 +10,15 @@ import { ReservationService } from './services/reservation.service';
 import { VehicleService } from '../vehicles/services/vehicle.service';
 import { Reservation, ReservationPageResponse } from './models/reservation.model';
 
+const isoDaysFromToday = (offsetDays: number): string => {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+
 describe('MyReservationsComponent', () => {
   let component: MyReservationsComponent;
   let fixture: ComponentFixture<MyReservationsComponent>;
@@ -24,8 +33,8 @@ describe('MyReservationsComponent', () => {
       id: 1,
       code: 'LV-UPCOMING1',
       statut: 'PENDING',
-      dateDebut: '2026-11-20',
-      dateFin: '2026-11-25',
+      dateDebut: isoDaysFromToday(5),
+      dateFin: isoDaysFromToday(10),
       prixTotal: 1200,
       vehicleId: 10,
     },
@@ -33,8 +42,8 @@ describe('MyReservationsComponent', () => {
       id: 2,
       code: 'LV-ACTIVE1',
       statut: 'ACTIVE',
-      dateDebut: '2026-11-10',
-      dateFin: '2026-11-15',
+      dateDebut: isoDaysFromToday(-2),
+      dateFin: isoDaysFromToday(3),
       prixTotal: 2500,
       vehicleId: 11,
     },
@@ -42,8 +51,8 @@ describe('MyReservationsComponent', () => {
       id: 3,
       code: 'LV-COMPLETED1',
       statut: 'COMPLETED',
-      dateDebut: '2026-10-01',
-      dateFin: '2026-10-05',
+      dateDebut: isoDaysFromToday(-30),
+      dateFin: isoDaysFromToday(-25),
       prixTotal: 900,
       vehicleId: 10,
     },
@@ -51,8 +60,8 @@ describe('MyReservationsComponent', () => {
       id: 4,
       code: 'LV-CANCELLED1',
       statut: 'CANCELLED',
-      dateDebut: '2026-10-10',
-      dateFin: '2026-10-12',
+      dateDebut: isoDaysFromToday(-20),
+      dateFin: isoDaysFromToday(-18),
       prixTotal: 600,
       vehicleId: 12,
     },

@@ -35,6 +35,9 @@ public interface PaymentRepository extends JpaRepository<Payment, Long>, JpaSpec
     @Query("SELECT COALESCE(SUM(p.montant), 0) FROM Payment p WHERE p.reservationId = :reservationId AND p.statut = ma.locavite.payment.domain.PaymentStatus.SUCCESS")
     BigDecimal sumSuccessAmountByReservationId(@Param("reservationId") Long reservationId);
 
+    @Query("SELECT COALESCE(SUM(p.montant), 0) FROM Payment p WHERE p.userId = :userId AND p.statut = ma.locavite.payment.domain.PaymentStatus.SUCCESS")
+    BigDecimal sumSuccessAmountByUserId(@Param("userId") Long userId);
+
     List<Payment> findByReservationIdIn(List<Long> reservationIds);
 
     @Query("""

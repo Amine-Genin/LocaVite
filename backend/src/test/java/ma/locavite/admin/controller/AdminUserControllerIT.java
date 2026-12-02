@@ -1,6 +1,7 @@
 package ma.locavite.admin.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import ma.locavite.admin.dto.UpdateUserStatusRequest;
 import ma.locavite.auth.domain.Role;
 import ma.locavite.auth.domain.RoleType;
 import ma.locavite.auth.domain.User;
@@ -9,6 +10,11 @@ import ma.locavite.auth.repository.UserRepository;
 import ma.locavite.auth.service.EmailService;
 import ma.locavite.auth.service.JwtService;
 import ma.locavite.auth.service.RefreshTokenService;
+import ma.locavite.document.domain.Document;
+import ma.locavite.document.domain.DocumentStatus;
+import ma.locavite.document.domain.DocumentType;
+import ma.locavite.document.repository.DocumentRepository;
+import ma.locavite.document.service.MinioService;
 import ma.locavite.user.dto.AssignRolesRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -24,8 +30,13 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.Set;
 
 import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -51,6 +62,12 @@ class AdminUserControllerIT {
     @Autowired
     private JwtService jwtService;
 
+    @Autowired
+    private DocumentRepository documentRepository;
+
+    @MockBean
+    private MinioService minioService;
+
     @MockBean
     private EmailService emailService;
 
@@ -68,7 +85,9 @@ class AdminUserControllerIT {
 
     @BeforeEach
     void setUp() {
+        documentRepository.deleteAll();
         userRepository.deleteAll();
+        when(minioService.getPresignedUrl(anyString())).thenAnswer(inv -> "http://localhost:9000/" + inv.getArgument(0));
 
         roleAdmin = roleRepository.findByName(RoleType.ADMIN.name())
                 .orElseGet(() -> roleRepository.save(Role.builder().name(RoleType.ADMIN.name()).build()));
@@ -247,5 +266,84 @@ class AdminUserControllerIT {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status", is(400)))
                 .andExpect(jsonPath("$.errors.roles", notNullValue()));
+    }
+
+    @Test
+    @DisplayName("GET /api/admin/users - Filtres search, role, status et documentStatus")
+    void getUsers_withFilters_shouldFilterCorrectly() throws Exception {
+        documentRepository.save(Document.builder()
+                .user(clientUser)
+                .type(DocumentType.PERMIS)
+                .path("10/PERMIS/test.pdf")
+                .status(DocumentStatus.PENDING)
+                .build());
+
+        mockMvc.perform(get("/api/admin/users")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .param("role", "CLIENT")
+                        .param("search", "ClientNom")
+                        .param("documentStatus", "PENDING"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].email", is("client@locavite.ma")))
+                .andExpect(jsonPath("$.content[0].documentStatusSummary", is("PENDING")))
+                .andExpect(jsonPath("$.content[0].documents", hasSize(1)));
+    }
+
+    @Test
+    @DisplayName("GET /api/admin/users/stats - Retourne les statistiques globales")
+    void getStats_asAdmin_shouldReturnStats() throws Exception {
+        documentRepository.save(Document.builder()
+                .user(clientUser)
+                .type(DocumentType.CIN)
+                .path("10/CIN/test.jpg")
+                .status(DocumentStatus.PENDING)
+                .build());
+
+        mockMvc.perform(get("/api/admin/users/stats")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalUsers", is(2)))
+                .andExpect(jsonPath("$.clientsCount", is(1)))
+                .andExpect(jsonPath("$.adminsCount", is(1)))
+                .andExpect(jsonPath("$.pendingVerificationCount", is(1)));
+    }
+
+    @Test
+    @DisplayName("PATCH /api/admin/users/{id}/status - Désactive puis réactive un utilisateur et journalise")
+    void updateStatus_asAdmin_shouldToggleActiveAndRecordAudit() throws Exception {
+        mockMvc.perform(patch("/api/admin/users/" + clientUser.getId() + "/status")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new UpdateUserStatusRequest(false))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.active", is(false)));
+
+        User updated = userRepository.findById(clientUser.getId()).orElseThrow();
+        assertFalse(updated.getActive());
+        assertFalse(updated.isEnabled());
+
+        mockMvc.perform(get("/api/admin/users/" + clientUser.getId() + "/audit")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].action", hasItem("USER_DEACTIVATED")));
+    }
+
+    @Test
+    @DisplayName("DELETE /api/admin/users/{id} - Soft delete utilisateur et exclut de la liste par défaut")
+    void deleteUser_asAdmin_shouldSoftDelete() throws Exception {
+        mockMvc.perform(delete("/api/admin/users/" + clientUser.getId())
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+
+        User deleted = userRepository.findById(clientUser.getId()).orElseThrow();
+        assertTrue(deleted.getDeleted());
+        assertFalse(deleted.getActive());
+
+        mockMvc.perform(get("/api/admin/users")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].email", is("admin@locavite.ma")));
     }
 }

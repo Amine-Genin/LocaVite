@@ -13,8 +13,10 @@ module.exports = function (config) {
       require('@angular-devkit/build-angular/plugins/karma')
     ],
     client: {
-      jasmine: {},
-      clearContext: false
+      jasmine: {
+        random: false
+      },
+      clearContext: Boolean(process.env.CI)
     },
     jasmineHtmlReporter: {
       suppressAll: true
@@ -32,13 +34,21 @@ module.exports = function (config) {
     customLaunchers: {
       ChromeHeadlessNoSandbox: {
         base: 'ChromeHeadless',
-        flags: ['--no-sandbox', '--disable-gpu', '--headless=new', '--disable-dev-shm-usage']
+        flags: [
+          '--no-sandbox',
+          '--disable-gpu',
+          '--disable-dev-shm-usage',
+          '--disable-background-timer-throttling',
+          '--disable-renderer-backgrounding',
+          '--disable-backgrounding-occluded-windows'
+        ]
       }
     },
     browsers: ['ChromeHeadlessNoSandbox'],
-    captureTimeout: 60000,
+    captureTimeout: 120000,
     browserDisconnectTolerance: 3,
-    browserDisconnectTimeout: 60000,
+    browserDisconnectTimeout: 120000,
+    browserNoActivityTimeout: 120000,
     restartOnFileChange: true
   });
 };

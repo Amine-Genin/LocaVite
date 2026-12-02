@@ -141,8 +141,8 @@ class VehiclePhotoServiceTest {
 
     @Test
     void rejectsUnauthenticatedAndMissingVehicleRequests() {
-        assertThatThrownBy(() -> photoService.getPhotos(VEHICLE_ID, null))
-                .isInstanceOf(AccessDeniedException.class);
+        when(photoRepository.findByVehicleIdOrderByOrdreAsc(VEHICLE_ID)).thenReturn(List.of());
+        assertThat(photoService.getPhotos(VEHICLE_ID, null)).isEmpty();
 
         when(jdbcTemplate.queryForList(anyString(), eq(Long.class), eq(VEHICLE_ID)))
                 .thenReturn(List.of());
@@ -151,7 +151,7 @@ class VehiclePhotoServiceTest {
         assertThatThrownBy(() -> photoService.getPhotos(null, owner))
                 .isInstanceOf(VehicleNotFoundException.class);
 
-        verifyNoInteractions(photoRepository, storageService);
+        verifyNoInteractions(storageService);
     }
 
     @Test

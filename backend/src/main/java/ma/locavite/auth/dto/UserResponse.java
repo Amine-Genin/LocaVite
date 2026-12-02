@@ -35,16 +35,28 @@ public class UserResponse {
     @Schema(description = "Date et heure d'inscription", example = "2026-10-17T14:30:00")
     private LocalDateTime createdAt;
 
+    @Schema(description = "Statut actif du compte", example = "true")
+    private Boolean active;
+
+    @Schema(description = "Indicateur de suppression logique", example = "false")
+    private Boolean deleted;
+
     public UserResponse() {
     }
 
     public UserResponse(Long id, String nom, String prenom, String email, String telephone, Set<String> roles, LocalDateTime createdAt) {
-        this(id, nom, prenom, email, telephone, "SMS", true, roles, createdAt);
+        this(id, nom, prenom, email, telephone, "SMS", true, roles, createdAt, true, false);
     }
 
     public UserResponse(Long id, String nom, String prenom, String email, String telephone,
                         String preferenceNotification, Boolean notificationOptIn,
                         Set<String> roles, LocalDateTime createdAt) {
+        this(id, nom, prenom, email, telephone, preferenceNotification, notificationOptIn, roles, createdAt, true, false);
+    }
+
+    public UserResponse(Long id, String nom, String prenom, String email, String telephone,
+                        String preferenceNotification, Boolean notificationOptIn,
+                        Set<String> roles, LocalDateTime createdAt, Boolean active, Boolean deleted) {
         this.id = id;
         this.nom = nom;
         this.prenom = prenom;
@@ -54,6 +66,8 @@ public class UserResponse {
         this.notificationOptIn = notificationOptIn;
         this.roles = roles;
         this.createdAt = createdAt;
+        this.active = active != null ? active : Boolean.TRUE;
+        this.deleted = deleted != null ? deleted : Boolean.FALSE;
     }
 
     public Long getId() {
@@ -128,6 +142,22 @@ public class UserResponse {
         this.createdAt = createdAt;
     }
 
+    public Boolean getActive() {
+        return active;
+    }
+
+    public void setActive(Boolean active) {
+        this.active = active;
+    }
+
+    public Boolean getDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(Boolean deleted) {
+        this.deleted = deleted;
+    }
+
     // Record-like accessors
     public Long id() {
         return id;
@@ -179,6 +209,8 @@ public class UserResponse {
         private Boolean notificationOptIn;
         private Set<String> roles;
         private LocalDateTime createdAt;
+        private Boolean active = Boolean.TRUE;
+        private Boolean deleted = Boolean.FALSE;
 
         public UserResponseBuilder id(Long id) {
             this.id = id;
@@ -225,8 +257,18 @@ public class UserResponse {
             return this;
         }
 
+        public UserResponseBuilder active(Boolean active) {
+            this.active = active;
+            return this;
+        }
+
+        public UserResponseBuilder deleted(Boolean deleted) {
+            this.deleted = deleted;
+            return this;
+        }
+
         public UserResponse build() {
-            return new UserResponse(id, nom, prenom, email, telephone, preferenceNotification, notificationOptIn, roles, createdAt);
+            return new UserResponse(id, nom, prenom, email, telephone, preferenceNotification, notificationOptIn, roles, createdAt, active, deleted);
         }
     }
 }

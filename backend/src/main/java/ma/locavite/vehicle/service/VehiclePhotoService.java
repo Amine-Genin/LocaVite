@@ -105,8 +105,13 @@ public class VehiclePhotoService {
 
     @Transactional(readOnly = true)
     public List<VehiclePhotoResponse> getPhotos(Long vehicleId, User currentUser) {
-        requireUser(currentUser);
-        lockAndCheckVehicleOwner(vehicleId, currentUser, false);
+        // Catalogue photo reads are public. When an authenticated owner calls this
+        // method, preserve the existing vehicle-owner validation.
+        if (currentUser != null) {
+            lockAndCheckVehicleOwner(vehicleId, currentUser, false);
+        } else if (vehicleId == null) {
+            throw new IllegalArgumentException("Vehicle id is required");
+        }
         return photoRepository.findByVehicleIdOrderByOrdreAsc(vehicleId).stream()
                 .map(this::toResponse)
                 .toList();
