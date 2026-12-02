@@ -1,6 +1,7 @@
 package ma.locavite.vehicle.repository;
 
 import ma.locavite.vehicle.domain.Vehicle;
+import ma.locavite.vehicle.domain.VehicleStatus;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -23,4 +24,6 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long>, JpaSpec
 
     @Query("SELECT v.id FROM Vehicle v WHERE v.agenceId = :agenceId")
     List<Long> findIdsByAgenceId(@Param("agenceId") Long agenceId);
+
+    List<Vehicle> findByStatutNot(VehicleStatus statut);
 }
