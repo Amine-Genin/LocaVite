@@ -255,8 +255,10 @@ Cypress.Commands.add('createVehicle', (options: CreateVehicleCommandOptions = {}
   cy.get('[data-cy="prix-jour-input"]').type(String(prixJour), { force: true });
   cy.get('[data-cy="prix-vente-input"]').type(String(prixVente), { force: true });
 
-  cy.get('[data-cy="ville-select"]').click({ force: true });
-  cy.get('[data-cy="ville-option"]').contains(ville).click();
+  cy.get('[data-cy="ville-select"]')
+    .scrollIntoView({ offset: { top: -180, left: 0 } })
+    .click({ force: true });
+  cy.get('[data-cy="ville-option"]').contains(ville).scrollIntoView().click();
 
   if (withPhoto) {
     cy.get('[data-cy="file-input"]').selectFile(

@@ -1,0 +1,276 @@
+<section class="admin-stats-page" data-cy="admin-statistics-page">
+  <header class="page-header">
+    <div>
+      <h1>{{ 'ADMIN_STATS.TITLE' | translate }}</h1>
+      <p class="subtitle">{{ 'ADMIN_STATS.SUBTITLE' | translate }}</p>
+    </div>
+
+    <div class="header-actions no-print">
+      <button
+        mat-stroked-button
+        type="button"
+        (click)="loadStatistics()"
+        [disabled]="loading()"
+        data-cy="stats-refresh-btn"
+      >
+        <mat-icon>refresh</mat-icon>
+        <span>{{ 'ADMIN_STATS.ACTIONS.REFRESH' | translate }}</span>
+      </button>
+
+      <button
+        mat-stroked-button
+        type="button"
+        [matMenuTriggerFor]="exportMenu"
+        [disabled]="!dashboard() || exporting()"
+        data-cy="stats-export-menu-btn"
+      >
+        <mat-icon>download</mat-icon>
+        <span>{{ 'ADMIN_STATS.ACTIONS.EXPORT' | translate }}</span>
+      </button>
+
+      <mat-menu #exportMenu="matMenu">
+        <button mat-menu-item type="button" (click)="exportData('csv')" data-cy="export-csv-btn">
+          <mat-icon>table_view</mat-icon>
+          <span>{{ 'ADMIN_STATS.ACTIONS.EXPORT_CSV' | translate }}</span>
+        </button>
+        <button mat-menu-item type="button" (click)="exportData('excel')" data-cy="export-excel-btn">
+          <mat-icon>grid_on</mat-icon>
+          <span>{{ 'ADMIN_STATS.ACTIONS.EXPORT_EXCEL' | translate }}</span>
+        </button>
+        <button mat-menu-item type="button" (click)="exportData('pdf')" data-cy="export-pdf-btn">
+          <mat-icon>picture_as_pdf</mat-icon>
+          <span>{{ 'ADMIN_STATS.ACTIONS.EXPORT_PDF' | translate }}</span>
+        </button>
+      </mat-menu>
+
+      <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        (click)="printReport()"
+        data-cy="stats-print-btn"
+      >
+        <mat-icon>print</mat-icon>
+        <span>{{ 'ADMIN_STATS.ACTIONS.PRINT' | translate }}</span>
+      </button>
+    </div>
+  </header>
+
+  <mat-card class="filters-card no-print">
+    <div class="filters-bar">
+      <mat-button-toggle-group
+        [value]="selectedPeriod()"
+        (change)="onPeriodChange($event.value)"
+        aria-label="Period filter"
+        data-cy="period-toggle-group"
+      >
+        <mat-button-toggle value="7d" data-cy="period-7d">{{ 'ADMIN_STATS.PERIOD.D7' | translate }}</mat-button-toggle>
+        <mat-button-toggle value="30d" data-cy="period-30d">{{ 'ADMIN_STATS.PERIOD.D30' | translate }}</mat-button-toggle>
+        <mat-button-toggle value="90d" data-cy="period-90d">{{ 'ADMIN_STATS.PERIOD.D90' | translate }}</mat-button-toggle>
+        <mat-button-toggle value="1y" data-cy="period-1y">{{ 'ADMIN_STATS.PERIOD.Y1' | translate }}</mat-button-toggle>
+        <mat-button-toggle value="custom" data-cy="period-custom">{{ 'ADMIN_STATS.PERIOD.CUSTOM' | translate }}</mat-button-toggle>
+      </mat-button-toggle-group>
+
+      <mat-button-toggle-group
+        [value]="selectedGroupBy()"
+        (change)="onGroupByChange($event.value)"
+        aria-label="Grouping"
+        data-cy="groupby-toggle-group"
+      >
+        <mat-button-toggle value="day" data-cy="groupby-day">{{ 'ADMIN_STATS.PERIOD.DAY' | translate }}</mat-button-toggle>
+        <mat-button-toggle value="week" data-cy="groupby-week">{{ 'ADMIN_STATS.PERIOD.WEEK' | translate }}</mat-button-toggle>
+        <mat-button-toggle value="month" data-cy="groupby-month">{{ 'ADMIN_STATS.PERIOD.MONTH' | translate }}</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+
+    @if (selectedPeriod() === 'custom') {
+      <form [formGroup]="customRangeForm" (ngSubmit)="applyCustomRange()" class="custom-range-form" data-cy="custom-date-range">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'ADMIN_STATS.PERIOD.FROM' | translate }} - {{ 'ADMIN_STATS.PERIOD.TO' | translate }}</mat-label>
+          <mat-date-range-input [rangePicker]="picker">
+            <input matStartDate formControlName="start" placeholder="Start date" data-cy="custom-date-start" />
+            <input matEndDate formControlName="end" placeholder="End date" data-cy="custom-date-end" />
+          </mat-date-range-input>
+          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-date-range-picker #picker></mat-date-range-picker>
+        </mat-form-field>
+
+        <button mat-flat-button color="primary" type="submit" data-cy="apply-custom-range-btn">
+          {{ 'ADMIN_STATS.PERIOD.APPLY' | translate }}
+        </button>
+      </form>
+    }
+  </mat-card>
+
+  @if (loading()) {
+    <div class="loading-box" data-cy="stats-loading">
+      <mat-spinner diameter="44"></mat-spinner>
+    </div>
+  } @else if (error()) {
+    <mat-card class="error-card" data-cy="stats-error">
+      <mat-icon color="warn">error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button mat-stroked-button type="button" (click)="loadStatistics()">
+        {{ 'COMMON.RETRY' | translate }}
+      </button>
+    </mat-card>
+  } @else {
+    @if (dashboard(); as data) {
+    <div class="kpi-grid" data-cy="stats-kpi-grid">
+      <mat-card class="kpi-card">
+        <span class="kpi-label">{{ 'ADMIN_STATS.KPI.REVENUE' | translate }}</span>
+        <strong class="kpi-value" data-cy="kpi-revenue">{{ data.revenue.totalRevenue | number: '1.2-2' }} MAD</strong>
+        <span class="kpi-meta" [class.negative]="data.revenue.seasonality.changePercentage < 0">
+          {{ data.revenue.seasonality.changePercentage >= 0 ? '+' : '' }}{{ data.revenue.seasonality.changePercentage }}%
+          {{ 'ADMIN_STATS.KPI.VS_LAST_YEAR' | translate }}
+        </span>
+      </mat-card>
+
+      <mat-card class="kpi-card">
+        <span class="kpi-label">{{ 'ADMIN_STATS.KPI.RESERVATIONS' | translate }}</span>
+        <strong class="kpi-value" data-cy="kpi-reservations">{{ data.reservations.totalCount }}</strong>
+        <span class="kpi-meta">
+          {{ 'ADMIN_STATS.KPI.AVG_DURATION' | translate }}: {{ data.reservations.averageDurationDays }}j ·
+          {{ 'ADMIN_STATS.KPI.CANCEL_RATE' | translate }}: {{ data.reservations.cancellationRate }}%
+        </span>
+      </mat-card>
+
+      <mat-card class="kpi-card">
+        <span class="kpi-label">{{ 'ADMIN_STATS.KPI.OCCUPANCY' | translate }}</span>
+        <strong class="kpi-value" data-cy="kpi-occupancy">{{ data.occupancy.globalOccupancyRate }}%</strong>
+        <span class="kpi-meta">
+          {{ data.occupancy.vehicleCount }} {{ 'ADMIN_STATS.KPI.VEHICLES_COUNT' | translate }}
+        </span>
+      </mat-card>
+
+      <mat-card class="kpi-card">
+        <span class="kpi-label">{{ 'ADMIN_STATS.KPI.CUSTOMERS' | translate }}</span>
+        <strong class="kpi-value" data-cy="kpi-customers">{{ data.customers.totalCustomers }}</strong>
+        <span class="kpi-meta">
+          {{ 'ADMIN_STATS.KPI.ACTIVE_NEW' | translate }}: {{ data.customers.activeCustomers }} / {{ data.customers.newCustomersLast30Days }}
+        </span>
+      </mat-card>
+
+      <mat-card class="kpi-card">
+        <span class="kpi-label">{{ 'ADMIN_STATS.KPI.SALES' | translate }}</span>
+        <strong class="kpi-value" data-cy="kpi-sales">{{ data.sales.soldCount }}</strong>
+        <span class="kpi-meta">
+          {{ 'ADMIN_STATS.KPI.AVG_SALE' | translate }}: {{ data.sales.averageSaleAmount | number: '1.0-0' }} MAD ·
+          {{ 'ADMIN_STATS.KPI.AVG_DELAY' | translate }}: {{ data.sales.averageTimeToSellDays }}j
+        </span>
+      </mat-card>
+    </div>
+
+    <div class="charts-grid" data-cy="stats-charts-grid">
+      <div class="chart-wide">
+        <app-revenue-chart
+          [currentSeries]="data.revenue.timeline"
+          [previousYearSeries]="data.previousYearRevenue?.timeline ?? []"
+          [currentLabel]="'ADMIN_STATS.CHARTS.CURRENT_YEAR' | translate"
+          [previousLabel]="'ADMIN_STATS.CHARTS.PREVIOUS_YEAR' | translate"
+        />
+      </div>
+
+      <app-statistics-chart-card
+        cyId="reservations-status-chart"
+        titleKey="ADMIN_STATS.CHARTS.RESERVATIONS_STATUS"
+        chartType="doughnut"
+        [chartData]="statusChartData()"
+      />
+
+      <app-top-vehicles-chart [vehicles]="data.topVehicles" />
+
+      <app-statistics-chart-card
+        cyId="top-customers-chart"
+        titleKey="ADMIN_STATS.CHARTS.TOP_CUSTOMERS"
+        chartType="bar"
+        [horizontal]="true"
+        [showLegend]="false"
+        [chartData]="topCustomersChartData()"
+      />
+
+      <app-statistics-chart-card
+        cyId="occupancy-monthly-chart"
+        titleKey="ADMIN_STATS.CHARTS.OCCUPANCY_MONTHLY"
+        chartType="bar"
+        [maxY]="100"
+        [showLegend]="false"
+        [chartData]="occupancyMonthlyChartData()"
+      />
+
+      <app-statistics-chart-card
+        cyId="sales-monthly-chart"
+        titleKey="ADMIN_STATS.CHARTS.SALES_MONTHLY"
+        chartType="bar"
+        [showLegend]="false"
+        [chartData]="salesMonthlyChartData()"
+      />
+
+      <div class="chart-wide">
+        <app-statistics-chart-card
+          cyId="seasonal-comparison-chart"
+          titleKey="ADMIN_STATS.CHARTS.SEASONAL_COMPARISON"
+          chartType="line"
+          [chartData]="seasonalComparisonChartData()"
+        />
+      </div>
+    </div>
+
+    <div class="tables-grid" data-cy="stats-tables-grid">
+      <mat-card class="table-card">
+        <mat-card-header>
+          <mat-card-title>{{ 'ADMIN_STATS.TABLES.REVENUE_BY_VEHICLE' | translate }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content class="table-wrapper">
+          <table mat-table [dataSource]="revenueByVehicle()" data-cy="revenue-by-vehicle-table">
+            <ng-container matColumnDef="label">
+              <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN_STATS.TABLES.VEHICLE' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{ row.label }}</td>
+            </ng-container>
+            <ng-container matColumnDef="categoryName">
+              <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN_STATS.TABLES.CATEGORY' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{ row.categoryName }}</td>
+            </ng-container>
+            <ng-container matColumnDef="reservationCount">
+              <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN_STATS.TABLES.RESERVATIONS' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{ row.reservationCount }}</td>
+            </ng-container>
+            <ng-container matColumnDef="revenue">
+              <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN_STATS.TABLES.REVENUE' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{ row.revenue | number: '1.2-2' }}</td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="vehicleColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: vehicleColumns"></tr>
+          </table>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="table-card">
+        <mat-card-header>
+          <mat-card-title>{{ 'ADMIN_STATS.TABLES.RESERVATIONS_BY_CATEGORY' | translate }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content class="table-wrapper">
+          <table mat-table [dataSource]="reservationsByCategory()" data-cy="reservations-by-category-table">
+            <ng-container matColumnDef="categoryName">
+              <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN_STATS.TABLES.CATEGORY' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{ row.categoryName }}</td>
+            </ng-container>
+            <ng-container matColumnDef="reservationCount">
+              <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN_STATS.TABLES.RESERVATIONS' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{ row.reservationCount }}</td>
+            </ng-container>
+            <ng-container matColumnDef="revenue">
+              <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN_STATS.TABLES.REVENUE' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{ row.revenue | number: '1.2-2' }}</td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="categoryColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: categoryColumns"></tr>
+          </table>
+        </mat-card-content>
+      </mat-card>
+    </div>
+    }
+  }
+</section>
