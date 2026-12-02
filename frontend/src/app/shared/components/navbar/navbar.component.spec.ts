@@ -80,6 +80,15 @@ describe('NavbarComponent', () => {
     ]);
   });
 
+  it('should include admin users and statistics links when logged in as ADMIN', () => {
+    isLoggedInSignal.set(true);
+    authServiceMock.hasAnyRole.and.returnValue(true);
+    authServiceMock.hasRole.and.callFake((role: string) => role === 'ADMIN');
+
+    expect(component.navLinks().map((l) => l.route)).toContain('/admin/users');
+    expect(component.navLinks().map((l) => l.route)).toContain('/admin/statistics');
+  });
+
   it('should call auth.logout on onLogout()', () => {
     component.onLogout();
     expect(authServiceMock.logout).toHaveBeenCalled();

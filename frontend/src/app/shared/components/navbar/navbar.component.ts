@@ -26,6 +26,7 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
       ADMIN_RESERVATIONS: 'Réservations',
       ADMIN_PAYMENTS: 'Paiements',
       ADMIN_USERS: 'Utilisateurs',
+      ADMIN_STATISTICS: 'Statistiques',
       ADMIN_PRICING: 'Tarifs',
       ADMIN_MAINTENANCE: 'Maintenances',
       PROFILE: 'Mon profil',
@@ -49,6 +50,7 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
       ADMIN_RESERVATIONS: 'Reservations',
       ADMIN_PAYMENTS: 'Payments',
       ADMIN_USERS: 'Users',
+      ADMIN_STATISTICS: 'Statistics',
       ADMIN_PRICING: 'Pricing',
       ADMIN_MAINTENANCE: 'Maintenance',
       PROFILE: 'Profile',
@@ -72,6 +74,7 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
       ADMIN_RESERVATIONS: 'الحجوزات',
       ADMIN_PAYMENTS: 'المدفوعات',
       ADMIN_USERS: 'المستخدمون',
+      ADMIN_STATISTICS: 'الإحصائيات',
       ADMIN_PRICING: 'التسعير',
       ADMIN_MAINTENANCE: 'الصيانة',
       PROFILE: 'ملفي الشخصي',
@@ -467,7 +470,12 @@ export class NavbarComponent {
         { labelKey: 'NAV.BUY_CAR', route: '/sale', exact: true },
       ];
       if (this.isAdmin()) {
-        links.splice(4, 0, { labelKey: 'NAV.ADMIN_USERS', route: '/admin/users', exact: true });
+        links.splice(
+          4,
+          0,
+          { labelKey: 'NAV.ADMIN_USERS', route: '/admin/users', exact: true },
+          { labelKey: 'NAV.ADMIN_STATISTICS', route: '/admin/statistics', exact: true },
+        );
       }
       return links;
     }

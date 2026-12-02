@@ -168,6 +168,15 @@ export const routes: Routes = [
       ).then((m) => m.AdminUsersComponent),
   },
   {
+    path: 'admin/statistics',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['ADMIN'] },
+    loadComponent: () =>
+      import('./features/admin-statistics/admin-statistics.component').then(
+        (m) => m.AdminStatisticsComponent,
+      ),
+  },
+  {
     path: 'admin/vehicles/new',
     canActivate: [authGuard, roleGuard],
     data: { roles: ['AGENCE', 'ADMIN'] },

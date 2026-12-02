@@ -36,8 +36,11 @@
         "@ngx-translate/core": "16.0.4",
         "@ngx-translate/http-loader": "16.0.1",
         "chart.js": "4.4.4",
+        "jspdf": "^4.2.1",
+        "ng2-charts": "^6.0.1",
         "rxjs": "7.8.1",
         "tslib": "2.7.0",
+        "xlsx": "^0.18.5",
         "zone.js": "0.14.10"
     },
     "devDependencies": {
