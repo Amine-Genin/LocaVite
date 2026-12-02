@@ -42,6 +42,9 @@
     "name" : "Seasons Admin",
     "description" : "Endpoints d'administration et de configuration des coefficients saisonniers"
   }, {
+    "name" : "Admin Statistics",
+    "description" : "Advanced business analytics and multi-format report exports"
+  }, {
     "name" : "Seasons",
     "description" : "Consultation publique des tarifs et saisons de location"
   }, {
@@ -222,6 +225,9 @@
           "401" : {
             "description" : "Non authentifié (token JWT manquant ou invalide)"
           },
+          "403" : {
+            "description" : "Accès refusé"
+          },
           "200" : {
             "description" : "Profil récupéré avec succès",
             "content" : {
@@ -231,9 +237,6 @@
                 }
               }
             }
-          },
-          "403" : {
-            "description" : "Accès refusé"
           }
         },
         "security" : [ {
@@ -256,6 +259,12 @@
           "required" : true
         },
         "responses" : {
+          "401" : {
+            "description" : "Non authentifié"
+          },
+          "403" : {
+            "description" : "Accès refusé"
+          },
           "200" : {
             "description" : "Profil mis à jour avec succès",
             "content" : {
@@ -268,12 +277,6 @@
           },
           "400" : {
             "description" : "Données de formulaire invalides"
-          },
-          "401" : {
-            "description" : "Non authentifié"
-          },
-          "403" : {
-            "description" : "Accès refusé"
           }
         },
         "security" : [ {
@@ -845,6 +848,9 @@
           "404" : {
             "description" : "Utilisateur introuvable"
           },
+          "400" : {
+            "description" : "Rôle invalide ou tentative d'auto-rétrogradation de l'administrateur"
+          },
           "200" : {
             "description" : "Rôles mis à jour avec succès",
             "content" : {
@@ -855,11 +861,8 @@
               }
             }
           },
-          "401" : {
-            "description" : "Non authentifié"
-          },
-          "403" : {
-            "description" : "Accès interdit (rôle ADMIN requis)"
+          "404" : {
+            "description" : "Utilisateur introuvable"
           }
         },
         "security" : [ {
@@ -893,11 +896,14 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Données invalides ou dates incohérentes"
+          "404" : {
+            "description" : "Saison introuvable"
           },
           "401" : {
             "description" : "Non authentifié"
+          },
+          "403" : {
+            "description" : "Accès refusé"
           },
           "200" : {
             "description" : "Saison modifiée avec succès",
@@ -935,6 +941,9 @@
           }
         } ],
         "responses" : {
+          "404" : {
+            "description" : "Saison introuvable"
+          },
           "401" : {
             "description" : "Non authentifié"
           },
@@ -1081,6 +1090,15 @@
           "required" : true
         },
         "responses" : {
+          "401" : {
+            "description" : "Non authentifié"
+          },
+          "403" : {
+            "description" : "Accès interdit (rôle ADMIN requis)"
+          },
+          "400" : {
+            "description" : "Requête invalide (statut non supporté)"
+          },
           "200" : {
             "description" : "OK",
             "content" : {
@@ -1090,28 +1108,9 @@
                 }
               }
             }
-          }
-        },
-        "security" : [ {
-          "BearerAuth" : [ ]
-        } ]
-      },
-      "delete" : {
-        "tags" : [ "Pricing Admin" ],
-        "summary" : "Supprimer une option tarifaire",
-        "operationId" : "deleteOption",
-        "parameters" : [ {
-          "name" : "id",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK"
+          },
+          "404" : {
+            "description" : "Document introuvable"
           }
         },
         "security" : [ {
@@ -1379,8 +1378,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Demande introuvable",
+          "200" : {
+            "description" : "Réponse enregistrée",
             "content" : {
               "*/*" : {
                 "schema" : {
@@ -1389,8 +1388,8 @@
               }
             }
           },
-          "200" : {
-            "description" : "Réponse enregistrée",
+          "404" : {
+            "description" : "Demande introuvable",
             "content" : {
               "*/*" : {
                 "schema" : {
@@ -1620,6 +1619,9 @@
           },
           "401" : {
             "description" : "Non authentifié"
+          },
+          "400" : {
+            "description" : "Fichier invalide (type non supporté ou taille max dépassée)"
           },
           "201" : {
             "description" : "Document téléversé avec succès",
@@ -2714,6 +2716,12 @@
           "required" : true
         },
         "responses" : {
+          "401" : {
+            "description" : "Refresh token invalide ou expiré"
+          },
+          "400" : {
+            "description" : "Requête invalide"
+          },
           "200" : {
             "description" : "Tokens rafraîchis avec succès",
             "content" : {
@@ -2791,80 +2799,6 @@
         }
       }
     },
-    "/api/admin/vehicles/{id}/maintenance" : {
-      "post" : {
-        "tags" : [ "admin-fleet-controller" ],
-        "operationId" : "addMaintenance",
-        "parameters" : [ {
-          "name" : "id",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/VehicleMaintenanceRequest"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/FleetHistoryResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/admin/vehicles/{id}/incidents" : {
-      "post" : {
-        "tags" : [ "admin-fleet-controller" ],
-        "operationId" : "addIncident",
-        "parameters" : [ {
-          "name" : "id",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/VehicleIncidentRequest"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/FleetHistoryResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/admin/seasons" : {
       "get" : {
         "tags" : [ "Seasons Admin" ],
@@ -2906,9 +2840,6 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Données invalides ou dates incohérentes"
-          },
           "201" : {
             "description" : "Saison créée avec succès",
             "content" : {
@@ -2924,6 +2855,9 @@
           },
           "403" : {
             "description" : "Accès refusé"
+          },
+          "400" : {
+            "description" : "Données invalides ou dates incohérentes"
           }
         },
         "security" : [ {
@@ -3688,14 +3622,14 @@
           "204" : {
             "description" : "Document supprimé avec succès"
           },
+          "401" : {
+            "description" : "Non authentifié"
+          },
           "404" : {
             "description" : "Document introuvable"
           },
           "403" : {
             "description" : "Accès non autorisé"
-          },
-          "401" : {
-            "description" : "Non authentifié"
           }
         },
         "security" : [ {
@@ -3761,9 +3695,6 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Saison non trouvée"
-          },
           "200" : {
             "description" : "Saison trouvée",
             "content" : {
@@ -3773,6 +3704,9 @@
                 }
               }
             }
+          },
+          "404" : {
+            "description" : "Saison non trouvée"
           }
         }
       }
@@ -4565,6 +4499,264 @@
         } ]
       }
     },
+    "/api/admin/stats/vehicles/top" : {
+      "get" : {
+        "tags" : [ "Admin Statistics" ],
+        "summary" : "Get top performing vehicles ranked by reservations and revenue",
+        "operationId" : "getTopVehicles",
+        "parameters" : [ {
+          "name" : "limit",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 5
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TopVehicleStats"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/stats/sales" : {
+      "get" : {
+        "tags" : [ "Admin Statistics" ],
+        "summary" : "Get vehicle sales metrics (count, average price, average time to sell, seasonality)",
+        "operationId" : "getSalesStats",
+        "parameters" : [ {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SalesStatsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/stats/revenue" : {
+      "get" : {
+        "tags" : [ "Admin Statistics" ],
+        "summary" : "Get revenue metrics grouped by day, week, or month with N vs N-1 seasonality",
+        "operationId" : "getRevenueStats",
+        "parameters" : [ {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "groupBy",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "day"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RevenueStatsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/stats/reservations" : {
+      "get" : {
+        "tags" : [ "Admin Statistics" ],
+        "summary" : "Get reservation volume, average duration, cancellation rate, and seasonality",
+        "operationId" : "getReservationStats",
+        "parameters" : [ {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReservationStatsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/stats/occupancy" : {
+      "get" : {
+        "tags" : [ "Admin Statistics" ],
+        "summary" : "Get global and per-vehicle fleet occupancy rate",
+        "operationId" : "getOccupancyStats",
+        "parameters" : [ {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OccupancyStatsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/stats/export" : {
+      "get" : {
+        "tags" : [ "Admin Statistics" ],
+        "summary" : "Export statistics report in CSV, Excel (XLSX), or PDF format",
+        "operationId" : "exportStats",
+        "parameters" : [ {
+          "name" : "format",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "csv"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/stats/customers/top" : {
+      "get" : {
+        "tags" : [ "Admin Statistics" ],
+        "summary" : "Get customer KPIs (total, active, new) and top spending customers",
+        "operationId" : "getTopCustomers",
+        "parameters" : [ {
+          "name" : "limit",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 5
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CustomerStatsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/reservations/{id}/caution/receipt" : {
       "get" : {
         "tags" : [ "Cautions" ],
@@ -4731,88 +4923,6 @@
         } ]
       }
     },
-    "/api/admin/maintenances/{id}/documents/{index}" : {
-      "get" : {
-        "tags" : [ "admin-maintenance-controller" ],
-        "operationId" : "getDocumentUrl",
-        "parameters" : [ {
-          "name" : "id",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        }, {
-          "name" : "index",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "type" : "object",
-                  "additionalProperties" : {
-                    "type" : "string"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/admin/fleet" : {
-      "get" : {
-        "tags" : [ "admin-fleet-controller" ],
-        "operationId" : "getFleet",
-        "parameters" : [ {
-          "name" : "statut",
-          "in" : "query",
-          "required" : false,
-          "schema" : {
-            "type" : "string",
-            "enum" : [ "DRAFT", "PUBLISHED", "RENTED", "MAINTENANCE", "SOLD", "ARCHIVED" ]
-          }
-        }, {
-          "name" : "categorie",
-          "in" : "query",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "ville",
-          "in" : "query",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "type" : "array",
-                  "items" : {
-                    "$ref" : "#/components/schemas/FleetVehicleResponse"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/admin/documents/{id}" : {
       "get" : {
         "tags" : [ "Documents" ],
@@ -4830,6 +4940,12 @@
           }
         } ],
         "responses" : {
+          "401" : {
+            "description" : "Non authentifié"
+          },
+          "403" : {
+            "description" : "Accès interdit (rôle ADMIN requis)"
+          },
           "200" : {
             "description" : "Document récupéré avec succès",
             "content" : {
@@ -4842,12 +4958,6 @@
           },
           "404" : {
             "description" : "Document introuvable"
-          },
-          "401" : {
-            "description" : "Non authentifié"
-          },
-          "403" : {
-            "description" : "Accès interdit (rôle ADMIN requis)"
           }
         },
         "security" : [ {
@@ -7030,85 +7140,6 @@
           }
         }
       },
-      "PricingSimulateRequest" : {
-        "required" : [ "dateDebut", "dateFin" ],
-        "type" : "object",
-        "properties" : {
-          "vehicleId" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "prixJour" : {
-            "minimum" : 0.01,
-            "exclusiveMinimum" : false,
-            "type" : "number"
-          },
-          "caution" : {
-            "minimum" : 0.0,
-            "exclusiveMinimum" : false,
-            "type" : "number"
-          },
-          "agenceId" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "dateDebut" : {
-            "type" : "string",
-            "format" : "date"
-          },
-          "dateFin" : {
-            "type" : "string",
-            "format" : "date"
-          },
-          "options" : {
-            "uniqueItems" : true,
-            "type" : "array",
-            "items" : {
-              "type" : "string",
-              "enum" : [ "GPS", "BABY_SEAT", "EXTRA_DRIVER" ]
-            }
-          },
-          "promoCode" : {
-            "type" : "string"
-          }
-        }
-      },
-      "PricingSimulateResponse" : {
-        "type" : "object",
-        "properties" : {
-          "sousTotal" : {
-            "type" : "number"
-          },
-          "options" : {
-            "type" : "number"
-          },
-          "remiseDuree" : {
-            "type" : "number"
-          },
-          "remisePromo" : {
-            "type" : "number"
-          },
-          "remiseTotale" : {
-            "type" : "number"
-          },
-          "caution" : {
-            "type" : "number"
-          },
-          "tva" : {
-            "type" : "number"
-          },
-          "total" : {
-            "type" : "number"
-          },
-          "jours" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "promoCodeApplique" : {
-            "type" : "string"
-          }
-        }
-      },
       "RefundRequest" : {
         "required" : [ "montant", "raison" ],
         "type" : "object",
@@ -7354,13 +7385,13 @@
       "PageVehicleResponse" : {
         "type" : "object",
         "properties" : {
-          "totalElements" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
           "totalPages" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
           },
           "size" : {
             "type" : "integer",
@@ -7413,19 +7444,19 @@
               "$ref" : "#/components/schemas/SortObject"
             }
           },
-          "pageSize" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "pageNumber" : {
-            "type" : "integer",
-            "format" : "int32"
+          "unpaged" : {
+            "type" : "boolean"
           },
           "paged" : {
             "type" : "boolean"
           },
-          "unpaged" : {
-            "type" : "boolean"
+          "pageNumber" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "pageSize" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -7486,13 +7517,13 @@
       "PageSaleListingResponse" : {
         "type" : "object",
         "properties" : {
-          "totalElements" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
           "totalPages" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
           },
           "size" : {
             "type" : "integer",
@@ -7528,6 +7559,63 @@
             "$ref" : "#/components/schemas/PageableObject"
           },
           "empty" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SaleListingSearchFilter" : {
+        "type" : "object",
+        "properties" : {
+          "etat" : {
+            "type" : "string",
+            "enum" : [ "NEW", "USED" ]
+          },
+          "marque" : {
+            "type" : "string"
+          },
+          "modele" : {
+            "type" : "string"
+          },
+          "categorie" : {
+            "type" : "string"
+          },
+          "carburant" : {
+            "type" : "string",
+            "enum" : [ "ESSENCE", "DIESEL", "HYBRIDE", "ELECTRIQUE" ]
+          },
+          "transmission" : {
+            "type" : "string",
+            "enum" : [ "MANUELLE", "AUTOMATIQUE" ]
+          },
+          "anneeMin" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "anneeMax" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "prixMin" : {
+            "minimum" : 0.0,
+            "exclusiveMinimum" : false,
+            "type" : "number"
+          },
+          "prixMax" : {
+            "minimum" : 0.0,
+            "exclusiveMinimum" : false,
+            "type" : "number"
+          },
+          "kilometrageMax" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ville" : {
+            "type" : "string"
+          },
+          "premierProprietaire" : {
+            "type" : "boolean"
+          },
+          "garantie" : {
             "type" : "boolean"
           }
         }
@@ -7661,13 +7749,13 @@
       "PagePaymentResponse" : {
         "type" : "object",
         "properties" : {
-          "totalElements" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
           "totalPages" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
           },
           "size" : {
             "type" : "integer",
@@ -7707,7 +7795,7 @@
           }
         }
       },
-      "PageAdminUserResponse" : {
+      "PageUserResponse" : {
         "type" : "object",
         "properties" : {
           "totalElements" : {
@@ -7725,7 +7813,7 @@
           "content" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/AdminUserResponse"
+              "$ref" : "#/components/schemas/UserResponse"
             }
           },
           "number" : {
@@ -7756,120 +7844,340 @@
           }
         }
       },
-      "AuditLogResponse" : {
+      "TopVehicleStats" : {
         "type" : "object",
         "properties" : {
-          "id" : {
+          "vehicleId" : {
             "type" : "integer",
             "format" : "int64"
           },
+          "brand" : {
+            "type" : "string"
+          },
+          "modele" : {
+            "type" : "string"
+          },
+          "annee" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "categoryName" : {
+            "type" : "string"
+          },
+          "ville" : {
+            "type" : "string"
+          },
+          "reservationCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalRevenue" : {
+            "type" : "number"
+          }
+        }
+      },
+      "SalesStatsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "from" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "totalListings" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "activeListings" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "soldCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalSalesRevenue" : {
+            "type" : "number"
+          },
+          "averageSaleAmount" : {
+            "type" : "number"
+          },
+          "averageTimeToSellDays" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "seasonality" : {
+            "$ref" : "#/components/schemas/SeasonalityComparison"
+          }
+        }
+      },
+      "SeasonalityComparison" : {
+        "type" : "object",
+        "properties" : {
+          "currentValue" : {
+            "type" : "number"
+          },
+          "previousYearValue" : {
+            "type" : "number"
+          },
+          "changeAmount" : {
+            "type" : "number"
+          },
+          "changePercentage" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }
+      },
+      "CategoryRevenueItem" : {
+        "type" : "object",
+        "properties" : {
+          "categoryId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "categoryName" : {
+            "type" : "string"
+          },
+          "revenue" : {
+            "type" : "number"
+          },
+          "reservationCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "RevenuePeriodPoint" : {
+        "type" : "object",
+        "properties" : {
+          "period" : {
+            "type" : "string"
+          },
+          "revenue" : {
+            "type" : "number"
+          },
+          "paymentCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "RevenueStatsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "from" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "groupBy" : {
+            "type" : "string"
+          },
+          "totalRevenue" : {
+            "type" : "number"
+          },
+          "transactionCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "timeline" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RevenuePeriodPoint"
+            }
+          },
+          "byVehicle" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VehicleRevenueItem"
+            }
+          },
+          "byCategory" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryRevenueItem"
+            }
+          },
+          "seasonality" : {
+            "$ref" : "#/components/schemas/SeasonalityComparison"
+          }
+        }
+      },
+      "VehicleRevenueItem" : {
+        "type" : "object",
+        "properties" : {
+          "vehicleId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "categoryName" : {
+            "type" : "string"
+          },
+          "revenue" : {
+            "type" : "number"
+          },
+          "reservationCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "ReservationStatsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "from" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "totalCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "cancelledCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "cancellationRate" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "averageDurationDays" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "byStatus" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "seasonality" : {
+            "$ref" : "#/components/schemas/SeasonalityComparison"
+          }
+        }
+      },
+      "OccupancyStatsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "from" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "periodDays" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "vehicleCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "globalOccupancyRate" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "byVehicle" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VehicleOccupancyItem"
+            }
+          },
+          "seasonality" : {
+            "$ref" : "#/components/schemas/SeasonalityComparison"
+          }
+        }
+      },
+      "VehicleOccupancyItem" : {
+        "type" : "object",
+        "properties" : {
+          "vehicleId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "categoryName" : {
+            "type" : "string"
+          },
+          "occupiedDays" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalDays" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "occupancyRate" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }
+      },
+      "CustomerStatsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "limit" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalCustomers" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "activeCustomers" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "newCustomersLast30Days" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "topCustomers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TopCustomerStats"
+            }
+          }
+        }
+      },
+      "TopCustomerStats" : {
+        "type" : "object",
+        "properties" : {
           "userId" : {
             "type" : "integer",
             "format" : "int64"
           },
-          "action" : {
+          "fullName" : {
             "type" : "string"
           },
-          "entity" : {
+          "email" : {
             "type" : "string"
           },
-          "entityId" : {
-            "type" : "string"
-          },
-          "ip" : {
-            "type" : "string"
-          },
-          "userAgent" : {
-            "type" : "string"
-          },
-          "timestamp" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "details" : {
-            "type" : "string"
-          }
-        }
-      },
-      "AdminUserStatsResponse" : {
-        "type" : "object",
-        "properties" : {
-          "totalUsers" : {
+          "reservationCount" : {
             "type" : "integer",
             "format" : "int64"
           },
-          "activeUsers" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "inactiveUsers" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "clientsCount" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "agencesCount" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "adminsCount" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "pendingVerificationCount" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        }
-      },
-      "PageMaintenanceResponse" : {
-        "type" : "object",
-        "properties" : {
-          "totalElements" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "size" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "content" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/MaintenanceResponse"
-            }
-          },
-          "number" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "sort" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/SortObject"
-            }
-          },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
-          },
-          "numberOfElements" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
-          },
-          "empty" : {
-            "type" : "boolean"
+          "totalSpent" : {
+            "type" : "number"
           }
         }
       }

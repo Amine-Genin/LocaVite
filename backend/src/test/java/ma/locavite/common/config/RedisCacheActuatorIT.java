@@ -37,8 +37,10 @@ class RedisCacheActuatorIT {
         assertThat(cacheManager).isNotNull();
         // Vérifie la présence des caches définis dans la spécification
         assertThat(cacheManager.getCacheNames()).contains(
-                "brands", "categories", "vehicleSearch", "saleSearch", "vehicles", "seasons");
+                "brands", "categories", "vehicleSearch", "saleSearch", "vehicles", "seasons", "adminStats");
         assertThat(redisCacheManager.getCacheConfigurations().get("saleSearch").getTtl())
+                .isEqualTo(Duration.ofMinutes(5));
+        assertThat(redisCacheManager.getCacheConfigurations().get("adminStats").getTtl())
                 .isEqualTo(Duration.ofMinutes(5));
     }
 

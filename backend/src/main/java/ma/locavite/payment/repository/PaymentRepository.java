@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -38,4 +39,66 @@ public interface PaymentRepository extends JpaRepository<Payment, Long>, JpaSpec
     BigDecimal sumSuccessAmountByUserId(@Param("userId") Long userId);
 
     List<Payment> findByReservationIdIn(List<Long> reservationIds);
+
+    @Query("""
+        SELECT COALESCE(SUM(p.montant), 0)
+        FROM Payment p
+        WHERE p.statut = ma.locavite.payment.domain.PaymentStatus.SUCCESS
+          AND COALESCE(p.paidAt, p.createdAt) >= :start
+          AND COALESCE(p.paidAt, p.createdAt) <= :end
+    """)
+    BigDecimal sumSuccessfulRevenueBetween(@Param("start") Instant start, @Param("end") Instant end);
+
+    @Query("""
+        SELECT p
+        FROM Payment p
+        WHERE p.statut = ma.locavite.payment.domain.PaymentStatus.SUCCESS
+          AND COALESCE(p.paidAt, p.createdAt) >= :start
+          AND COALESCE(p.paidAt, p.createdAt) <= :end
+        ORDER BY COALESCE(p.paidAt, p.createdAt) ASC
+    """)
+    List<Payment> findSuccessfulPaymentsBetween(@Param("start") Instant start, @Param("end") Instant end);
+
+    @Query("""
+        SELECT r.vehicleId, COALESCE(SUM(p.montant), 0), COUNT(DISTINCT r.id)
+        FROM Payment p
+        JOIN Reservation r ON p.reservationId = r.id
+        WHERE p.statut = ma.locavite.payment.domain.PaymentStatus.SUCCESS
+          AND COALESCE(p.paidAt, p.createdAt) >= :start
+          AND COALESCE(p.paidAt, p.createdAt) <= :end
+        GROUP BY r.vehicleId
+        ORDER BY SUM(p.montant) DESC
+    """)
+    List<Object[]> aggregateRevenueByVehicleBetween(@Param("start") Instant start, @Param("end") Instant end);
+
+    @Query("""
+        SELECT v.category.id, v.category.name, COALESCE(SUM(p.montant), 0), COUNT(DISTINCT r.id)
+        FROM Payment p
+        JOIN Reservation r ON p.reservationId = r.id
+        JOIN Vehicle v ON r.vehicleId = v.id
+        WHERE p.statut = ma.locavite.payment.domain.PaymentStatus.SUCCESS
+          AND COALESCE(p.paidAt, p.createdAt) >= :start
+          AND COALESCE(p.paidAt, p.createdAt) <= :end
+        GROUP BY v.category.id, v.category.name
+        ORDER BY SUM(p.montant) DESC
+    """)
+    List<Object[]> aggregateRevenueByCategoryBetween(@Param("start") Instant start, @Param("end") Instant end);
+
+    @Query("""
+        SELECT r.vehicleId, COALESCE(SUM(p.montant), 0)
+        FROM Payment p
+        JOIN Reservation r ON p.reservationId = r.id
+        WHERE p.statut = ma.locavite.payment.domain.PaymentStatus.SUCCESS
+        GROUP BY r.vehicleId
+    """)
+    List<Object[]> aggregateSuccessfulRevenueByVehicleAll();
+
+    @Query("""
+        SELECT p.userId, COUNT(DISTINCT p.reservationId), COALESCE(SUM(p.montant), 0)
+        FROM Payment p
+        WHERE p.statut = ma.locavite.payment.domain.PaymentStatus.SUCCESS
+        GROUP BY p.userId
+        ORDER BY SUM(p.montant) DESC
+    """)
+    List<Object[]> aggregateTopSpendingCustomers(Pageable pageable);
 }

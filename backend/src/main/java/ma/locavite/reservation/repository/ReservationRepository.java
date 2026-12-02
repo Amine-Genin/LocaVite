@@ -95,5 +95,49 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long>,
     @Query("SELECT r.id FROM Reservation r WHERE r.vehicleId IN :vehicleIds")
     List<Long> findIdsByVehicleIdIn(@Param("vehicleIds") Collection<Long> vehicleIds);
 
-    List<ma.locavite.reservation.domain.Reservation> findByVehicleIdOrderByDateDebutAsc(Long vehicleId);
+    List<Reservation> findByVehicleIdOrderByDateDebutAsc(Long vehicleId);
+
+    @Query("""
+        SELECT r FROM Reservation r
+        WHERE r.dateDebut <= :to AND r.dateFin >= :from
+    """)
+    List<Reservation> findReservationsOverlappingPeriod(@Param("from") LocalDate from, @Param("to") LocalDate to);
+
+    @Query("""
+        SELECT r FROM Reservation r
+        WHERE r.statut IN (ma.locavite.reservation.domain.ReservationStatus.CONFIRMED,
+                           ma.locavite.reservation.domain.ReservationStatus.ACTIVE,
+                           ma.locavite.reservation.domain.ReservationStatus.COMPLETED)
+          AND r.dateDebut <= :to
+          AND r.dateFin >= :from
+    """)
+    List<Reservation> findOccupancyReservations(@Param("from") LocalDate from, @Param("to") LocalDate to);
+
+    @Query("""
+        SELECT r.vehicleId,
+               COUNT(r),
+               COALESCE(SUM(CASE WHEN r.statut <> ma.locavite.reservation.domain.ReservationStatus.CANCELLED THEN r.prixTotal ELSE 0 END), 0)
+        FROM Reservation r
+        GROUP BY r.vehicleId
+        ORDER BY COUNT(r) DESC,
+                 COALESCE(SUM(CASE WHEN r.statut <> ma.locavite.reservation.domain.ReservationStatus.CANCELLED THEN r.prixTotal ELSE 0 END), 0) DESC
+    """)
+    List<Object[]> aggregateTopVehicles(Pageable pageable);
+
+    @Query("""
+        SELECT r.userId,
+               COUNT(r),
+               COALESCE(SUM(CASE WHEN r.statut <> ma.locavite.reservation.domain.ReservationStatus.CANCELLED THEN r.prixTotal ELSE 0 END), 0)
+        FROM Reservation r
+        GROUP BY r.userId
+        ORDER BY COALESCE(SUM(CASE WHEN r.statut <> ma.locavite.reservation.domain.ReservationStatus.CANCELLED THEN r.prixTotal ELSE 0 END), 0) DESC
+    """)
+    List<Object[]> aggregateCustomerReservations(Pageable pageable);
+
+    @Query("""
+        SELECT COUNT(DISTINCT r.userId)
+        FROM Reservation r
+        WHERE r.statut <> ma.locavite.reservation.domain.ReservationStatus.CANCELLED
+    """)
+    long countDistinctActiveCustomers();
 }
