@@ -95,6 +95,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long>,
     @Query("SELECT r.id FROM Reservation r WHERE r.vehicleId IN :vehicleIds")
     List<Long> findIdsByVehicleIdIn(@Param("vehicleIds") Collection<Long> vehicleIds);
 
+    List<Reservation> findByVehicleIdOrderByDateDebutAsc(Long vehicleId);
+
     @Query("""
         SELECT r FROM Reservation r
         WHERE r.dateDebut <= :to AND r.dateFin >= :from
