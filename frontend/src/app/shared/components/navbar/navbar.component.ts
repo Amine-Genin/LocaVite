@@ -256,7 +256,7 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
       .desktop-nav {
         display: flex;
         align-items: center;
-        gap: 20px;
+        gap: 10px;
         flex-wrap: wrap;
       }
 
@@ -265,7 +265,8 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
         font-weight: 500;
         color: var(--c-navy, #0f172a);
         text-decoration: none;
-        padding: 6px 10px;
+        padding: 6px 8px;
+        white-space: nowrap;
         border-radius: 8px;
         transition:
           color 0.15s ease,
