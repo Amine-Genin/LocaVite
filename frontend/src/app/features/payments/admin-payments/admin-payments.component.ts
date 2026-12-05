@@ -261,6 +261,7 @@ export class AdminPaymentsComponent implements OnInit {
   onOpenRefund(payment: PaymentResponse): void {
     const dialogRef = this.dialog.open(RefundDialogComponent, {
       width: '500px',
+      autoFocus: false,
       data: { payment },
     });
 

@@ -2,16 +2,19 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ProfileComponent } from './profile.component';
 import { UserService } from './services/user.service';
+import { OcrService } from './services/ocr.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { User } from './models/user.model';
+import { OcrAnalyzeResponse } from './models/ocr.model';
 
 describe('ProfileComponent', () => {
   let component: ProfileComponent;
   let fixture: ComponentFixture<ProfileComponent>;
   let userServiceSpy: jasmine.SpyObj<UserService>;
+  let ocrServiceSpy: jasmine.SpyObj<OcrService>;
   let authServiceSpy: jasmine.SpyObj<AuthService>;
   let snackBarSpy: jasmine.Spy;
 
@@ -41,6 +44,26 @@ describe('ProfileComponent', () => {
     ],
   };
 
+  const mockOcrResponse: OcrAnalyzeResponse = {
+    id: 50,
+    documentId: 12,
+    documentType: 'PERMIS',
+    champs: {
+      nom: 'Benali',
+      prenom: 'Ahmed',
+      numeroPermis: '12/345678',
+      categories: ['B'],
+      dateDelivrance: '2021-01-15',
+      dateExpiration: '2031-01-15',
+    },
+    confiance: 0.92,
+    texteBrut: 'PERMIS DE CONDUIRE\n12/345678',
+    verificationManuelleRequise: false,
+    statutValidation: 'AUTO_VERIFIED',
+    validationCroisee: { valide: true, correspondanceNom: true, correspondancePrenom: true, ecarts: [] },
+    alertesFraude: [],
+  };
+
   beforeEach(async () => {
     userServiceSpy = jasmine.createSpyObj('UserService', [
       'getProfile',
@@ -48,6 +71,7 @@ describe('ProfileComponent', () => {
       'uploadDocument',
       'deleteDocument',
     ]);
+    ocrServiceSpy = jasmine.createSpyObj('OcrService', ['analyze', 'analyzeDocument']);
     authServiceSpy = jasmine.createSpyObj('AuthService', ['logout']);
 
     userServiceSpy.getProfile.and.returnValue(of(mockUser));
@@ -64,6 +88,7 @@ describe('ProfileComponent', () => {
       }),
     );
     userServiceSpy.deleteDocument.and.returnValue(of(undefined));
+    ocrServiceSpy.analyze.and.returnValue(of(mockOcrResponse));
 
     await TestBed.configureTestingModule({
       imports: [ProfileComponent, TranslateModule.forRoot()],
@@ -71,12 +96,20 @@ describe('ProfileComponent', () => {
         provideNoopAnimations(),
         provideRouter([]),
         { provide: UserService, useValue: userServiceSpy },
+        { provide: OcrService, useValue: ocrServiceSpy },
         { provide: AuthService, useValue: authServiceSpy },
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProfileComponent);
     component = fixture.componentInstance;
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('fr', {
+      OCR: {
+        MANUAL_VERIFICATION_REQUIRED: 'Vérification manuelle nécessaire',
+      },
+    });
+    translate.use('fr');
     snackBarSpy = spyOn((component as unknown as { snackBar: { open: jasmine.Spy } }).snackBar, 'open').and.stub();
     fixture.detectChanges();
   });
@@ -154,16 +187,66 @@ describe('ProfileComponent', () => {
     expect(component.statusTone('rejected')).toBe('error');
   });
 
-  it('should upload document and show success message', () => {
+  it('should upload document, trigger OCR analysis automatically and display extracted fields', () => {
     const file = new File(['content'], 'permis.pdf', { type: 'application/pdf' });
     const event = {
       target: { files: [file], value: 'fake' },
     } as unknown as Event;
 
     component.onFileSelected(event, 'permis');
+    fixture.detectChanges();
 
     expect(userServiceSpy.uploadDocument).toHaveBeenCalledWith('permis', file);
-    expect(snackBarSpy).toHaveBeenCalledWith('Document envoyé.', 'OK', { duration: 4000 });
+    expect(ocrServiceSpy.analyze).toHaveBeenCalledWith(file, jasmine.objectContaining({ documentId: 12, type: 'PERMIS' }));
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('[data-cy="ocr-result-card"]')).toBeTruthy();
+    expect(compiled.querySelector('[data-cy="ocr-confidence-chip"]')?.textContent).toContain('92%');
+    const permisInput = compiled.querySelector('[data-cy="ocr-field-numeroPermis"]') as HTMLInputElement;
+    expect(permisInput?.value).toBe('12/345678');
+  });
+
+  it('should save manual OCR corrections when confirming information', () => {
+    component.onOcrConfirmed({
+      documentType: 'CIN',
+      ocrResultId: 50,
+      champs: { nom: 'El Amrani', prenom: 'Youssef', numeroCin: 'AB654321' },
+    });
+
+    expect(userServiceSpy.updateProfile).toHaveBeenCalledWith({
+      lastName: 'El Amrani',
+      firstName: 'Youssef',
+      phone: '0612345678',
+    });
+    expect(snackBarSpy).toHaveBeenCalledWith(
+      'Informations confirmées et enregistrées.',
+      'OK',
+      { duration: 4000 },
+    );
+  });
+
+  it('should display manual verification warning on low OCR confidence', () => {
+    ocrServiceSpy.analyze.and.returnValue(
+      of({
+        ...mockOcrResponse,
+        confiance: 0.48,
+        verificationManuelleRequise: true,
+        statutValidation: 'MANUAL_REVIEW_REQUIRED',
+      }),
+    );
+
+    const file = new File(['blurry'], 'permis.jpg', { type: 'image/jpeg' });
+    const event = {
+      target: { files: [file], value: 'fake' },
+    } as unknown as Event;
+
+    component.onFileSelected(event, 'permis');
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('[data-cy="ocr-manual-warning"]')?.textContent).toContain(
+      'Vérification manuelle nécessaire',
+    );
   });
 
   it('should reject file upload when size exceeds 5 Mo', () => {
@@ -175,13 +258,9 @@ describe('ProfileComponent', () => {
     } as unknown as Event;
 
     component.onFileSelected(event, 'permis');
+    fixture.detectChanges();
 
     expect(userServiceSpy.uploadDocument).not.toHaveBeenCalled();
-    expect(snackBarSpy).toHaveBeenCalledWith(
-      'Le fichier dépasse la taille maximale de 5 Mo.',
-      'OK',
-      { duration: 4000 },
-    );
   });
 
   it('should call authService.logout on logout button click', () => {

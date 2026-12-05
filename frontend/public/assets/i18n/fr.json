@@ -659,5 +659,16 @@
       "LOAD_ERROR": "Erreur lors du chargement des utilisateurs.",
       "EXPORT_EMPTY": "Aucun utilisateur à exporter."
     }
+  },
+  "OCR": {
+    "ANALYZING": "Analyse en cours...",
+    "EXTRACTED_TITLE": "Informations extraites automatiquement",
+    "CONFIDENCE": "Confiance",
+    "MANUAL_VERIFICATION_REQUIRED": "Vérification manuelle nécessaire",
+    "CONFIRM_BTN": "Confirmer les informations",
+    "SHOW_RAW_TEXT": "Afficher le texte brut",
+    "HIDE_RAW_TEXT": "Masquer le texte brut",
+    "CONFIRMED_LABEL": "Informations confirmées",
+    "READ_ERROR": "Document illisible ou non reconnu. Vérification manuelle nécessaire."
   }
 }

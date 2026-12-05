@@ -1,0 +1,55 @@
+<div class="doc-block" [attr.data-cy]="'doc-block-' + type">
+  <div class="doc-head">
+    <h3>{{ labelKey | translate }}</h3>
+    @if (document; as d) {
+      <app-status-badge [tone]="statusTone(d.status)">
+        {{ statusLabel(d.status) }}
+      </app-status-badge>
+    }
+  </div>
+
+  @if (document; as d) {
+    <p class="file-name">
+      @if (d.url) {
+        <a [href]="d.url" target="_blank" rel="noopener">{{ 'PROFILE.VIEW_DOC' | translate }}</a>
+      } @else {
+        <span>{{ 'PROFILE.STORED_DOC' | translate }}</span>
+      }
+      · {{ 'PROFILE.UPLOADED_ON' | translate }} {{ d.uploadedAt | localizedDate: 'mediumDate' }}
+    </p>
+  }
+
+  <div
+    class="dropzone"
+    [class.over]="dragOver()"
+    [attr.data-cy]="'doc-dropzone-' + type"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)"
+  >
+    <p>{{ 'PROFILE.DRAG_DROP_OR' | translate }}</p>
+    <label class="browse">
+      {{ 'PROFILE.BROWSE' | translate }}
+      <input
+        type="file"
+        hidden
+        accept=".pdf,.jpg,.jpeg,.png"
+        [attr.data-cy]="'doc-file-input-' + type"
+        (change)="onFileSelected($event)"
+      />
+    </label>
+    @if (uploading()) {
+      <p class="uploading">{{ 'PROFILE.UPLOADING' | translate }}</p>
+    }
+  </div>
+
+  <app-ocr-result
+    [analyzing]="analyzing()"
+    [errorMessage]="ocrError()"
+    [result]="ocrResult()"
+    [profileFirstName]="profileFirstName"
+    [profileLastName]="profileLastName"
+    [saving]="savingProfile"
+    (confirmed)="onConfirmOcr($event)"
+  ></app-ocr-result>
+</div>

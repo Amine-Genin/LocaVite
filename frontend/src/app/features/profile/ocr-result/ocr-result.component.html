@@ -1,0 +1,106 @@
+@if (analyzing) {
+  <div class="ocr-loading" role="status" data-cy="ocr-analyzing">
+    <mat-spinner diameter="24"></mat-spinner>
+    <span>{{ 'OCR.ANALYZING' | translate }}</span>
+  </div>
+} @else if (errorMessage) {
+  <div class="ocr-error" role="alert" data-cy="ocr-error">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ errorMessage }}</span>
+  </div>
+} @else if (result) {
+  <div class="ocr-card" data-cy="ocr-result-card">
+    <div class="ocr-header">
+      <div class="ocr-title-row">
+        <h4>{{ 'OCR.EXTRACTED_TITLE' | translate }}</h4>
+        <mat-chip-set aria-label="Score de confiance">
+          <mat-chip
+            [class.confidence-high]="confidenceLevel === 'high'"
+            [class.confidence-medium]="confidenceLevel === 'medium'"
+            [class.confidence-low]="confidenceLevel === 'low'"
+            data-cy="ocr-confidence-chip"
+          >
+            {{ 'OCR.CONFIDENCE' | translate }} : {{ confidencePercent() }}%
+          </mat-chip>
+        </mat-chip-set>
+      </div>
+
+      <div
+        class="comparison-banner"
+        [class.comparison-match]="profileComparison.matches"
+        [class.comparison-mismatch]="!profileComparison.matches"
+        data-cy="ocr-profile-comparison"
+      >
+        <mat-icon>{{ profileComparison.matches ? 'check_circle' : 'warning_amber' }}</mat-icon>
+        <div>
+          <strong>{{ profileComparison.label }}</strong>
+          @if (profileComparison.details.length > 0) {
+            <span class="comparison-details"> — {{ profileComparison.details.join(' · ') }}</span>
+          }
+        </div>
+      </div>
+
+      @if (requiresManualVerification) {
+        <div class="manual-warning" role="alert" data-cy="ocr-manual-warning">
+          <mat-icon>report_problem</mat-icon>
+          <div>
+            <strong>{{ 'OCR.MANUAL_VERIFICATION_REQUIRED' | translate }}</strong>
+            @if (result.alertesFraude?.length) {
+              <ul class="fraud-list">
+                @for (alert of result.alertesFraude; track alert) {
+                  <li>{{ alert }}</li>
+                }
+              </ul>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onConfirm()" class="ocr-form" data-cy="ocr-form">
+      <div class="ocr-fields-grid">
+        @for (field of fields; track field.key) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ field.fallbackLabel }}</mat-label>
+            <input matInput [formControlName]="field.key" [attr.data-cy]="'ocr-field-' + field.key" />
+          </mat-form-field>
+        }
+      </div>
+
+      <div class="ocr-actions">
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          [disabled]="saving"
+          data-cy="ocr-confirm-btn"
+        >
+          <mat-icon>check</mat-icon>
+          <span>{{ 'OCR.CONFIRM_BTN' | translate }}</span>
+        </button>
+
+        @if (result.texteBrut) {
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="toggleRawText()"
+            data-cy="ocr-raw-toggle"
+          >
+            {{ (showRawText() ? 'OCR.HIDE_RAW_TEXT' : 'OCR.SHOW_RAW_TEXT') | translate }}
+          </button>
+        }
+
+        @if (isConfirmed()) {
+          <span class="confirmed-pill" data-cy="ocr-confirmed-pill">
+            <mat-icon>verified</mat-icon>
+            {{ 'OCR.CONFIRMED_LABEL' | translate }}
+          </span>
+        }
+      </div>
+    </form>
+
+    @if (showRawText() && result.texteBrut) {
+      <pre class="raw-text-box" data-cy="ocr-raw-text">{{ result.texteBrut }}</pre>
+    }
+  </div>
+}

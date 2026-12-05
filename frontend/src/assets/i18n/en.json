@@ -154,6 +154,19 @@
     "UPLOAD_SUCCESS": "Document uploaded successfully.",
     "UPLOAD_ERROR": "Failed to upload document."
   },
+  "OCR": {
+    "ANALYZING": "Analyzing document...",
+    "EXTRACTED_TITLE": "Automatically extracted data (OCR)",
+    "CONFIDENCE": "Confidence",
+    "MANUAL_VERIFICATION_REQUIRED": "Manual verification required",
+    "CONFIRM_BTN": "Confirm information",
+    "CONFIRMED_LABEL": "Information confirmed",
+    "CONFIRM_SUCCESS": "Information confirmed and saved.",
+    "CONFIRM_LOCAL": "Information confirmed.",
+    "SHOW_RAW_TEXT": "Show raw text",
+    "HIDE_RAW_TEXT": "Hide raw text",
+    "READ_ERROR": "Unreadable or unrecognized document. Manual verification required."
+  },
   "FOOTER": {
     "SLOGAN": "LOCAVITE · Rent. Buy. Hit the road.",
     "CITIES": "Casablanca · Marrakech · Agadir · Tangier · Oujda",
@@ -393,5 +406,16 @@
         "VIEW_RESERVATION": "View associated reservation"
       }
     }
+  },
+  "OCR": {
+    "ANALYZING": "Analyzing...",
+    "EXTRACTED_TITLE": "Automatically extracted details",
+    "CONFIDENCE": "Confidence",
+    "MANUAL_VERIFICATION_REQUIRED": "Manual verification required",
+    "CONFIRM_BTN": "Confirm information",
+    "SHOW_RAW_TEXT": "Show raw text",
+    "HIDE_RAW_TEXT": "Hide raw text",
+    "CONFIRMED_LABEL": "Information confirmed",
+    "READ_ERROR": "Document unreadable or unrecognized. Manual verification required."
   }
 }
