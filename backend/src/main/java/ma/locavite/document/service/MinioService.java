@@ -186,6 +186,21 @@ public class MinioService {
         return getPresignedUrl(path, DEFAULT_EXPIRY_SECONDS);
     }
 
+    public byte[] getObject(String path) {
+        try (InputStream input = minioClient.getObject(
+                GetObjectArgs.builder()
+                        .bucket(properties.getBucket())
+                        .object(path)
+                        .build());
+             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            input.transferTo(output);
+            return output.toByteArray();
+        } catch (Exception e) {
+            log.error("Erreur lors de la lecture du document [path={}] : {}", path, e.getMessage(), e);
+            throw new IllegalStateException("Impossible de lire le document depuis MinIO : " + e.getMessage(), e);
+        }
+    }
+
     public String getPresignedUrl(String path, int expiryInSeconds) {
         try {
             return minioClient.getPresignedObjectUrl(

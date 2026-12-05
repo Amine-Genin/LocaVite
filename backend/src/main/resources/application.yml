@@ -63,6 +63,19 @@ locavite:
     public-base-url: ${LOCA_VITE_PUBLIC_BASE_URL:http://localhost:8081}
     font-path: ${CONTRACT_FONT_PATH:}
 
+ocr:
+  engine: ${OCR_ENGINE:TESSERACT}
+  confidence-threshold: ${OCR_CONFIDENCE_THRESHOLD:0.7}
+  tesseract:
+    datapath: ${TESSERACT_DATAPATH:}
+    language: ${TESSERACT_LANGUAGE:fra+ara}
+    page-seg-mode: 6
+    ocr-engine-mode: 3
+  preprocessing:
+    target-width: 1600
+    min-blur-variance: 60.0
+    deskew-enabled: true
+
 cmi:
   merchant-id: ${CMI_MERCHANT_ID:locavite_merchant}
   terminal-id: ${CMI_TERMINAL_ID:locavite_term}
