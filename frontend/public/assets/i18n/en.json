@@ -659,5 +659,16 @@
       "LOAD_ERROR": "Error loading users.",
       "EXPORT_EMPTY": "No users to export."
     }
+  },
+  "OCR": {
+    "ANALYZING": "Analyzing...",
+    "EXTRACTED_TITLE": "Automatically extracted details",
+    "CONFIDENCE": "Confidence",
+    "MANUAL_VERIFICATION_REQUIRED": "Manual verification required",
+    "CONFIRM_BTN": "Confirm information",
+    "SHOW_RAW_TEXT": "Show raw text",
+    "HIDE_RAW_TEXT": "Hide raw text",
+    "CONFIRMED_LABEL": "Information confirmed",
+    "READ_ERROR": "Document unreadable or unrecognized. Manual verification required."
   }
 }

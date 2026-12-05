@@ -82,43 +82,17 @@
         <h2>{{ 'PROFILE.DOCUMENTS_SECTION' | translate }}</h2>
 
         @for (type of documentTypes; track type.value) {
-          <div class="doc-block">
-            <div class="doc-head">
-              <h3>{{ type.labelKey | translate }}</h3>
-              @if (docOf(type.value); as d) {
-                <app-status-badge [tone]="statusTone(d.status)">
-                  {{ statusLabel(d.status) }}
-                </app-status-badge>
-              }
-            </div>
-
-            @if (docOf(type.value); as d) {
-              <p class="file-name">
-                @if (d.url) {
-                  <a [href]="d.url" target="_blank" rel="noopener">{{ 'PROFILE.VIEW_DOC' | translate }}</a>
-                } @else {
-                  <span>{{ 'PROFILE.STORED_DOC' | translate }}</span>
-                }
-                · {{ 'PROFILE.UPLOADED_ON' | translate }} {{ d.uploadedAt | localizedDate: 'mediumDate' }}
-              </p>
-            }
-
-            <div class="dropzone"
-                 [class.over]="dragOver() === type.value"
-                 (dragover)="onDragOver($event, type.value)"
-                 (dragleave)="onDragLeave($event)"
-                 (drop)="onDrop($event, type.value)">
-              <p>{{ 'PROFILE.DRAG_DROP_OR' | translate }}</p>
-              <label class="browse">
-                {{ 'PROFILE.BROWSE' | translate }}
-                <input type="file" hidden accept=".pdf,.jpg,.jpeg,.png"
-                       (change)="onFileSelected($event, type.value)" />
-              </label>
-              @if (uploading() === type.value) {
-                <p class="uploading">{{ 'PROFILE.UPLOADING' | translate }}</p>
-              }
-            </div>
-          </div>
+          <app-document-uploader
+            [type]="type.value"
+            [labelKey]="type.labelKey"
+            [fallbackLabel]="type.fallbackLabel"
+            [document]="docOf(type.value)"
+            [profileFirstName]="form.controls.firstName.value"
+            [profileLastName]="form.controls.lastName.value"
+            [savingProfile]="saving()"
+            (documentUploaded)="onDocumentUploaded($event)"
+            (ocrConfirmed)="onOcrConfirmed($event)"
+          ></app-document-uploader>
         }
       </section>
 

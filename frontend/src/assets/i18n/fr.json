@@ -1,7 +1,7 @@
 {
   "COMMON": {
     "APP_NAME": "LOCAVITE",
-    "TAGLINE": "Location de véhicules simple et rapide au Maroc",
+    "TAGLINE": "Location & vente de voitures au Maroc",
     "LANGUAGE": "Langue",
     "FR": "FR",
     "EN": "EN",
@@ -15,7 +15,7 @@
     "SAVE": "Enregistrer",
     "SAVING": "Enregistrement…",
     "CANCEL": "Annuler",
-    "CURRENCY_MAD": "DH"
+    "CURRENCY_MAD": "MAD"
   },
   "NAV": {
     "RENT_CAR": "Louer une voiture",
@@ -23,15 +23,15 @@
     "AGENCIES": "Nos agences",
     "HOW_IT_WORKS": "Comment ça marche",
     "MY_SPACE": "Mon espace",
-    "CATALOGUE": "Catalogue",
+    "CATALOGUE": "Véhicules",
     "MY_RESERVATIONS": "Mes réservations",
     "MY_PAYMENTS": "Mes paiements",
-    "ADMIN_VEHICLES": "Flotte véhicules",
-    "ADD_VEHICLE": "Ajouter véhicule",
+    "ADMIN_VEHICLES": "Flotte",
+    "ADD_VEHICLE": "Ajouter un véhicule",
     "ADMIN_RESERVATIONS": "Réservations",
     "ADMIN_PAYMENTS": "Paiements",
     "ADMIN_STATISTICS": "Statistiques",
-    "PROFILE": "Mon profil",
+    "PROFILE": "Profil",
     "LOGIN": "Connexion",
     "REGISTER": "Inscription",
     "LOGOUT": "Déconnexion",
@@ -41,16 +41,16 @@
   "AUTH": {
     "PROMO": {
       "TITLE": "Moins de formalités. Plus de liberté.",
-      "DESC": "Vos réservations, documents et contrats dans un espace unique. En français, anglais ou arabe.",
+      "DESC": "Vos réservations, documents et contrats au même endroit. En français, anglais ou arabe.",
       "FEATURES": "Agences vérifiées · Paiement CMI sécurisé · Assistance locale",
       "IMAGE_ALT": "Route côtière au Maroc - LocaVite"
     },
     "SECURITY": {
       "TITLE": "Un espace sécurisé",
-      "DESC": "Nous ne vous demanderons jamais votre mot de passe par WhatsApp ou SMS. Les comptes agence sont créés par un administrateur."
+      "DESC": "Nous ne vous demanderons jamais votre mot de passe par WhatsApp ou SMS. Les comptes agences sont créés par un administrateur."
     },
     "LOGIN": {
-      "PAGE_TITLE": "heureux de vous retrouver.",
+      "PAGE_TITLE": "Bon retour parmi nous.",
       "TITLE": "Connexion",
       "SUBTITLE": "Connectez-vous à votre compte LocaVite",
       "EMAIL": "Adresse e-mail",
@@ -64,15 +64,15 @@
       "HIDE_PASSWORD": "Masquer le mot de passe",
       "REMEMBER_ME": "Rester connecté sur cet appareil",
       "SUBMIT": "Se connecter",
-      "SUBMITTING": "Connexion…",
+      "SUBMITTING": "Connexion en cours…",
       "FORGOT_PASSWORD": "Mot de passe oublié ?",
-      "NO_ACCOUNT": "Vous n'avez pas de compte ?",
+      "NO_ACCOUNT": "Pas encore de compte ?",
       "REGISTER_LINK": "Créer un compte",
-      "ERROR": "Identifiants incorrects",
-      "SUCCESS_AFTER_REGISTER": "Compte créé avec succès ! Veuillez vous connecter."
+      "ERROR": "E-mail ou mot de passe incorrect.",
+      "SUCCESS_AFTER_REGISTER": "Compte créé avec succès ! Connectez-vous."
     },
     "REGISTER": {
-      "PAGE_TITLE": "Votre prochain voyage commence ici.",
+      "PAGE_TITLE": "Votre prochain trajet commence ici.",
       "TITLE": "Créer mon compte",
       "SUBTITLE": "Créez votre compte en quelques instants",
       "NOM": "Nom",
@@ -154,6 +154,19 @@
     "UPLOAD_SUCCESS": "Document envoyé.",
     "UPLOAD_ERROR": "Échec de l'envoi du document."
   },
+  "OCR": {
+    "ANALYZING": "Analyse en cours...",
+    "EXTRACTED_TITLE": "Données extraites automatiquement (OCR)",
+    "CONFIDENCE": "Confiance",
+    "MANUAL_VERIFICATION_REQUIRED": "Vérification manuelle nécessaire",
+    "CONFIRM_BTN": "Confirmer les informations",
+    "CONFIRMED_LABEL": "Informations confirmées",
+    "CONFIRM_SUCCESS": "Informations confirmées et enregistrées.",
+    "CONFIRM_LOCAL": "Informations confirmées.",
+    "SHOW_RAW_TEXT": "Afficher le texte brut",
+    "HIDE_RAW_TEXT": "Masquer le texte brut",
+    "READ_ERROR": "Document illisible ou non reconnu. Vérification manuelle nécessaire."
+  },
   "FOOTER": {
     "SLOGAN": "LOCAVITE · Louez. Achetez. Prenez la route.",
     "CITIES": "Casablanca · Marrakech · Agadir · Tanger · Oujda",
@@ -198,7 +211,7 @@
       "DEFAULT_SORT": "Pertinence",
       "PRICE_ASC": "Prix croissant",
       "PRICE_DESC": "Prix décroissant",
-      "YEAR": "Année récente",
+      "YEAR": "Plus récents",
       "POPULARITY": "Popularité",
       "FUELS": { "ESSENCE": "Essence", "DIESEL": "Diesel", "HYBRIDE": "Hybride", "ELECTRIQUE": "Électrique" },
       "TRANSMISSIONS": { "MANUELLE": "Manuelle", "AUTOMATIQUE": "Automatique" }
@@ -226,16 +239,16 @@
       "NO_DESCRIPTION": "Aucune description fournie pour ce véhicule.",
       "HISTORY": {
         "TITLE": "Historique du véhicule",
-        "SUBTITLE": "Événements déclarés pour ce véhicule d’occasion",
-        "LOADING": "Chargement de l’historique…",
-        "ERROR": "Impossible de charger l’historique du véhicule.",
+        "SUBTITLE": "Événements déclarés pour ce véhicule d'occasion",
+        "LOADING": "Chargement de l'historique…",
+        "ERROR": "Impossible de charger l'historique du véhicule.",
         "EMPTY": "Aucun événement enregistré pour le moment.",
         "MILEAGE": "km",
-        "DOCUMENT": "Consulter le justificatif",
+        "DOCUMENT": "Voir le justificatif",
         "VERIFIED": "Vérifié par LocaVite",
-        "UNVERIFIED": "Déclaré par l’agence, non vérifié",
+        "UNVERIFIED": "Déclaré par l'agence, non vérifié",
         "EVENTS": {
-          "MAINTENANCE": "Entretien",
+          "MAINTENANCE": "Maintenance",
           "REPARATION": "Réparation",
           "ACCIDENT": "Accident",
           "CONTROLE_TECHNIQUE": "Contrôle technique",
@@ -286,7 +299,7 @@
         "SEND": "Envoyer ma demande",
         "SENDING": "Envoi…",
         "SUCCESS": "Votre message a bien été transmis à notre agence ! Nous vous répondrons sous 2h.",
-        "SEND_ERROR": "L'envoi a échoué. Veuillez réessayer.",
+        "SEND_ERROR": "La demande n'a pas pu être envoyée. Veuillez réessayer.",
         "LISTING_NOT_FOUND": "Aucune annonce de vente publiée n'est associée à ce véhicule.",
         "CALL_US": "Ou appelez directement notre agence"
       },
@@ -298,16 +311,16 @@
   },
   "PAYMENT": {
     "TITLE": "Finaliser votre paiement",
-    "SUBTITLE": "Sélectionnez votre mode de paiement préféré pour confirmer votre réservation",
+    "SUBTITLE": "Sélectionnez votre moyen de paiement pour confirmer votre réservation",
     "LOADING_RESERVATION": "Chargement du récapitulatif de votre réservation…",
-    "CHOOSE_METHOD": "Choisissez votre mode de paiement",
+    "CHOOSE_METHOD": "Choisissez votre moyen de paiement",
     "CHOOSE_METHOD_HINT": "Toutes les transactions sont chiffrées et sécurisées",
     "PROCESSING": "Traitement du paiement en cours…",
-    "SECURITY_NOTE": "Paiement 100 % sécurisé via CMI 3D-Secure & chiffrement TLS",
+    "SECURITY_NOTE": "Paiement 100% sécurisé via CMI 3D-Secure & chiffrement TLS",
     "METHODS": {
       "CMI": {
         "TITLE": "Carte bancaire (CMI)",
-        "DESC": "Paiement immédiat sécurisé par carte marocaine ou internationale (redirection vers la page CMI)",
+        "DESC": "Paiement en ligne instantané et sécurisé par carte marocaine ou internationale (redirection CMI)",
         "BADGE": "Recommandé"
       },
       "CASH_DELIVERY": {
@@ -315,17 +328,17 @@
         "DESC": "Payez en espèces directement à notre agent lors de la remise du véhicule"
       },
       "CASH_AGENCY": {
-        "TITLE": "Espèces à l'agence",
-        "DESC": "Réglez en espèces au comptoir de l'agence LocaVite lors de votre arrivée"
+        "TITLE": "Espèces en agence",
+        "DESC": "Payez en espèces au guichet de l'agence LocaVite à votre arrivée"
       },
       "BANK_TRANSFER": {
         "TITLE": "Virement bancaire",
-        "DESC": "Effectuez un virement sur notre compte bancaire (RIB ci-dessous)"
+        "DESC": "Effectuez un virement sur notre compte bancaire (RIB affiché ci-dessous)"
       }
     },
     "RIB": {
       "TITLE": "Coordonnées bancaires LocaVite (RIB)",
-      "INSTRUCTIONS": "Veuillez indiquer le code de votre réservation en motif de virement.",
+      "INSTRUCTIONS": "Veuillez indiquer votre code de réservation en référence du virement.",
       "BANK": "Banque",
       "HOLDER": "Titulaire du compte",
       "NUMBER": "RIB (24 chiffres)",
@@ -334,13 +347,13 @@
       "COPIED": "RIB copié !"
     },
     "SUMMARY": {
-      "TITLE": "Récapitulatif de la réservation",
+      "TITLE": "Récapitulatif de réservation",
       "CODE": "Réservation",
       "VEHICLE": "Véhicule",
-      "DATES": "Période",
+      "DATES": "Dates",
       "PICKUP": "Prise en charge",
-      "RETURN": "Restitution",
-      "TOTAL": "Montant à payer"
+      "RETURN": "Retour",
+      "TOTAL": "Montant total"
     },
     "ACTIONS": {
       "PAY_CMI": "Payer en ligne via CMI",
@@ -348,9 +361,9 @@
     },
     "SUCCESS": {
       "VERIFYING_TITLE": "Vérification de votre paiement…",
-      "VERIFYING_DESC": "Veuillez patienter pendant la confirmation auprès de la passerelle bancaire.",
+      "VERIFYING_DESC": "Veuillez patienter pendant la confirmation auprès de la passerelle.",
       "TITLE": "Paiement confirmé avec succès !",
-      "MESSAGE": "Votre paiement a bien été pris en compte. Votre facture officielle est prête au téléchargement.",
+      "MESSAGE": "Votre paiement a été validé. Votre facture officielle est prête au téléchargement.",
       "PAYMENT_CODE": "Référence paiement",
       "INVOICE_NUMBER": "Numéro de facture",
       "DOWNLOAD_INVOICE": "Télécharger la facture PDF",
@@ -364,19 +377,19 @@
     "ERRORS": {
       "INVALID_RESERVATION": "Identifiant de réservation invalide.",
       "LOAD_FAILED": "Impossible de charger les détails de la réservation.",
-      "INITIATE_FAILED": "Une erreur est survenue lors de l'initialisation du paiement.",
+      "INITIATE_FAILED": "Une erreur est survenue lors de l'initiation du paiement.",
       "INVOICE_DOWNLOAD_FAILED": "Impossible de télécharger la facture pour le moment."
     },
     "HISTORY": {
       "TITLE": "Historique de mes paiements",
-      "SUBTITLE": "Consultez et suivez l'ensemble de vos règlements et factures téléchargeables",
+      "SUBTITLE": "Consultez et suivez toutes vos transactions et factures téléchargeables",
       "TOTAL_PAYMENTS": "Total des paiements",
       "CONFIRMED_TOTAL": "Total confirmé",
       "TRANSACTIONS_COUNT": "Nombre de paiements",
-      "LOAD_ERROR": "Impossible de charger l'historique de vos paiements.",
-      "NO_INVOICE": "Non disponible",
+      "LOAD_ERROR": "Impossible de charger votre historique de paiements.",
+      "NO_INVOICE": "Indisponible",
       "EMPTY_TITLE": "Aucun paiement trouvé",
-      "EMPTY_DESC": "Aucun paiement ne correspond aux critères sélectionnés.",
+      "EMPTY_DESC": "Aucun paiement ne correspond aux filtres sélectionnés.",
       "COLUMNS": {
         "DATE": "Date",
         "RESERVATION": "Réservation",
@@ -399,13 +412,13 @@
         "PROCESSING": "En cours",
         "FAILED": "Échoué",
         "REFUNDED": "Remboursé",
-        "PARTIALLY_REFUNDED": "Remboursé partiel.",
+        "PARTIALLY_REFUNDED": "Remboursé partiellement",
         "CANCELLED": "Annulé"
       },
       "METHODS": {
         "CMI": "Carte bancaire (CMI)",
         "CASH_DELIVERY": "Espèces à la livraison",
-        "CASH_AGENCY": "Espèces à l'agence",
+        "CASH_AGENCY": "Espèces en agence",
         "BANK_TRANSFER": "Virement bancaire"
       },
       "ACTIONS": {
@@ -413,5 +426,16 @@
         "VIEW_RESERVATION": "Voir la réservation associée"
       }
     }
+  },
+  "OCR": {
+    "ANALYZING": "Analyse en cours...",
+    "EXTRACTED_TITLE": "Informations extraites automatiquement",
+    "CONFIDENCE": "Confiance",
+    "MANUAL_VERIFICATION_REQUIRED": "Vérification manuelle nécessaire",
+    "CONFIRM_BTN": "Confirmer les informations",
+    "SHOW_RAW_TEXT": "Afficher le texte brut",
+    "HIDE_RAW_TEXT": "Masquer le texte brut",
+    "CONFIRMED_LABEL": "Informations confirmées",
+    "READ_ERROR": "Document illisible ou non reconnu. Vérification manuelle nécessaire."
   }
 }

@@ -1,0 +1,48 @@
+.doc-block {
+  margin-bottom: var(--sp-3, 1.5rem);
+}
+
+.doc-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2, 0.75rem);
+
+  h3 {
+    margin: 0;
+  }
+}
+
+.file-name {
+  color: var(--c-muted);
+  font-size: 14px;
+}
+
+.dropzone {
+  border: 2px dashed var(--c-border);
+  border-radius: var(--radius);
+  padding: var(--sp-3, 1.5rem);
+  text-align: center;
+  transition: 0.15s;
+
+  &.over {
+    border-color: var(--c-primary);
+    background: var(--c-warning-bg);
+  }
+
+  p {
+    pointer-events: none;
+    margin: var(--sp-1, 0.5rem) 0;
+  }
+
+  .uploading {
+    color: var(--c-primary);
+    font-weight: 600;
+  }
+}
+
+.browse {
+  color: var(--c-primary);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
