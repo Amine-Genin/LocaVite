@@ -1,6 +1,7 @@
 package ma.locavite.admin.service;
 
 import ma.locavite.admin.dto.AdminUserResponse;
+import ma.locavite.admin.dto.AdminUserExportRow;
 import ma.locavite.admin.dto.AdminUserStatsResponse;
 import ma.locavite.admin.dto.AuditLogResponse;
 import ma.locavite.admin.spec.UserSpecifications;
@@ -77,6 +78,36 @@ public class AdminUserService {
                         .collect(Collectors.groupingBy(doc -> doc.getUser().getId()));
 
         return usersPage.map(user -> toAdminUserResponse(user, docsByUserId.getOrDefault(user.getId(), List.of())));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<AdminUserExportRow> searchUsersForExport(
+            String search,
+            String status,
+            String documentStatus,
+            boolean includeDeleted,
+            Pageable pageable) {
+        Page<User> usersPage = userRepository.findAll(
+                UserSpecifications.filter(search, "CLIENT", status, documentStatus, includeDeleted),
+                pageable);
+        List<Long> userIds = usersPage.getContent().stream().map(User::getId).toList();
+        Map<Long, List<Document>> docsByUserId = userIds.isEmpty()
+                ? Map.of()
+                : documentRepository.findByUserIdInOrderByUploadedAtDesc(userIds).stream()
+                        .collect(Collectors.groupingBy(doc -> doc.getUser().getId()));
+
+        return usersPage.map(user -> new AdminUserExportRow(
+                user.getId(),
+                user.getNom(),
+                user.getPrenom(),
+                user.getEmail(),
+                user.getTelephone(),
+                user.getRoles().stream().map(Role::getName).collect(Collectors.toCollection(LinkedHashSet::new)),
+                user.getActive(),
+                user.getDeleted(),
+                user.getCreatedAt(),
+                computeDocumentStatusSummary(docsByUserId.getOrDefault(user.getId(), List.of()))
+        ));
     }
 
     @Transactional(readOnly = true)

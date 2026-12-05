@@ -22,6 +22,7 @@ public class MinioService {
     public static final int DEFAULT_EXPIRY_SECONDS = 15 * 60; // 15 minutes
     public static final int CONTRACT_EXPIRY_SECONDS = 24 * 60 * 60;
     public static final int INVOICE_EXPIRY_SECONDS = 24 * 60 * 60;
+    public static final int EXPORT_EXPIRY_SECONDS = 24 * 60 * 60;
 
     private final MinioClient minioClient;
     private final MinioProperties properties;
@@ -43,6 +44,7 @@ public class MinioService {
             ensureBucket(properties.getBucket());
             ensureBucket(properties.getContractsBucket());
             ensureBucket(properties.getInvoicesBucket());
+            ensureBucket(properties.getExportsBucket());
         } catch (Exception e) {
             log.warn("Impossible d'initialiser le bucket MinIO '{}' : {}", properties.getBucket(), e.getMessage());
         }
@@ -91,6 +93,57 @@ public class MinioService {
         } catch (Exception e) {
             log.error("Erreur lors de l'upload du contrat [path={}]", path, e);
             throw new IllegalStateException("Impossible de stocker le contrat de location", e);
+        }
+    }
+
+    public void putExport(String path, byte[] content, String contentType) {
+        try {
+            PutObjectArgs.Builder builder = PutObjectArgs.builder()
+                    .bucket(properties.getExportsBucket())
+                    .object(path)
+                    .stream(new java.io.ByteArrayInputStream(content), content.length, -1)
+                    .contentType(contentType);
+            if (properties.isSseEnabled()) {
+                builder.sse(new ServerSideEncryptionS3());
+            }
+            minioClient.putObject(builder.build());
+        } catch (Exception e) {
+            log.error("Erreur lors de l'upload de l'export [path={}]", path, e);
+            throw new IllegalStateException("Impossible de stocker le rapport exporté", e);
+        }
+    }
+
+    public String getExportPresignedUrl(String path, String filename) {
+        try {
+            return minioClient.getPresignedObjectUrl(
+                    GetPresignedObjectUrlArgs.builder()
+                            .method(Method.GET)
+                            .bucket(properties.getExportsBucket())
+                            .object(path)
+                            .expiry(EXPORT_EXPIRY_SECONDS, TimeUnit.SECONDS)
+                            .extraQueryParams(Map.of(
+                                    "response-content-disposition",
+                                    "attachment; filename=\"" + filename + "\""
+                            ))
+                            .build()
+            );
+        } catch (Exception e) {
+            log.error("Erreur lors de la génération du lien d'export [path={}]", path, e);
+            throw new IllegalStateException("Impossible de préparer le téléchargement du rapport", e);
+        }
+    }
+
+    public void deleteExport(String path) {
+        try {
+            minioClient.removeObject(
+                    RemoveObjectArgs.builder()
+                            .bucket(properties.getExportsBucket())
+                            .object(path)
+                            .build()
+            );
+        } catch (Exception e) {
+            log.error("Erreur lors de la suppression de l'export [path={}]", path, e);
+            throw new IllegalStateException("Impossible de supprimer le rapport temporaire", e);
         }
     }
 
