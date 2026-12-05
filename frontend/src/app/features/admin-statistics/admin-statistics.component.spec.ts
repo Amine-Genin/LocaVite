@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpResponse } from '@angular/common/http';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { TranslateModule } from '@ngx-translate/core';
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
@@ -162,11 +163,15 @@ describe('AdminStatisticsComponent', () => {
   beforeEach(async () => {
     statsServiceMock = jasmine.createSpyObj('StatisticsService', [
       'loadDashboard',
+      'requestBackendExport',
       'exportCsv',
       'exportExcel',
       'exportPdf',
     ]);
     statsServiceMock.loadDashboard.and.returnValue(of(createDashboard()));
+    statsServiceMock.requestBackendExport.and.returnValue(
+      of(new HttpResponse({ status: 200, body: new Blob(['export']) })),
+    );
     statsServiceMock.exportCsv.and.returnValue('csv');
     statsServiceMock.exportExcel.and.resolveTo();
     statsServiceMock.exportPdf.and.resolveTo();
@@ -224,20 +229,42 @@ describe('AdminStatisticsComponent', () => {
     expect(statsServiceMock.loadDashboard).toHaveBeenCalledWith('2026-04-01', '2026-04-15', 'day', 5);
   });
 
-  it('should export CSV, Excel and PDF files and call window.print()', async () => {
+  it('should request CSV, Excel and PDF exports from the backend', () => {
     const printSpy = spyOn(window, 'print');
 
-    await component.exportData('csv');
-    expect(statsServiceMock.exportCsv).toHaveBeenCalled();
+    component.exportData('csv');
+    component.exportData('excel');
+    component.exportData('pdf');
 
-    await component.exportData('excel');
-    expect(statsServiceMock.exportExcel).toHaveBeenCalled();
-
-    await component.exportData('pdf');
-    expect(statsServiceMock.exportPdf).toHaveBeenCalled();
+    expect(statsServiceMock.requestBackendExport).toHaveBeenCalledTimes(3);
+    expect(statsServiceMock.requestBackendExport).toHaveBeenCalledWith(
+      'csv',
+      component.currentRange().from,
+      component.currentRange().to,
+    );
+    expect(statsServiceMock.requestBackendExport).toHaveBeenCalledWith(
+      'excel',
+      component.currentRange().from,
+      component.currentRange().to,
+    );
+    expect(statsServiceMock.requestBackendExport).toHaveBeenCalledWith(
+      'pdf',
+      component.currentRange().from,
+      component.currentRange().to,
+    );
 
     component.printReport();
     expect(printSpy).toHaveBeenCalled();
+  });
+
+  it('should accept queued exports and leave delivery to the completion email', () => {
+    statsServiceMock.requestBackendExport.and.returnValue(
+      of(new HttpResponse({ status: 202, body: new Blob(['{"status":"PENDING"}']) })),
+    );
+
+    component.exportData('csv');
+
+    expect(component.exporting()).toBeFalse();
   });
 
   it('should display error state if loading fails', () => {

@@ -1,6 +1,6 @@
 # LocaVite 🚗
 
-![Statut](https://img.shields.io/badge/statut-Sprint%202%20en%20cours-blue)
+![Statut](https://img.shields.io/badge/statut-Sprint%207%20en%20cours-blue)
 ![Projet](https://img.shields.io/badge/projet-académique-blue)
 ![Licence](https://img.shields.io/badge/licence-MIT-green)
 [![Backend CI](https://github.com/Amine-Genin/LocaVite/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/Amine-Genin/LocaVite/actions/workflows/backend-ci.yml)
@@ -33,11 +33,11 @@ La plateforme prévoit notamment la consultation d'un catalogue, la réservation
 
 | Membre | Rôle | Responsabilités principales |
 |---|---|---|
-| À compléter | Scrum Master / Backend | Organisation agile, architecture et développement backend |
-| À compléter | Développeur Backend | Modules métier et API |
-| À compléter | Développeur Backend | Modules métier, données et intégrations |
-| À compléter | Développeur Frontend | Interface Angular et expérience utilisateur |
-| À compléter | DevOps | CI/CD, conteneurisation, déploiement et supervision |
+| AMINE | Scrum Master / Backend | Organisation agile, architecture et développement backend |
+| SAMIR | Développeur Backend | Modules métier et API |
+| AYOUB | Développeur Backend | Modules métier, données et intégrations |
+| ATHMANE | Développeur Frontend | Interface Angular et expérience utilisateur |
+| AYMANE | DevOps | CI/CD, conteneurisation, déploiement et supervision |
 
 ## 🏗️ Architecture des dossiers
 
@@ -81,16 +81,21 @@ L'analyse de la qualité du code est intégrée aux pipelines CI/CD de GitHub Ac
   ```
   Console accessible sur [http://localhost:9000](http://localhost:9000) (admin / admin).
 
-## 📌 État actuel (Sprint 2)
+## 📌 État actuel (Sprint 7)
 
-Le projet est **en cours de Sprint 2** (gestion des véhicules et catalogue).
+Le projet est actuellement en **Sprint 7 — Industrialisation DevOps, observabilité et sécurité**. Les principaux parcours métier prévus dans les sprints précédents sont implémentés; le travail porte maintenant sur la fiabilité des pipelines, l’exploitation et la préparation de la livraison.
 
-| Sprint | Statut | Contenu livré |
+| Sprint | Statut | Objectifs et livrables |
 |---|---|---|
-| Sprint 0 | Fait | Dépôt, architecture, CI GitHub Actions, SonarCloud, Docker Compose |
-| Sprint 1 | Fait | Inscription, connexion JWT, profil, rôles `CLIENT` / `AGENCE` / `ADMIN` |
-| Sprint 2 | **En cours** | Liste véhicules, fiche détaillée, calendrier de disponibilité, **formulaire d’ajout admin**, **tests E2E Cypress catalogue** |
-| Sprint 3 | À venir | Parcours de réservation (aujourd’hui : placeholder `/reservation/:id`) |
+| Sprint 0 | Terminé | Dépôt, architecture, CI GitHub Actions, SonarCloud et Docker Compose |
+| Sprint 1 | Terminé | Inscription, connexion JWT, profil et rôles `CLIENT` / `AGENCE` / `ADMIN` |
+| Sprint 2 | Terminé | Gestion de flotte, catalogue, fiches véhicules, photos et filtres |
+| Sprint 3 | Terminé | Réservations, disponibilités, gestion et annulation des réservations |
+| Sprint 4 | Terminé | Paiements CMI et espèces, factures PDF et remboursements |
+| Sprint 5 | Terminé | Annonces de vente, demandes de contact et de visite |
+| Sprint 6 | Terminé | Statistiques et administration, notifications admin et exports de rapports (DGL-107 / DGL-108) |
+| Sprint 7 | **En cours** | Industrialisation CI/CD, conteneurisation, Kubernetes, observabilité et durcissement de la sécurité |
+| Sprint 8 | À venir | Recette finale, tests de charge, documentation et livraison |
 
 Routes frontend utiles :
 
@@ -234,7 +239,7 @@ npx cypress open
 ### Backend (depuis `backend/`)
 
 ```powershell
-mvn -q test
+mvn clean verify
 ```
 
 ### Checklist manuelle — formulaire ajout véhicule (DGL-47)
@@ -262,12 +267,12 @@ mvn -q test
 
 - [x] **Sprint 0** — Initialisation du dépôt, cadrage, architecture et outillage
 - [x] **Sprint 1** — Authentification, utilisateurs et rôles
-- [ ] **Sprint 2** — Gestion des véhicules et catalogue *(en cours)*
-- [ ] **Sprint 3** — Réservations et disponibilités
-- [ ] **Sprint 4** — Paiement et facturation
-- [ ] **Sprint 5** — Vente de véhicules
-- [ ] **Sprint 6** — Notifications et administration
-- [ ] **Sprint 7** — Industrialisation DevOps, observabilité et sécurité
+- [x] **Sprint 2** — Gestion des véhicules et catalogue
+- [x] **Sprint 3** — Réservations et disponibilités
+- [x] **Sprint 4** — Paiement et facturation
+- [x] **Sprint 5** — Vente de véhicules et demandes de visite
+- [x] **Sprint 6** — Notifications et administration
+- [ ] **Sprint 7** — Industrialisation DevOps, observabilité et sécurité *(en cours)*
 - [ ] **Sprint 8** — Tests finaux, documentation et livraison
 
 ## 📄 Licence

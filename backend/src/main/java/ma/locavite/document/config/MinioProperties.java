@@ -13,6 +13,7 @@ public class MinioProperties {
     private String contractsBucket = "locavite-contracts";
     private String invoicesBucket = "locavite-invoices";
     private String historyBucket = "locavite-history-docs";
+    private String exportsBucket = "locavite-exports";
     private boolean initBucket = true;
     private boolean sseEnabled = true;
 
@@ -78,6 +79,14 @@ public class MinioProperties {
 
     public void setHistoryBucket(String historyBucket) {
         this.historyBucket = historyBucket;
+    }
+
+    public String getExportsBucket() {
+        return exportsBucket;
+    }
+
+    public void setExportsBucket(String exportsBucket) {
+        this.exportsBucket = exportsBucket;
     }
 
     public boolean isInitBucket() {

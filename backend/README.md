@@ -51,6 +51,12 @@ L'historique est disponible avec `GET /api/admin/clients/{clientId}/cautions` (l
 
 Un client authentifié peut prolonger sa réservation en cours (`CONFIRMED` ou `ACTIVE`) via `POST /api/reservations/{id}/extend` en fournissant `{ "newDateFin": "YYYY-MM-DD", "acceptNewPrice": true }`. L'API vérifie la disponibilité du véhicule sur la période supplémentaire, recalcule le prix global (options et remises incluses), enregistre une entrée d'historique `ReservationExtension`, génère une nouvelle version du contrat PDF et notifie l'agence via `ReservationExtendedEvent`. L'historique des prolongations est inclus dans la réservation et consultable via `GET /api/reservations/{id}/extensions`.
 
+## Notifications administrateur
+
+Les administrateurs authentifiés peuvent consulter leurs notifications paginées avec `GET /api/admin/notifications`, obtenir le compteur de non-lues avec `GET /api/admin/notifications/unread-count`, marquer une notification comme lue avec `PUT /api/admin/notifications/{id}/read` ou tout marquer comme lu avec `PUT /api/admin/notifications/read-all`. `PUT /api/admin/notifications/preferences` configure les canaux par administrateur avec `{ "emailEnabled": true, "smsEnabled": true }`; sans configuration, les deux canaux sont activés. Les préférences sont consultables via `GET /api/admin/notifications/preferences`.
+
+Les notifications persistées sont créées sur les événements de réservation, paiement, contact, demande de visite, maintenance/contrôle technique, dépôt de document client et publication d'annonce. Leur livraison par e-mail et SMS respecte les préférences de chaque administrateur. Le schéma est créé par la migration `V31__create_admin_notifications.sql`.
+
 ## Journal d'audit administrateur
 
 Les administrateurs peuvent consulter les événements audités via `GET /api/admin/audit-logs` (filtres `userId`, `action`, `entity`, `entityId`, `from` et `to`, avec pagination standard). `GET /api/admin/audit-logs/export.csv` exporte les mêmes filtres en CSV; les cellules sont neutralisées contre l'injection de formules. Les journaux liés à un utilisateur peuvent être anonymisés via `POST /api/admin/audit-logs/anonymize/{userId}`. Les événements sont conservés au minimum 365 jours, puis supprimés par une tâche planifiée configurable avec `locavite.audit.cleanup-cron`. La liste, l'export et l'anonymisation sont réservés au rôle `ADMIN`.
