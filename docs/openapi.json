@@ -225,6 +225,9 @@
           "401" : {
             "description" : "Non authentifié (token JWT manquant ou invalide)"
           },
+          "403" : {
+            "description" : "Accès refusé"
+          },
           "200" : {
             "description" : "Profil récupéré avec succès",
             "content" : {
@@ -234,9 +237,6 @@
                 }
               }
             }
-          },
-          "403" : {
-            "description" : "Accès refusé"
           }
         },
         "security" : [ {
@@ -259,8 +259,8 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Données de formulaire invalides"
+          "401" : {
+            "description" : "Non authentifié"
           },
           "200" : {
             "description" : "Profil mis à jour avec succès",
@@ -272,11 +272,11 @@
               }
             }
           },
-          "401" : {
-            "description" : "Non authentifié"
-          },
           "403" : {
             "description" : "Accès refusé"
+          },
+          "400" : {
+            "description" : "Données de formulaire invalides"
           }
         },
         "security" : [ {
@@ -842,6 +842,18 @@
           "required" : true
         },
         "responses" : {
+          "401" : {
+            "description" : "Non authentifié"
+          },
+          "404" : {
+            "description" : "Utilisateur introuvable"
+          },
+          "400" : {
+            "description" : "Rôle invalide ou tentative d'auto-rétrogradation de l'administrateur"
+          },
+          "403" : {
+            "description" : "Accès interdit (rôle ADMIN requis)"
+          },
           "200" : {
             "description" : "Rôles mis à jour avec succès",
             "content" : {
@@ -851,18 +863,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Non authentifié"
-          },
-          "400" : {
-            "description" : "Rôle invalide ou tentative d'auto-rétrogradation de l'administrateur"
-          },
-          "403" : {
-            "description" : "Accès interdit (rôle ADMIN requis)"
-          },
-          "404" : {
-            "description" : "Utilisateur introuvable"
           }
         },
         "security" : [ {
@@ -896,14 +896,11 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Données invalides ou dates incohérentes"
-          },
-          "404" : {
-            "description" : "Saison introuvable"
-          },
           "401" : {
             "description" : "Non authentifié"
+          },
+          "403" : {
+            "description" : "Accès refusé"
           },
           "200" : {
             "description" : "Saison modifiée avec succès",
@@ -915,8 +912,11 @@
               }
             }
           },
-          "403" : {
-            "description" : "Accès refusé"
+          "404" : {
+            "description" : "Saison introuvable"
+          },
+          "400" : {
+            "description" : "Données invalides ou dates incohérentes"
           }
         },
         "security" : [ {
@@ -938,17 +938,17 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Saison introuvable"
-          },
           "401" : {
             "description" : "Non authentifié"
           },
-          "204" : {
-            "description" : "Saison supprimée avec succès"
-          },
           "403" : {
             "description" : "Accès refusé"
+          },
+          "404" : {
+            "description" : "Saison introuvable"
+          },
+          "204" : {
+            "description" : "Saison supprimée avec succès"
           }
         },
         "security" : [ {
@@ -1122,6 +1122,96 @@
         } ]
       }
     },
+    "/api/admin/notifications/{id}/read" : {
+      "put" : {
+        "tags" : [ "admin-notification-controller" ],
+        "operationId" : "markRead",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminNotificationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/notifications/read-all" : {
+      "put" : {
+        "tags" : [ "admin-notification-controller" ],
+        "operationId" : "markAllRead",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "integer",
+                  "format" : "int32"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/notifications/preferences" : {
+      "get" : {
+        "tags" : [ "admin-notification-controller" ],
+        "operationId" : "getSettings",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminNotificationSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "admin-notification-controller" ],
+        "operationId" : "updateSettings",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminNotificationSettingsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminNotificationSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/maintenances/{id}" : {
       "get" : {
         "tags" : [ "admin-maintenance-controller" ],
@@ -1256,6 +1346,15 @@
           "required" : true
         },
         "responses" : {
+          "401" : {
+            "description" : "Non authentifié"
+          },
+          "400" : {
+            "description" : "Requête invalide (statut non supporté)"
+          },
+          "404" : {
+            "description" : "Document introuvable"
+          },
           "200" : {
             "description" : "Document vérifié avec succès",
             "content" : {
@@ -1266,17 +1365,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Requête invalide (statut non supporté)"
-          },
-          "401" : {
-            "description" : "Non authentifié"
-          },
           "403" : {
             "description" : "Accès interdit (rôle ADMIN requis)"
-          },
-          "404" : {
-            "description" : "Document introuvable"
           }
         },
         "security" : [ {
@@ -1372,8 +1462,8 @@
           "required" : true
         },
         "responses" : {
-          "200" : {
-            "description" : "Réponse enregistrée",
+          "400" : {
+            "description" : "Réponse invalide",
             "content" : {
               "*/*" : {
                 "schema" : {
@@ -1382,8 +1472,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Réponse invalide",
+          "200" : {
+            "description" : "Réponse enregistrée",
             "content" : {
               "*/*" : {
                 "schema" : {
@@ -1564,6 +1654,9 @@
         "description" : "Retourne tous les documents téléversés par l'utilisateur connecté avec leurs URL de visualisation sécurisées.",
         "operationId" : "getUserDocuments",
         "responses" : {
+          "401" : {
+            "description" : "Non authentifié"
+          },
           "200" : {
             "description" : "Liste des documents récupérée",
             "content" : {
@@ -1576,9 +1669,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Non authentifié"
           }
         },
         "security" : [ {
@@ -1618,11 +1708,11 @@
           }
         },
         "responses" : {
-          "400" : {
-            "description" : "Fichier invalide (type non supporté ou taille max dépassée)"
-          },
           "401" : {
             "description" : "Non authentifié"
+          },
+          "400" : {
+            "description" : "Fichier invalide (type non supporté ou taille max dépassée)"
           },
           "201" : {
             "description" : "Document téléversé avec succès",
@@ -1765,8 +1855,8 @@
           "required" : true
         },
         "responses" : {
-          "201" : {
-            "description" : "Demande enregistrée",
+          "404" : {
+            "description" : "Annonce publiée introuvable",
             "content" : {
               "*/*" : {
                 "schema" : {
@@ -1775,8 +1865,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Annonce publiée introuvable",
+          "201" : {
+            "description" : "Demande enregistrée",
             "content" : {
               "*/*" : {
                 "schema" : {
@@ -2684,9 +2774,6 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Données d'inscription invalides ou email déjà utilisé"
-          },
           "201" : {
             "description" : "Utilisateur créé avec succès",
             "content" : {
@@ -2696,6 +2783,9 @@
                 }
               }
             }
+          },
+          "400" : {
+            "description" : "Données d'inscription invalides ou email déjà utilisé"
           }
         }
       }
@@ -2717,8 +2807,8 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Requête invalide"
+          "401" : {
+            "description" : "Refresh token invalide ou expiré"
           },
           "200" : {
             "description" : "Tokens rafraîchis avec succès",
@@ -2730,8 +2820,8 @@
               }
             }
           },
-          "401" : {
-            "description" : "Refresh token invalide ou expiré"
+          "400" : {
+            "description" : "Requête invalide"
           }
         }
       }
@@ -2775,11 +2865,11 @@
           "required" : true
         },
         "responses" : {
-          "401" : {
-            "description" : "Email ou mot de passe incorrect"
-          },
           "400" : {
             "description" : "Format de la requête invalide"
+          },
+          "401" : {
+            "description" : "Email ou mot de passe incorrect"
           },
           "200" : {
             "description" : "Authentification réussie",
@@ -2909,12 +2999,6 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Données invalides ou dates incohérentes"
-          },
-          "401" : {
-            "description" : "Non authentifié"
-          },
           "201" : {
             "description" : "Saison créée avec succès",
             "content" : {
@@ -2925,8 +3009,14 @@
               }
             }
           },
+          "401" : {
+            "description" : "Non authentifié"
+          },
           "403" : {
             "description" : "Accès refusé"
+          },
+          "400" : {
+            "description" : "Données invalides ou dates incohérentes"
           }
         },
         "security" : [ {
@@ -2968,6 +3058,16 @@
           }
         },
         "responses" : {
+          "201" : {
+            "description" : "Événement ajouté",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleHistoryResponse"
+                }
+              }
+            }
+          },
           "404" : {
             "description" : "Annonce introuvable",
             "content" : {
@@ -2990,16 +3090,6 @@
           },
           "403" : {
             "description" : "Agence non propriétaire ou rôle insuffisant",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/VehicleHistoryResponse"
-                }
-              }
-            }
-          },
-          "201" : {
-            "description" : "Événement ajouté",
             "content" : {
               "*/*" : {
                 "schema" : {
@@ -3186,7 +3276,7 @@
     "/api/admin/maintenances" : {
       "get" : {
         "tags" : [ "admin-maintenance-controller" ],
-        "operationId" : "list",
+        "operationId" : "list_1",
         "parameters" : [ {
           "name" : "vehicleId",
           "in" : "query",
@@ -3648,9 +3738,6 @@
           }
         } ],
         "responses" : {
-          "403" : {
-            "description" : "Accès non autorisé à ce document"
-          },
           "401" : {
             "description" : "Non authentifié"
           },
@@ -3663,6 +3750,9 @@
                 }
               }
             }
+          },
+          "403" : {
+            "description" : "Accès non autorisé à ce document"
           },
           "404" : {
             "description" : "Document introuvable"
@@ -3688,17 +3778,17 @@
           }
         } ],
         "responses" : {
-          "204" : {
-            "description" : "Document supprimé avec succès"
-          },
           "401" : {
             "description" : "Non authentifié"
           },
-          "403" : {
-            "description" : "Accès non autorisé"
+          "204" : {
+            "description" : "Document supprimé avec succès"
           },
           "404" : {
             "description" : "Document introuvable"
+          },
+          "403" : {
+            "description" : "Accès non autorisé"
           }
         },
         "security" : [ {
@@ -3764,6 +3854,9 @@
           }
         } ],
         "responses" : {
+          "404" : {
+            "description" : "Saison non trouvée"
+          },
           "200" : {
             "description" : "Saison trouvée",
             "content" : {
@@ -3773,9 +3866,6 @@
                 }
               }
             }
-          },
-          "404" : {
-            "description" : "Saison non trouvée"
           }
         }
       }
@@ -4992,6 +5082,50 @@
         } ]
       }
     },
+    "/api/admin/notifications" : {
+      "get" : {
+        "tags" : [ "admin-notification-controller" ],
+        "operationId" : "list",
+        "parameters" : [ {
+          "name" : "pageable",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/Pageable"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageAdminNotificationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/notifications/unread-count" : {
+      "get" : {
+        "tags" : [ "admin-notification-controller" ],
+        "operationId" : "unreadCount",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UnreadNotificationCountResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/maintenances/{id}/documents/{index}" : {
       "get" : {
         "tags" : [ "admin-maintenance-controller" ],
@@ -5104,11 +5238,11 @@
               }
             }
           },
-          "403" : {
-            "description" : "Accès interdit (rôle ADMIN requis)"
-          },
           "404" : {
             "description" : "Document introuvable"
+          },
+          "403" : {
+            "description" : "Accès interdit (rôle ADMIN requis)"
           }
         },
         "security" : [ {
@@ -6416,6 +6550,61 @@
           }
         }
       },
+      "AdminNotificationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "adminId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "titre" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "link" : {
+            "type" : "string"
+          },
+          "lu" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "AdminNotificationSettingsRequest" : {
+        "required" : [ "emailEnabled", "smsEnabled" ],
+        "type" : "object",
+        "properties" : {
+          "emailEnabled" : {
+            "type" : "boolean"
+          },
+          "smsEnabled" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "AdminNotificationSettingsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "emailEnabled" : {
+            "type" : "boolean"
+          },
+          "smsEnabled" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "MaintenanceRequest" : {
         "required" : [ "dateDebut", "kilometrage", "type", "vehicleId" ],
         "type" : "object",
@@ -7615,13 +7804,13 @@
       "PageVehicleResponse" : {
         "type" : "object",
         "properties" : {
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
           "totalElements" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "size" : {
             "type" : "integer",
@@ -7643,18 +7832,18 @@
               "$ref" : "#/components/schemas/SortObject"
             }
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
           },
           "numberOfElements" : {
             "type" : "integer",
             "format" : "int32"
           },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
           },
           "empty" : {
             "type" : "boolean"
@@ -7674,19 +7863,19 @@
               "$ref" : "#/components/schemas/SortObject"
             }
           },
-          "pageNumber" : {
-            "type" : "integer",
-            "format" : "int32"
+          "paged" : {
+            "type" : "boolean"
+          },
+          "unpaged" : {
+            "type" : "boolean"
           },
           "pageSize" : {
             "type" : "integer",
             "format" : "int32"
           },
-          "unpaged" : {
-            "type" : "boolean"
-          },
-          "paged" : {
-            "type" : "boolean"
+          "pageNumber" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -7747,13 +7936,13 @@
       "PageSaleListingResponse" : {
         "type" : "object",
         "properties" : {
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
           "totalElements" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "size" : {
             "type" : "integer",
@@ -7775,18 +7964,18 @@
               "$ref" : "#/components/schemas/SortObject"
             }
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
           },
           "numberOfElements" : {
             "type" : "integer",
             "format" : "int32"
           },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
           },
           "empty" : {
             "type" : "boolean"
@@ -7830,13 +8019,13 @@
       "PageReservationResponse" : {
         "type" : "object",
         "properties" : {
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
           "totalElements" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "size" : {
             "type" : "integer",
@@ -7858,18 +8047,18 @@
               "$ref" : "#/components/schemas/SortObject"
             }
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
           },
           "numberOfElements" : {
             "type" : "integer",
             "format" : "int32"
           },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
           },
           "empty" : {
             "type" : "boolean"
@@ -7922,13 +8111,13 @@
       "PagePaymentResponse" : {
         "type" : "object",
         "properties" : {
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
           "totalElements" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "size" : {
             "type" : "integer",
@@ -7950,18 +8139,18 @@
               "$ref" : "#/components/schemas/SortObject"
             }
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
           },
           "numberOfElements" : {
             "type" : "integer",
             "format" : "int32"
           },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
           },
           "empty" : {
             "type" : "boolean"
@@ -7971,13 +8160,13 @@
       "PageAdminUserResponse" : {
         "type" : "object",
         "properties" : {
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
           "totalElements" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "size" : {
             "type" : "integer",
@@ -7999,18 +8188,18 @@
               "$ref" : "#/components/schemas/SortObject"
             }
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
           },
           "numberOfElements" : {
             "type" : "integer",
             "format" : "int32"
           },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
           },
           "empty" : {
             "type" : "boolean"
@@ -8422,16 +8611,74 @@
           }
         }
       },
-      "PageMaintenanceResponse" : {
+      "PageAdminNotificationResponse" : {
         "type" : "object",
         "properties" : {
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
           "totalPages" : {
             "type" : "integer",
             "format" : "int32"
           },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AdminNotificationResponse"
+            }
+          },
+          "number" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sort" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SortObject"
+            }
+          },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
+          "numberOfElements" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          },
+          "empty" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "UnreadNotificationCountResponse" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageMaintenanceResponse" : {
+        "type" : "object",
+        "properties" : {
           "totalElements" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "size" : {
             "type" : "integer",
@@ -8453,18 +8700,18 @@
               "$ref" : "#/components/schemas/SortObject"
             }
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
           },
           "numberOfElements" : {
             "type" : "integer",
             "format" : "int32"
           },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
           },
           "empty" : {
             "type" : "boolean"

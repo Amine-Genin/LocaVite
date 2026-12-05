@@ -4,6 +4,7 @@ import ma.locavite.auth.domain.User;
 import ma.locavite.document.domain.Document;
 import ma.locavite.document.domain.DocumentStatus;
 import ma.locavite.document.domain.DocumentType;
+import ma.locavite.document.event.DocumentReviewRequestedEvent;
 import ma.locavite.document.dto.DocumentResponse;
 import ma.locavite.document.dto.VerifyDocumentRequest;
 import ma.locavite.document.exception.DocumentNotFoundException;
@@ -14,6 +15,8 @@ import org.apache.tika.Tika;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -39,11 +42,19 @@ public class DocumentService {
 
     private final DocumentRepository documentRepository;
     private final MinioService minioService;
+    private final ApplicationEventPublisher eventPublisher;
     private final Tika tika;
 
     public DocumentService(DocumentRepository documentRepository, MinioService minioService) {
+        this(documentRepository, minioService, event -> { });
+    }
+
+    @Autowired
+    public DocumentService(DocumentRepository documentRepository, MinioService minioService,
+                           ApplicationEventPublisher eventPublisher) {
         this.documentRepository = documentRepository;
         this.minioService = minioService;
+        this.eventPublisher = eventPublisher;
         this.tika = new Tika();
     }
 
@@ -104,6 +115,7 @@ public class DocumentService {
                 .build();
 
         Document savedDocument = documentRepository.save(document);
+        eventPublisher.publishEvent(new DocumentReviewRequestedEvent(savedDocument));
         log.info("Document sauvegardé avec succès [id={}, userId={}, type={}, path={}]",
                 savedDocument.getId(), currentUser.getId(), type, path);
 
