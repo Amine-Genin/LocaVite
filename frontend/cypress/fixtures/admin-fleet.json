@@ -1,0 +1,95 @@
+{
+  "fleet": [
+    {
+      "id": 1,
+      "matricule": "12345-A-1",
+      "marque": "Dacia",
+      "modele": "Duster",
+      "annee": 2024,
+      "categorie": "SUV",
+      "statut": "PUBLISHED",
+      "ville": "Casablanca",
+      "localisationActuelle": "Aéroport Mohammed V",
+      "prochaineReservationId": 101,
+      "prochaineReservationOffsetDays": 3,
+      "kilometrage": 24500,
+      "revenusMois": 8400,
+      "revenusAnnee": 64200,
+      "tauxOccupation": 78.5,
+      "agenceId": 3
+    },
+    {
+      "id": 2,
+      "matricule": "67890-B-2",
+      "marque": "Peugeot",
+      "modele": "208",
+      "annee": 2023,
+      "categorie": "Économique",
+      "statut": "RENTED",
+      "ville": "Rabat",
+      "localisationActuelle": "Agence Rabat Centre",
+      "prochaineReservationId": null,
+      "prochaineReservation": null,
+      "kilometrage": 31000,
+      "revenusMois": 5200,
+      "revenusAnnee": 48000,
+      "tauxOccupation": 62,
+      "agenceId": 3
+    },
+    {
+      "id": 3,
+      "matricule": "55555-C-3",
+      "marque": "Renault",
+      "modele": "Clio 5",
+      "annee": 2022,
+      "categorie": "Économique",
+      "statut": "MAINTENANCE",
+      "ville": "Marrakech",
+      "localisationActuelle": "Atelier Marrakech",
+      "prochaineReservationId": null,
+      "prochaineReservation": null,
+      "kilometrage": 49000,
+      "revenusMois": 1800,
+      "revenusAnnee": 32000,
+      "tauxOccupation": 30,
+      "agenceId": 3
+    }
+  ],
+  "history": [
+    {
+      "type": "STATUT",
+      "description": "Remise en service après révision",
+      "dateHeure": "2026-11-25T10:30:00Z",
+      "ancienStatut": "MAINTENANCE",
+      "nouveauStatut": "PUBLISHED"
+    },
+    {
+      "type": "MAINTENANCE",
+      "description": "Vidange complète et plaquettes de frein",
+      "dateHeure": "2026-11-20T09:00:00Z",
+      "kilometrage": 24500
+    }
+  ],
+  "reservations": [
+    {
+      "id": 101,
+      "code": "LV-FLT01",
+      "vehicleId": 1,
+      "clientNom": "Karim Idrissi",
+      "dateDebutOffsetDays": 1,
+      "dateFinOffsetDays": 4,
+      "prixTotal": 1600,
+      "statut": "CONFIRMED"
+    },
+    {
+      "id": 102,
+      "code": "LV-FLT02",
+      "vehicleId": 2,
+      "clientNom": "Sara Alami",
+      "dateDebutOffsetDays": 2,
+      "dateFinOffsetDays": 6,
+      "prixTotal": 2100,
+      "statut": "ACTIVE"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+﻿ID;Prénom;Nom;Email;Téléphone;Rôles;Statut;Documents;Date inscription
+1;"Admin";"System";"admin@locavite.ma";"+212600000001";"ADMIN";ACTIF;NONE;2026-01-10T10:00:00
+2;"Fatima";"Alaoui";"fatima@locavite.ma";"+212611223344";"CLIENT";ACTIF;PENDING;2026-02-15T12:00:00
+3;"Agence";"Atlas";"agence@locavite.ma";"+212622334455";"AGENCE";ACTIF;NONE;2026-03-01T08:30:00

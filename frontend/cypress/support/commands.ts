@@ -76,6 +76,16 @@ declare global {
       loginAdmin(email?: string): Chainable<void>;
 
       /**
+       * Authenticates an administrator user (alias for back-office E2E tests).
+       */
+      loginAsAdmin(email?: string, password?: string): Chainable<void>;
+
+      /**
+       * Resets and seeds the test database, optionally loading a fixture JSON file.
+       */
+      seedDatabase<T = unknown>(fixtureName?: string): Chainable<T>;
+
+      /**
        * Mocks the reservation endpoint using the payment reservation fixture.
        */
       mockReservation(reservationId?: number): Chainable<void>;
@@ -188,6 +198,22 @@ Cypress.Commands.add(
 
 Cypress.Commands.add('loginAdmin', (email = 'admin@locavite.ma') => {
   cy.login(email, 'Motdepasse123!', ['ADMIN']);
+});
+
+Cypress.Commands.add(
+  'loginAsAdmin',
+  (email = 'admin@locavite.ma', password = 'Motdepasse123!') => {
+    cy.login(email, password, ['ADMIN']);
+  },
+);
+
+Cypress.Commands.add('seedDatabase', (fixtureName?: string) => {
+  cy.task('db:reset');
+  cy.task('db:seed');
+  if (fixtureName) {
+    return cy.fixture(fixtureName);
+  }
+  return cy.wrap(null);
 });
 
 Cypress.Commands.add('mockReservation', (reservationId = 88) => {

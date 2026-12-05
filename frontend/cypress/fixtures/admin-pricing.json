@@ -1,0 +1,85 @@
+{
+  "seasons": [
+    {
+      "id": 1,
+      "nom": "Haute saison été",
+      "dateDebut": "2026-07-01",
+      "dateFin": "2026-08-31",
+      "coefficient": 1.5,
+      "priorite": 3,
+      "isRecurring": true
+    }
+  ],
+  "createdSeason": {
+    "id": 2,
+    "nom": "Pic Août",
+    "dateDebut": "2026-08-01",
+    "dateFin": "2026-08-20",
+    "coefficient": 1.9,
+    "priorite": 4,
+    "isRecurring": false
+  },
+  "options": [
+    {
+      "id": 1,
+      "type": "GPS",
+      "libelle": "GPS Navigation",
+      "prixJour": 50,
+      "actif": true
+    },
+    {
+      "id": 2,
+      "type": "BABY_SEAT",
+      "libelle": "Siège bébé",
+      "prixJour": 30,
+      "actif": true
+    }
+  ],
+  "discounts": [
+    {
+      "id": 1,
+      "type": "LONG_DURATION",
+      "libelle": "Remise longue durée (> 7 jours)",
+      "minDays": 8,
+      "pourcentage": 10,
+      "actif": true
+    },
+    {
+      "id": 2,
+      "type": "PROMO_CODE",
+      "code": "ETE2026",
+      "libelle": "Code Promo Été",
+      "pourcentage": 15,
+      "actif": true
+    }
+  ],
+  "vehiclesPage": {
+    "content": [
+      {
+        "id": 42,
+        "marque": "Dacia",
+        "modele": "Duster",
+        "annee": 2024,
+        "categorie": "SUV",
+        "prixJour": 400,
+        "ville": "Casablanca",
+        "statut": "PUBLISHED"
+      }
+    ],
+    "totalElements": 1,
+    "totalPages": 1,
+    "size": 100,
+    "number": 0
+  },
+  "simulation": {
+    "sousTotal": 2400,
+    "options": 200,
+    "remiseDuree": 0,
+    "remisePromo": 0,
+    "remiseTotale": 0,
+    "caution": 3000,
+    "tva": 520,
+    "total": 6120,
+    "jours": 4
+  }
+}

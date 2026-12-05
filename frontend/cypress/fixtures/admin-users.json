@@ -1,0 +1,73 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "nom": "System",
+      "prenom": "Admin",
+      "email": "admin@locavite.ma",
+      "telephone": "+212600000001",
+      "roles": ["ADMIN"],
+      "active": true,
+      "deleted": false,
+      "createdAt": "2026-01-10T10:00:00",
+      "documents": [],
+      "documentStatusSummary": "NONE"
+    },
+    {
+      "id": 2,
+      "nom": "Alaoui",
+      "prenom": "Fatima",
+      "email": "fatima@locavite.ma",
+      "telephone": "+212611223344",
+      "roles": ["CLIENT"],
+      "active": true,
+      "deleted": false,
+      "createdAt": "2026-02-15T12:00:00",
+      "documents": [
+        {
+          "id": 10,
+          "userId": 2,
+          "type": "PERMIS",
+          "path": "2/PERMIS/permis.pdf",
+          "status": "PENDING",
+          "url": "about:blank",
+          "uploadedAt": "2026-02-16T09:00:00"
+        }
+      ],
+      "documentStatusSummary": "PENDING"
+    },
+    {
+      "id": 3,
+      "nom": "Atlas",
+      "prenom": "Agence",
+      "email": "agence@locavite.ma",
+      "telephone": "+212622334455",
+      "roles": ["AGENCE"],
+      "active": true,
+      "deleted": false,
+      "createdAt": "2026-03-01T08:30:00",
+      "documents": [],
+      "documentStatusSummary": "NONE"
+    }
+  ],
+  "stats": {
+    "totalUsers": 3,
+    "activeUsers": 3,
+    "inactiveUsers": 0,
+    "clientsCount": 1,
+    "agencesCount": 1,
+    "adminsCount": 1,
+    "pendingVerificationCount": 1
+  },
+  "auditLogs": [
+    {
+      "id": 1,
+      "userId": 1,
+      "action": "USER_ROLES_UPDATED",
+      "entity": "USER",
+      "entityId": "2",
+      "timestamp": "2026-03-02T10:00:00Z",
+      "details": "{\"roles\":[\"CLIENT\"]}"
+    }
+  ]
+}

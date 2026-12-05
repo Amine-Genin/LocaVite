@@ -1,0 +1,28 @@
+{
+  "vehicle": {
+    "id": 12,
+    "matricule": "TEST-12",
+    "marque": "Dacia",
+    "modele": "Duster",
+    "annee": 2024,
+    "categorie": "SUV",
+    "statut": "PUBLISHED",
+    "ville": "Rabat",
+    "localisationActuelle": "Rabat",
+    "kilometrage": 24000,
+    "revenusMois": 0,
+    "revenusAnnee": 0,
+    "tauxOccupation": 0,
+    "agenceId": 1
+  },
+  "maintenanceItem": {
+    "id": 8,
+    "vehicleId": 12,
+    "type": "PREVENTIVE",
+    "offsetDays": 5,
+    "kilometrage": 25000,
+    "cout": 450,
+    "statut": "PLANNED",
+    "documents": []
+  }
+}
