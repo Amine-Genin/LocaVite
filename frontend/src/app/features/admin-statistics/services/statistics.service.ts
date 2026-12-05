@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable, catchError, forkJoin, of } from 'rxjs';
 
 import {
@@ -67,6 +67,22 @@ export class StatisticsService {
       .set('from', from)
       .set('to', to);
     return this.http.get(`${ADMIN_STATS_URL}/export`, { params, responseType: 'blob' });
+  }
+
+  requestBackendExport(
+    format: StatsExportFormat,
+    from: string,
+    to: string,
+  ): Observable<HttpResponse<Blob>> {
+    const params = new HttpParams()
+      .set('format', format)
+      .set('from', from)
+      .set('to', to);
+    return this.http.get('/api/admin/export/statistics', {
+      params,
+      observe: 'response',
+      responseType: 'blob',
+    });
   }
 
   loadDashboard(

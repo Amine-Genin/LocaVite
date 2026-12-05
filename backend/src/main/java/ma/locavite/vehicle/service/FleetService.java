@@ -56,6 +56,22 @@ public class FleetService {
         return fleet.stream().map(vehicle -> toFleetRow(vehicle, allReservations, allPayments, today, month)).toList();
     }
 
+    public long countFleet(VehicleStatus status, String categorie, String ville) {
+        return vehicles.count((root, query, cb) -> {
+            var predicates = new ArrayList<jakarta.persistence.criteria.Predicate>();
+            if (status != null) {
+                predicates.add(cb.equal(root.get("statut"), status));
+            }
+            if (categorie != null && !categorie.isBlank()) {
+                predicates.add(cb.equal(cb.lower(root.get("category").get("name")), categorie.trim().toLowerCase(Locale.ROOT)));
+            }
+            if (ville != null && !ville.isBlank()) {
+                predicates.add(cb.equal(cb.lower(root.get("ville")), ville.trim().toLowerCase(Locale.ROOT)));
+            }
+            return cb.and(predicates.toArray(new jakarta.persistence.criteria.Predicate[0]));
+        });
+    }
+
     private FleetVehicleResponse toFleetRow(Vehicle v, List<Reservation> allReservations, List<Payment> allPayments,
                                              LocalDate today, YearMonth month) {
         List<Reservation> own = allReservations.stream().filter(r -> r.getVehicleId().equals(v.getId())).toList();

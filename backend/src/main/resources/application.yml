@@ -101,6 +101,7 @@ minio:
   contracts-bucket: ${MINIO_CONTRACTS_BUCKET:locavite-contracts}
   invoices-bucket: ${MINIO_INVOICES_BUCKET:locavite-invoices}
   history-bucket: ${MINIO_HISTORY_BUCKET:locavite-history-docs}
+  exports-bucket: ${MINIO_EXPORTS_BUCKET:locavite-exports}
 
 twilio:
   enabled: ${TWILIO_ENABLED:false}

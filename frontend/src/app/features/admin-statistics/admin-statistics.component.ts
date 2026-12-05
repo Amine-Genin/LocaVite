@@ -365,36 +365,53 @@ export class AdminStatisticsComponent implements OnInit {
     });
   }
 
-  async exportData(format: StatsExportFormat): Promise<void> {
-    const data = this.dashboard();
-    if (!data || this.exporting()) {
+  exportData(format: StatsExportFormat): void {
+    if (!this.dashboard() || this.exporting()) {
       return;
     }
 
     this.exporting.set(true);
-    try {
-      if (format === 'csv') {
-        this.statisticsService.exportCsv(data);
-      } else if (format === 'excel') {
-        await this.statisticsService.exportExcel(data);
-      } else {
-        await this.statisticsService.exportPdf(data);
-      }
+    const { from, to } = this.currentRange();
+    this.statisticsService.requestBackendExport(format, from, to).subscribe({
+      next: (response) => {
+        if (response.status === 202) {
+          this.snackBar.open(
+            this.translateText(
+              'ADMIN_STATS.MESSAGES.EXPORT_QUEUED',
+              'Export en cours. Vous recevrez un email lorsqu’il sera prêt.',
+            ),
+            'OK',
+            { duration: 4500 },
+          );
+          this.exporting.set(false);
+          return;
+        }
 
-      this.snackBar.open(
-        this.translateText('ADMIN_STATS.MESSAGES.EXPORT_SUCCESS', 'Export généré avec succès.'),
-        'OK',
-        { duration: 2500 },
-      );
-    } catch {
-      this.snackBar.open(
-        this.translateText('ADMIN_STATS.MESSAGES.EXPORT_ERROR', "Erreur lors de l'export."),
-        'OK',
-        { duration: 3500 },
-      );
-    } finally {
-      this.exporting.set(false);
-    }
+        if (!response.body) {
+          this.showExportError();
+          return;
+        }
+
+        const contentDisposition = response.headers.get('Content-Disposition') ?? '';
+        const filename = contentDisposition.match(/filename="?([^";]+)"?/i)?.[1]
+          ?? `statistics_${new Date().toISOString().slice(0, 10)}.${format === 'excel' ? 'xlsx' : format}`;
+        const objectUrl = URL.createObjectURL(response.body);
+        const link = document.createElement('a');
+        link.href = objectUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(objectUrl);
+        this.snackBar.open(
+          this.translateText('ADMIN_STATS.MESSAGES.EXPORT_SUCCESS', 'Export généré avec succès.'),
+          'OK',
+          { duration: 2500 },
+        );
+        this.exporting.set(false);
+      },
+      error: () => this.showExportError(),
+    });
   }
 
   printReport(): void {
@@ -404,6 +421,15 @@ export class AdminStatisticsComponent implements OnInit {
   private translateText(key: string, fallback: string): string {
     const translated = this.translate?.instant(key);
     return translated && translated !== key ? translated : fallback;
+  }
+
+  private showExportError(): void {
+    this.snackBar.open(
+      this.translateText('ADMIN_STATS.MESSAGES.EXPORT_ERROR', "Erreur lors de l'export."),
+      'OK',
+      { duration: 3500 },
+    );
+    this.exporting.set(false);
   }
 
   private daysAgo(days: number): Date {

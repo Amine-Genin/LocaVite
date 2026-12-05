@@ -170,6 +170,17 @@ describe('StatisticsService', () => {
     expect(result?.sales.soldCount).toBe(2);
   });
 
+  it('should request the backend report export with the selected period and format', () => {
+    service.requestBackendExport('excel', '2026-01-01', '2026-01-31').subscribe();
+
+    const request = httpMock.expectOne(
+      '/api/admin/export/statistics?format=excel&from=2026-01-01&to=2026-01-31',
+    );
+    expect(request.request.method).toBe('GET');
+    expect(request.request.responseType).toBe('blob');
+    request.flush(new Blob(['xlsx']), { status: 200, statusText: 'OK' });
+  });
+
   it('should trigger CSV download and generate valid CSV content', () => {
     const anchorMock = document.createElement('a');
     const clickSpy = spyOn(anchorMock, 'click');

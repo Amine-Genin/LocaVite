@@ -163,6 +163,12 @@ describe('Statistiques Avancées Admin (/admin/statistics)', () => {
     cy.get('[data-cy="kpi-revenue"]').should('be.visible');
 
     cy.get('[data-cy="stats-export-menu-btn"]').click();
+    cy.intercept('GET', '/api/admin/export/statistics*', {
+      statusCode: 202,
+      body: { id: 1, status: 'PENDING', statusUrl: '/api/admin/export/jobs/1' },
+    }).as('queueStatsExport');
     cy.get('[data-cy="export-csv-btn"]').click();
+    cy.wait('@queueStatsExport');
+    cy.contains('Export en cours').should('be.visible');
   });
 });
