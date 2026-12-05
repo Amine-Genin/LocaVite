@@ -8,6 +8,7 @@
 [![Cypress E2E](https://img.shields.io/badge/Cypress%20E2E-passing-04C38E?logo=cypress&logoColor=white)](https://github.com/Amine-Genin/LocaVite/actions/workflows/frontend-ci.yml)
 [![Cypress Paiement](https://img.shields.io/badge/Cypress%20Paiement-passing-04C38E?logo=cypress&logoColor=white)](https://github.com/Amine-Genin/LocaVite/actions/workflows/frontend-ci.yml)
 [![Cypress Vente](https://img.shields.io/github/actions/workflow/status/Amine-Genin/LocaVite/frontend-ci.yml?branch=main&job=e2e-cypress-sale&label=Cypress%20Vente&logo=cypress)](https://github.com/Amine-Genin/LocaVite/actions/workflows/frontend-ci.yml?query=workflow%3A%22Frontend+CI%22)
+[![Cypress Admin](https://img.shields.io/github/actions/workflow/status/Amine-Genin/LocaVite/frontend-ci.yml?branch=main&job=e2e-cypress-admin&label=Cypress%20Admin&logo=cypress)](https://github.com/Amine-Genin/LocaVite/actions/workflows/frontend-ci.yml?query=workflow%3A%22Frontend+CI%22)
 
 ### Qualité du code Backend (SonarCloud)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=Amine-Genin_LocaVite-backend&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Amine-Genin_LocaVite-backend)
@@ -175,6 +176,7 @@ npm run build
 [![Cypress E2E](https://img.shields.io/badge/Cypress%20E2E-passing-04C38E?logo=cypress&logoColor=white)](https://github.com/Amine-Genin/LocaVite/actions/workflows/frontend-ci.yml)
 [![Cypress Paiement](https://img.shields.io/badge/Cypress%20Paiement-passing-04C38E?logo=cypress&logoColor=white)](https://github.com/Amine-Genin/LocaVite/actions/workflows/frontend-ci.yml)
 [![Cypress Vente](https://img.shields.io/badge/Cypress%20Vente-passing-04C38E?logo=cypress&logoColor=white)](https://github.com/Amine-Genin/LocaVite/actions/workflows/frontend-ci.yml)
+[![Cypress Admin](https://img.shields.io/badge/Cypress%20Admin-passing-04C38E?logo=cypress&logoColor=white)](https://github.com/Amine-Genin/LocaVite/actions/workflows/frontend-ci.yml)
 
 Les tests E2E Cypress (`Cypress 13+`) couvrent l'intégralité du parcours critique de réservation, du paiement et du catalogue dans `frontend/cypress/e2e/` :
 
@@ -197,9 +199,17 @@ Les tests E2E Cypress (`Cypress 13+`) couvrent l'intégralité du parcours criti
 - `vehicle-filters.cy.ts` : filtres + synchronisation URL
 - `vehicle-create.cy.ts` : ajout véhicule (admin)
 
+#### Parcours Back-Office Admin
+- `admin-dashboard.cy.ts` : KPIs, graphiques Chart.js, filtres de période et export PDF
+- `admin-fleet.cy.ts` : gestion de flotte, changement de statut, historique et calendrier Gantt
+- `admin-pricing.cy.ts` : tarifs saisonniers, options, remises et simulateur temps réel
+- `admin-maintenance.cy.ts` : planning maintenance, alertes et vue calendrier
+- `admin-users.cy.ts` : gestion utilisateurs, rôles, vérification documents et export CSV
+- `admin-statistics.cy.ts` : statistiques avancées, 7 graphiques et file d'export
+
 #### Commandes Custom & Isolation
-- **Commandes custom** : `cy.loginAsClient()`, `cy.createReservation()`, `cy.login()`, `cy.createVehicle()`
-- **Fixtures** : `cypress/fixtures/payment-cmi-success.json`, `cypress/fixtures/reservations.json` & `cypress/fixtures/vehicles.json`
+- **Commandes custom** : `cy.loginAsClient()`, `cy.loginAsAgence()`, `cy.loginAsAdmin()`, `cy.seedDatabase()`, `cy.createReservation()`, `cy.login()`, `cy.createVehicle()`, `cy.createSaleListing()`
+- **Fixtures** : `cypress/fixtures/admin-*.json`, `cypress/fixtures/payment-cmi-success.json`, `cypress/fixtures/reservations.json`, `cypress/fixtures/sale-listings.json` & `cypress/fixtures/vehicles.json`
 - **Simulations de passerelle** : WireMock (`infra/wiremock/mappings/`) pour la simulation de la passerelle CMI et ses webhooks
 - **Isolation des tests** : `cy.task('db:reset')` et seed automatique avant les tests
 - **Rapports** : Rapport HTML Mochawesome généré dans `frontend/cypress/reports/mochawesome/index.html` et téléchargeable en artefact CI

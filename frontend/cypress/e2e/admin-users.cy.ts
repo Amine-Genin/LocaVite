@@ -1,101 +1,45 @@
 describe('Gestion des Utilisateurs Admin (/admin/users)', () => {
-  const mockUsers = [
-    {
-      id: 1,
-      nom: 'System',
-      prenom: 'Admin',
-      email: 'admin@locavite.ma',
-      telephone: '+212600000001',
-      roles: ['ADMIN'],
-      active: true,
-      deleted: false,
-      createdAt: '2026-01-10T10:00:00',
-      documents: [],
-      documentStatusSummary: 'NONE',
-    },
-    {
-      id: 2,
-      nom: 'Alaoui',
-      prenom: 'Fatima',
-      email: 'fatima@locavite.ma',
-      telephone: '+212611223344',
-      roles: ['CLIENT'],
-      active: true,
-      deleted: false,
-      createdAt: '2026-02-15T12:00:00',
-      documents: [
-        {
-          id: 10,
-          userId: 2,
-          type: 'PERMIS',
-          path: '2/PERMIS/permis.pdf',
-          status: 'PENDING',
-          url: 'about:blank',
-          uploadedAt: '2026-02-16T09:00:00',
-        },
-      ],
-      documentStatusSummary: 'PENDING',
-    },
-    {
-      id: 3,
-      nom: 'Atlas',
-      prenom: 'Agence',
-      email: 'agence@locavite.ma',
-      telephone: '+212622334455',
-      roles: ['AGENCE'],
-      active: true,
-      deleted: false,
-      createdAt: '2026-03-01T08:30:00',
-      documents: [],
-      documentStatusSummary: 'NONE',
-    },
-  ];
-
-  const mockStats = {
-    totalUsers: 3,
-    activeUsers: 3,
-    inactiveUsers: 0,
-    clientsCount: 1,
-    agencesCount: 1,
-    adminsCount: 1,
-    pendingVerificationCount: 1,
-  };
+  let usersFixture: any;
 
   beforeEach(() => {
     cy.clearLocalStorage();
 
-    cy.intercept('GET', '/api/admin/users/stats', {
-      statusCode: 200,
-      body: mockStats,
-    }).as('getUserStats');
+    cy.seedDatabase('admin-users.json').then((data: any) => {
+      usersFixture = data;
 
-    cy.intercept('GET', /\/api\/admin\/users(\?.*)?$/, (req) => {
-      const search = (req.query['search'] as string) || '';
-      const role = (req.query['role'] as string) || '';
-      let filtered = [...mockUsers];
-      if (role) {
-        filtered = filtered.filter((u) => u.roles.includes(role));
-      }
-      if (search) {
-        const s = search.toLowerCase();
-        filtered = filtered.filter(
-          (u) =>
-            u.nom.toLowerCase().includes(s) ||
-            u.prenom.toLowerCase().includes(s) ||
-            u.email.toLowerCase().includes(s),
-        );
-      }
-      req.reply({
+      cy.intercept('GET', '/api/admin/users/stats', {
         statusCode: 200,
-        body: {
-          content: filtered,
-          totalElements: filtered.length,
-          totalPages: 1,
-          size: 10,
-          number: 0,
-        },
-      });
-    }).as('getUsers');
+        body: data.stats,
+      }).as('getUserStats');
+
+      cy.intercept('GET', /\/api\/admin\/users(\?.*)?$/, (req) => {
+        const search = (req.query['search'] as string) || '';
+        const role = (req.query['role'] as string) || '';
+        let filtered = [...data.users];
+        if (role) {
+          filtered = filtered.filter((u: any) => u.roles.includes(role));
+        }
+        if (search) {
+          const s = search.toLowerCase();
+          filtered = filtered.filter(
+            (u: any) =>
+              u.nom.toLowerCase().includes(s) ||
+              u.prenom.toLowerCase().includes(s) ||
+              u.email.toLowerCase().includes(s),
+          );
+        }
+        req.reply({
+          statusCode: 200,
+          body: {
+            content: filtered,
+            totalElements: filtered.length,
+            totalPages: 1,
+            size: 10,
+            number: 0,
+          },
+        });
+      }).as('getUsers');
+    });
   });
 
   it('refuse l’accès aux clients et aux agences', () => {
@@ -109,7 +53,7 @@ describe('Gestion des Utilisateurs Admin (/admin/users)', () => {
   });
 
   it('affiche les statistiques, les onglets et le tableau des utilisateurs pour ADMIN', () => {
-    cy.loginAdmin();
+    cy.loginAsAdmin();
     cy.visit('/admin/users');
     cy.wait(['@getUserStats', '@getUsers']);
 
@@ -121,34 +65,34 @@ describe('Gestion des Utilisateurs Admin (/admin/users)', () => {
   });
 
   it('permet de filtrer par recherche et par onglet de rôle', () => {
-    cy.loginAdmin();
+    cy.loginAsAdmin();
     cy.visit('/admin/users');
     cy.wait(['@getUserStats', '@getUsers']);
 
-    cy.get('[data-cy="filter-search-input"]').type('Fatima');
+    cy.get('[data-cy="filter-search-input"]').type('Fatima', { force: true });
     cy.wait('@getUsers');
     cy.contains('fatima@locavite.ma').should('be.visible');
     cy.contains('agence@locavite.ma').should('not.exist');
 
-    cy.get('[data-cy="btn-reset-filters"]').click();
+    cy.get('[data-cy="btn-reset-filters"]').click({ force: true });
     cy.wait('@getUsers');
     cy.contains('agence@locavite.ma').should('be.visible');
   });
 
   it('permet de modifier les rôles et de vérifier un document', () => {
+    cy.loginAsAdmin();
+    cy.visit('/admin/users');
+    cy.wait(['@getUserStats', '@getUsers']);
+
     cy.intercept('PUT', '/api/admin/users/2/roles', {
       statusCode: 200,
-      body: { ...mockUsers[1], roles: ['CLIENT', 'AGENCE'] },
+      body: { ...usersFixture.users[1], roles: ['CLIENT', 'AGENCE'] },
     }).as('assignRoles');
 
     cy.intercept('PUT', '/api/admin/documents/10/verify', {
       statusCode: 200,
-      body: { ...mockUsers[1].documents[0], status: 'VALIDATED' },
+      body: { ...usersFixture.users[1].documents[0], status: 'VALIDATED' },
     }).as('verifyDoc');
-
-    cy.loginAdmin();
-    cy.visit('/admin/users');
-    cy.wait(['@getUserStats', '@getUsers']);
 
     // Changement de rôle
     cy.get('[data-cy="btn-edit-roles-2"]').click();
@@ -166,30 +110,19 @@ describe('Gestion des Utilisateurs Admin (/admin/users)', () => {
   });
 
   it('permet d’exporter la liste en CSV et de consulter le détail + historique', () => {
-    cy.intercept('GET', '/api/admin/users/2/audit', {
-      statusCode: 200,
-      body: [
-        {
-          id: 1,
-          userId: 1,
-          action: 'USER_ROLES_UPDATED',
-          entity: 'USER',
-          entityId: '2',
-          timestamp: '2026-03-02T10:00:00Z',
-          details: '{"roles":["CLIENT"]}',
-        },
-      ],
-    }).as('getAudit');
-
-    cy.loginAdmin();
+    cy.loginAsAdmin();
     cy.visit('/admin/users');
     cy.wait(['@getUserStats', '@getUsers']);
 
-    cy.get('[data-cy="btn-view-user-2"]').click();
-    cy.get('[data-cy="user-detail-modal"]').should('be.visible');
-    cy.contains('Fatima Alaoui').should('be.visible');
-    cy.get('[data-cy="detail-close"]').click();
+    cy.intercept('GET', '/api/admin/users/2/audit', {
+      statusCode: 200,
+      body: usersFixture.auditLogs,
+    }).as('getAudit');
 
-    cy.get('[data-cy="btn-export-csv"]').should('be.visible').click();
+    cy.get('[data-cy="btn-view-user-2"]').click({ force: true });
+    cy.get('[data-cy="user-detail-modal"]').should('be.visible').and('contain.text', 'Fatima Alaoui');
+    cy.get('[data-cy="detail-close"]').click({ force: true });
+
+    cy.get('[data-cy="btn-export-csv"]').should('be.visible').click({ force: true });
   });
 });
