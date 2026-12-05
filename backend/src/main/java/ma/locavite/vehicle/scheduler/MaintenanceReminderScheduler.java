@@ -10,6 +10,9 @@ import ma.locavite.vehicle.domain.Maintenance;
 import ma.locavite.vehicle.domain.MaintenanceStatus;
 import ma.locavite.vehicle.repository.MaintenanceRepository;
 import ma.locavite.vehicle.repository.VehicleRepository;
+import ma.locavite.vehicle.event.MaintenanceDueEvent;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -24,17 +27,29 @@ public class MaintenanceReminderScheduler {
     private final UserRepository userRepository;
     private final SmsService smsService;
     private final WhatsAppService whatsAppService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public MaintenanceReminderScheduler(MaintenanceRepository maintenanceRepository,
                                         VehicleRepository vehicleRepository,
                                         UserRepository userRepository,
                                         SmsService smsService,
                                         WhatsAppService whatsAppService) {
+        this(maintenanceRepository, vehicleRepository, userRepository, smsService, whatsAppService, event -> { });
+    }
+
+    @Autowired
+    public MaintenanceReminderScheduler(MaintenanceRepository maintenanceRepository,
+                                        VehicleRepository vehicleRepository,
+                                        UserRepository userRepository,
+                                        SmsService smsService,
+                                        WhatsAppService whatsAppService,
+                                        ApplicationEventPublisher eventPublisher) {
         this.maintenanceRepository = maintenanceRepository;
         this.vehicleRepository = vehicleRepository;
         this.userRepository = userRepository;
         this.smsService = smsService;
         this.whatsAppService = whatsAppService;
+        this.eventPublisher = eventPublisher;
     }
 
     @Scheduled(cron = "0 0 8 * * *")
@@ -56,6 +71,9 @@ public class MaintenanceReminderScheduler {
                     : NotificationType.MAINTENANCE_REMINDER_J1;
             var vehicle = vehicleRepository.findById(maintenance.getVehicleId()).orElse(null);
             if (vehicle == null) continue;
+            eventPublisher.publishEvent(new MaintenanceDueEvent(
+                    maintenance.getId(), vehicle.getId(), vehicle.getMatricule(),
+                    maintenance.getType(), due, days));
             var agency = userRepository.findById(vehicle.getAgenceId()).orElse(null);
             if (agency == null || agency.getTelephone() == null || agency.getTelephone().isBlank()) continue;
 

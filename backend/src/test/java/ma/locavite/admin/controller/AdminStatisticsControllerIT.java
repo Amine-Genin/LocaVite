@@ -1,5 +1,8 @@
 package ma.locavite.admin.controller;
 
+import ma.locavite.admin.domain.AdminNotification;
+import ma.locavite.admin.domain.AdminNotificationType;
+import ma.locavite.admin.repository.AdminNotificationRepository;
 import ma.locavite.audit.repository.AuditLogRepository;
 import ma.locavite.auth.domain.Role;
 import ma.locavite.auth.domain.RoleType;
@@ -39,6 +42,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -54,6 +58,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -93,9 +98,12 @@ class AdminStatisticsControllerIT {
     private InvoiceRepository invoiceRepository;
     @Autowired
     private DocumentRepository documentRepository;
+    @Autowired
+    private AdminNotificationRepository adminNotificationRepository;
 
     private String adminToken;
     private String clientToken;
+    private Long adminId;
 
     @BeforeEach
     void setUp() {
@@ -113,6 +121,7 @@ class AdminStatisticsControllerIT {
         User client2 = createUser("stats.client2@locavite.ma", "Karim", "Bennani", roleClient);
         User agence = createUser("stats.agence@locavite.ma", "Agence", "Casa", roleAgence);
 
+        adminId = admin.getId();
         adminToken = jwtService.generateToken(admin);
         clientToken = jwtService.generateToken(client1);
 
@@ -153,10 +162,67 @@ class AdminStatisticsControllerIT {
     void shouldEnforceAdminAccessControl() throws Exception {
         mockMvc.perform(get("/api/admin/stats/revenue"))
                 .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/admin/notifications"))
+                .andExpect(status().isUnauthorized());
 
         mockMvc.perform(get("/api/admin/stats/revenue")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + clientToken))
                 .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/admin/notifications")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + clientToken))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Les notifications admin sont privées, marquables comme lues et configurables par canal")
+    void shouldManageAdminNotificationsAndPreferences() throws Exception {
+        AdminNotification notification = adminNotificationRepository.save(new AdminNotification(
+                adminId, AdminNotificationType.RESERVATION_CREATED.name(),
+                "Nouvelle réservation", "Réservation LV-1 reçue.", "/admin/reservations"));
+
+        mockMvc.perform(get("/api/admin/notifications")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].titre").value("Nouvelle réservation"))
+                .andExpect(jsonPath("$.content[0].lu").value(false));
+
+        mockMvc.perform(get("/api/admin/notifications/unread-count")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.count").value(1));
+
+        mockMvc.perform(put("/api/admin/notifications/{id}/read", notification.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.lu").value(true));
+
+        mockMvc.perform(get("/api/admin/notifications/unread-count")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.count").value(0));
+
+        adminNotificationRepository.save(new AdminNotification(
+                adminId, AdminNotificationType.PAYMENT_SUCCEEDED.name(),
+                "Nouveau paiement", "Paiement PAY-2 reçu.", "/admin/payments"));
+        mockMvc.perform(put("/api/admin/notifications/read-all")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(content().string("1"));
+
+        mockMvc.perform(get("/api/admin/notifications/preferences")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.emailEnabled").value(true))
+                .andExpect(jsonPath("$.smsEnabled").value(true));
+
+        mockMvc.perform(put("/api/admin/notifications/preferences")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"emailEnabled\":true,\"smsEnabled\":false}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.emailEnabled").value(true))
+                .andExpect(jsonPath("$.smsEnabled").value(false));
     }
 
     @Test
