@@ -15,8 +15,6 @@ import ma.locavite.auth.repository.UserRepository;
 import ma.locavite.document.dto.DocumentResponse;
 import ma.locavite.document.dto.VerifyDocumentRequest;
 import ma.locavite.document.service.DocumentService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -31,8 +29,6 @@ import java.util.Map;
 @Tag(name = "Documents", description = "Endpoints d'administration et de validation des documents utilisateurs")
 @SecurityRequirement(name = "BearerAuth")
 public class AdminDocumentController {
-
-    private static final Logger log = LoggerFactory.getLogger(AdminDocumentController.class);
 
     private final DocumentService documentService;
     private final UserRepository userRepository;
@@ -64,25 +60,17 @@ public class AdminDocumentController {
             @Parameter(hidden = true) @AuthenticationPrincipal User adminUser,
             @Parameter(hidden = true) Authentication authentication) {
         User user = resolveCurrentUser(adminUser, authentication);
+        DocumentResponse previous = documentService.getDocumentById(user, id);
         DocumentResponse response = documentService.verifyDocument(id, request, user);
-        try {
-            auditLogService.record(
-                    user != null ? user.getId() : null,
-                    "DOCUMENT_" + response.getStatus().name(),
-                    "DOCUMENT",
-                    String.valueOf(id),
-                    null,
-                    null,
-                    Map.of(
-                            "documentId", id,
-                            "targetUserId", response.getUserId() != null ? response.getUserId() : 0L,
-                            "type", response.getType() != null ? response.getType().name() : "",
-                            "status", response.getStatus().name()
-                    )
-            );
-        } catch (Exception ex) {
-            log.warn("Impossible d'enregistrer l'audit de vérification du document [id={}] : {}", id, ex.getMessage());
-        }
+        auditLogService.recordFromCurrentRequest(
+                user.getId(),
+                "DOCUMENT_" + response.getStatus().name(),
+                "DOCUMENT",
+                String.valueOf(id),
+                Map.of("status", previous.getStatus().name()),
+                Map.of("status", response.getStatus().name()),
+                Map.of("documentId", id)
+        );
         return ResponseEntity.ok(response);
     }
 

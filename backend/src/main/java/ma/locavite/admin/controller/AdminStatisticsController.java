@@ -2,6 +2,7 @@ package ma.locavite.admin.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import ma.locavite.audit.annotation.Auditable;
 import ma.locavite.admin.dto.stats.CustomerStatsResponse;
 import ma.locavite.admin.dto.stats.OccupancyStatsResponse;
 import ma.locavite.admin.dto.stats.ReservationStatsResponse;
@@ -88,6 +89,7 @@ public class AdminStatisticsController {
     }
 
     @GetMapping("/export")
+    @Auditable(action = "ADMIN_STATISTICS_EXPORT", entity = "Statistics", captureResult = true)
     @Operation(summary = "Export statistics report in CSV, Excel (XLSX), or PDF format")
     public ResponseEntity<byte[]> exportStats(
             @RequestParam(defaultValue = "csv") String format,

@@ -1,5 +1,6 @@
 package ma.locavite.vehicle.service;
 
+import ma.locavite.audit.service.AuditLogService;
 import ma.locavite.auth.repository.UserRepository;
 import ma.locavite.payment.domain.Payment;
 import ma.locavite.payment.domain.PaymentStatus;
@@ -33,12 +34,15 @@ public class FleetService {
     private final PaymentRepository payments;
     private final UserRepository users;
     private final CurrentUserService currentUser;
+    private final AuditLogService auditLogService;
 
     public FleetService(VehicleRepository vehicles, VehicleStatusHistoryRepository statusHistory,
             VehicleMaintenanceRepository maintenance, VehicleIncidentRepository incidents, ReservationRepository reservations,
-            PaymentRepository payments, UserRepository users, CurrentUserService currentUser) {
+            PaymentRepository payments, UserRepository users, CurrentUserService currentUser,
+            AuditLogService auditLogService) {
         this.vehicles = vehicles; this.statusHistory = statusHistory; this.maintenance = maintenance; this.incidents = incidents;
         this.reservations = reservations; this.payments = payments; this.users = users; this.currentUser = currentUser;
+        this.auditLogService = auditLogService;
     }
 
     public List<FleetVehicleResponse> getFleet(VehicleStatus status, String categorie, String ville) {
@@ -119,6 +123,15 @@ public class FleetService {
             event.setNouveauStatut(request.statut()); event.setRaison(request.raison());
             event.setDate(Instant.now()); event.setUserId(currentUser.getCurrentUserId().orElseThrow()); statusHistory.save(event);
             v.setStatut(request.statut()); vehicles.save(v);
+            auditLogService.recordFromCurrentRequest(
+                    currentUser.getCurrentUserId().orElse(null),
+                    "VEHICLE_STATUS_CHANGE",
+                    "Vehicle",
+                    String.valueOf(id),
+                    Map.of("status", old.name()),
+                    Map.of("status", request.statut().name()),
+                    Map.of("reasonProvided", request.raison() != null && !request.raison().isBlank())
+            );
         }
         return getFleet(null, null, null).stream().filter(row -> row.id().equals(id)).findFirst().orElseThrow();
     }

@@ -57,3 +57,7 @@ Les administrateurs authentifiés peuvent consulter leurs notifications paginée
 
 Les notifications persistées sont créées sur les événements de réservation, paiement, contact, demande de visite, maintenance/contrôle technique, dépôt de document client et publication d'annonce. Leur livraison par e-mail et SMS respecte les préférences de chaque administrateur. Le schéma est créé par la migration `V31__create_admin_notifications.sql`.
 
+## Journal d'audit administrateur
+
+Les administrateurs peuvent consulter les événements audités via `GET /api/admin/audit-logs` (filtres `userId`, `action`, `entity`, `entityId`, `from` et `to`, avec pagination standard). `GET /api/admin/audit-logs/export.csv` exporte les mêmes filtres en CSV; les cellules sont neutralisées contre l'injection de formules. Les journaux liés à un utilisateur peuvent être anonymisés via `POST /api/admin/audit-logs/anonymize/{userId}`. Les événements sont conservés au minimum 365 jours, puis supprimés par une tâche planifiée configurable avec `locavite.audit.cleanup-cron`. La liste, l'export et l'anonymisation sont réservés au rôle `ADMIN`.
+

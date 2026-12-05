@@ -2,6 +2,7 @@ package ma.locavite.vehicle;
 
 import ma.locavite.catalog.domain.Brand;
 import ma.locavite.catalog.domain.Category;
+import ma.locavite.audit.service.AuditLogService;
 import ma.locavite.payment.domain.Payment;
 import ma.locavite.payment.domain.PaymentStatus;
 import ma.locavite.payment.repository.PaymentRepository;
@@ -39,6 +40,7 @@ class FleetServiceTest {
     @Mock PaymentRepository payments;
     @Mock ma.locavite.auth.repository.UserRepository users;
     @Mock CurrentUserService currentUser;
+    @Mock AuditLogService auditLogService;
     @InjectMocks FleetService service;
 
     @Test
@@ -77,6 +79,15 @@ class FleetServiceTest {
         assertThat(event.getValue().getAncienStatut()).isEqualTo(VehicleStatus.PUBLISHED);
         assertThat(event.getValue().getNouveauStatut()).isEqualTo(VehicleStatus.MAINTENANCE);
         assertThat(event.getValue().getRaison()).isEqualTo("Révision");
+        verify(auditLogService).recordFromCurrentRequest(
+                4L,
+                "VEHICLE_STATUS_CHANGE",
+                "Vehicle",
+                "10",
+                java.util.Map.of("status", "PUBLISHED"),
+                java.util.Map.of("status", "MAINTENANCE"),
+                java.util.Map.of("reasonProvided", true)
+        );
     }
 
     private Vehicle vehicle(Long id, Long agencyId) {

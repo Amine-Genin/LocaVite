@@ -1,5 +1,6 @@
 package ma.locavite.reservation.controller;
 
+import ma.locavite.audit.service.AuditLogService;
 import ma.locavite.reservation.dto.SeasonRequest;
 import ma.locavite.reservation.dto.SeasonResponse;
 import ma.locavite.reservation.service.SeasonService;
@@ -26,13 +27,16 @@ class SeasonControllerTest {
     @Mock
     private SeasonService seasonService;
 
+    @Mock
+    private AuditLogService auditLogService;
+
     private SeasonController seasonController;
     private AdminSeasonController adminSeasonController;
 
     @BeforeEach
     void setUp() {
         seasonController = new SeasonController(seasonService);
-        adminSeasonController = new AdminSeasonController(seasonService);
+        adminSeasonController = new AdminSeasonController(seasonService, auditLogService);
     }
 
     @Test
@@ -74,7 +78,7 @@ class SeasonControllerTest {
 
         when(seasonService.create(request)).thenReturn(response);
 
-        ResponseEntity<SeasonResponse> result = adminSeasonController.createSeason(request);
+        ResponseEntity<SeasonResponse> result = adminSeasonController.createSeason(request, null);
 
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(result.getBody().getId()).isEqualTo(10L);
@@ -91,7 +95,7 @@ class SeasonControllerTest {
 
         when(seasonService.update(eq(10L), eq(request))).thenReturn(response);
 
-        ResponseEntity<SeasonResponse> result = adminSeasonController.updateSeason(10L, request);
+        ResponseEntity<SeasonResponse> result = adminSeasonController.updateSeason(10L, request, null);
 
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(result.getBody().getCoefficient()).isEqualByComparingTo("1.60");
@@ -102,7 +106,7 @@ class SeasonControllerTest {
     void deleteSeason_returnsNoContent() {
         doNothing().when(seasonService).delete(10L);
 
-        ResponseEntity<Void> result = adminSeasonController.deleteSeason(10L);
+        ResponseEntity<Void> result = adminSeasonController.deleteSeason(10L, null);
 
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
         verify(seasonService).delete(10L);

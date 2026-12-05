@@ -107,7 +107,7 @@ public class RefundService {
         this.objectMapper = objectMapper != null ? objectMapper : new ObjectMapper();
     }
 
-    @Auditable(action = "REFUND_CREATE", entity = "Refund", entityIdParameter = 0)
+    @Auditable(action = "REFUND_CREATE", entity = "Refund", captureResult = true)
     public RefundResponse create(Long paymentId, RefundRequest request) {
         if (request == null || request.montant() == null) {
             throw new PaymentValidationException("Le montant du remboursement est obligatoire");

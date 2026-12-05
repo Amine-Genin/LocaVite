@@ -14,4 +14,6 @@ public @interface Auditable {
     String entity();
 
     int entityIdParameter() default -1;
+
+    boolean captureResult() default false;
 }
