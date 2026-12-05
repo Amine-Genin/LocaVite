@@ -96,13 +96,19 @@ describe('Gestion des remboursements administrateur (/admin/payments)', () => {
     cy.get('[data-testid="refund-dialog"]').should('be.visible');
 
     // Basculer en mode Partiel
-    cy.contains('Remboursement Partiel').should('be.visible').click();
     cy.get('[data-testid="refund-dialog"]').within(() => {
-      cy.get('[data-testid="refund-amount-input"]').should('be.visible').clear().type('400');
+      cy.get('[data-testid="refund-type-partial"] input[type="radio"]').check({ force: true });
+      cy.get('[data-testid="refund-amount-input"]')
+        .should('be.visible')
+        .clear()
+        .should('have.value', '')
+        .type('400')
+        .should('have.value', '400');
       cy.get('[data-testid="refund-reason-input"]')
         .should('be.visible')
         .clear()
-        .type('Geste commercial retard livraison');
+        .type('Geste commercial retard livraison')
+        .should('have.value', 'Geste commercial retard livraison');
       cy.get('[data-testid="btn-confirm-refund"]').should('be.visible').and('not.be.disabled').click();
     });
 

@@ -15,6 +15,13 @@ import { BadgeTone } from '../../shared/components/status-badge/status-badge.com
 import { LanguageSwitcherComponent } from '../../shared/components/language-switcher/language-switcher.component';
 import { LocalizedDatePipe } from '../../core/i18n/localized-date.pipe';
 import { DocumentUploaderComponent } from './document-uploader/document-uploader.component';
+import {
+  documentStatusLabel,
+  documentStatusTone,
+  extractApiErrorMessage,
+  showProfileToast,
+  translateWithFallback,
+} from './utils/profile-ui.utils';
 
 @Component({
   selector: 'app-profile',
@@ -110,31 +117,11 @@ export class ProfileComponent implements OnInit {
   }
 
   statusTone(s: DocumentStatus | string): BadgeTone {
-    const key = (s || '').toLowerCase();
-    const map: Record<string, BadgeTone> = {
-      pending: 'warning',
-      validated: 'success',
-      rejected: 'error',
-    };
-    return map[key] || 'info';
+    return documentStatusTone(s);
   }
 
   statusLabel(s: DocumentStatus | string): string {
-    const key = (s || '').toLowerCase();
-    const labelKeyMap: Record<string, string> = {
-      pending: 'PROFILE.STATUS_PENDING',
-      validated: 'PROFILE.STATUS_VALIDATED',
-      rejected: 'PROFILE.STATUS_REJECTED',
-    };
-    const fallbackMap: Record<string, string> = {
-      pending: 'En attente',
-      validated: 'Validé',
-      rejected: 'Rejeté',
-    };
-    if (labelKeyMap[key]) {
-      return this.t(labelKeyMap[key], fallbackMap[key]);
-    }
-    return s;
+    return documentStatusLabel(s, this.translate);
   }
 
   onFileSelected(e: Event, type: DocumentType): void {
@@ -182,28 +169,14 @@ export class ProfileComponent implements OnInit {
   }
 
   private errorMessage(err: unknown, fallback: string): string {
-    const errorObj = err as { error?: { errors?: Record<string, string>; message?: string } };
-    if (errorObj?.error?.errors && typeof errorObj.error.errors === 'object') {
-      const messages = Object.values(errorObj.error.errors).filter(Boolean);
-      if (messages.length > 0) {
-        return messages.join(', ');
-      }
-    }
-    return errorObj?.error?.message ?? fallback;
+    return extractApiErrorMessage(err, fallback);
   }
 
   private toast(msg: string): void {
-    const okLabel = this.t('COMMON.OK', 'OK');
-    this.snackBar.open(msg, okLabel, { duration: 4000 });
+    showProfileToast(this.snackBar, this.translate, msg);
   }
 
   private t(key: string, fallback: string): string {
-    if (this.translate) {
-      const val = this.translate.instant(key);
-      if (val && val !== key) {
-        return val;
-      }
-    }
-    return fallback;
+    return translateWithFallback(this.translate, key, fallback);
   }
 }

@@ -1,5 +1,6 @@
 import { Component, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -52,8 +53,12 @@ export interface RefundDialogResult {
           <div class="type-selection">
             <span class="section-label">Type de remboursement :</span>
             <mat-radio-group formControlName="refundType" class="radio-group" (change)="onTypeChange()">
-              <mat-radio-button value="FULL">Remboursement Total ({{ data.payment.montant }} MAD)</mat-radio-button>
-              <mat-radio-button value="PARTIAL">Remboursement Partiel</mat-radio-button>
+              <mat-radio-button value="FULL" data-testid="refund-type-full">
+                Remboursement Total ({{ data.payment.montant }} MAD)
+              </mat-radio-button>
+              <mat-radio-button value="PARTIAL" data-testid="refund-type-partial">
+                Remboursement Partiel
+              </mat-radio-button>
             </mat-radio-group>
           </div>
 
@@ -172,27 +177,34 @@ export class RefundDialogComponent {
     public readonly dialogRef: MatDialogRef<RefundDialogComponent, RefundDialogResult>,
     @Inject(MAT_DIALOG_DATA) public readonly data: RefundDialogData,
   ) {
+    const maxAmount = Number(data.payment.montant) || 0;
     this.form = this.fb.group({
       refundType: ['FULL', Validators.required],
-      montant: [data.payment.montant, [Validators.min(1), Validators.max(data.payment.montant)]],
+      montant: [maxAmount, [Validators.min(1), Validators.max(maxAmount)]],
       raison: ['', [Validators.required, Validators.minLength(3)]],
     });
+    this.form
+      .get('refundType')
+      ?.valueChanges.pipe(takeUntilDestroyed())
+      .subscribe(() => this.onTypeChange());
   }
 
   onTypeChange(): void {
+    const maxAmount = Number(this.data.payment.montant) || 0;
     const isPartial = this.form.get('refundType')?.value === 'PARTIAL';
     const montantCtrl = this.form.get('montant');
     if (isPartial) {
       montantCtrl?.setValidators([
         Validators.required,
         Validators.min(1),
-        Validators.max(this.data.payment.montant),
+        Validators.max(maxAmount),
       ]);
     } else {
       montantCtrl?.clearValidators();
-      montantCtrl?.setValue(this.data.payment.montant);
+      montantCtrl?.setValue(maxAmount);
     }
     montantCtrl?.updateValueAndValidity();
+    this.form.updateValueAndValidity();
   }
 
   onConfirm(): void {
