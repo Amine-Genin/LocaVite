@@ -30,6 +30,7 @@ import ma.locavite.reservation.event.ReservationConfirmedEvent;
 import ma.locavite.reservation.event.ReservationExtendedEvent;
 import ma.locavite.reservation.event.ReservationCancelledEvent;
 import ma.locavite.reservation.event.ReservationCompletedEvent;
+import ma.locavite.reservation.event.ReservationRequestedEvent;
 import ma.locavite.reservation.mapper.ReservationMapper;
 import ma.locavite.reservation.repository.ReservationExtensionRepository;
 import ma.locavite.reservation.repository.ReservationRepository;
@@ -232,6 +233,7 @@ public class ReservationService {
         reservation.setOptions(request.options() != null ? new HashSet<>(request.options()) : new HashSet<>());
 
         Reservation saved = reservationRepository.save(reservation);
+        eventPublisher.publishEvent(new ReservationRequestedEvent(saved));
 
         // 8. Émission de l'événement ReservationCreatedEvent
         eventPublisher.publishEvent(new ReservationCreatedEvent(
