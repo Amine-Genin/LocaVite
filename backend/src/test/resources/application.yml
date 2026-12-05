@@ -98,6 +98,16 @@ locavite:
   pricing:
     vat-rate: 0
 
+ocr:
+  engine: TESSERACT
+  confidence-threshold: 0.7
+  tesseract:
+    language: fra+ara
+  preprocessing:
+    target-width: 1600
+    min-blur-variance: 60.0
+    deskew-enabled: true
+
 resilience4j:
   retry:
     instances:

@@ -39,6 +39,9 @@
     "name" : "Documents",
     "description" : "Endpoints d'administration et de validation des documents utilisateurs"
   }, {
+    "name" : "OCR",
+    "description" : "Analyse OCR automatique et extraction des données des documents (CIN, Permis, Passeport)"
+  }, {
     "name" : "Seasons Admin",
     "description" : "Endpoints d'administration et de configuration des coefficients saisonniers"
   }, {
@@ -228,6 +231,9 @@
         "description" : "Retourne les informations du profil de l'utilisateur actuellement authentifié via JWT.",
         "operationId" : "getMe",
         "responses" : {
+          "401" : {
+            "description" : "Non authentifié (token JWT manquant ou invalide)"
+          },
           "200" : {
             "description" : "Profil récupéré avec succès",
             "content" : {
@@ -237,9 +243,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Non authentifié (token JWT manquant ou invalide)"
           },
           "403" : {
             "description" : "Accès refusé"
@@ -265,9 +268,6 @@
           "required" : true
         },
         "responses" : {
-          "401" : {
-            "description" : "Non authentifié"
-          },
           "200" : {
             "description" : "Profil mis à jour avec succès",
             "content" : {
@@ -280,6 +280,9 @@
           },
           "400" : {
             "description" : "Données de formulaire invalides"
+          },
+          "401" : {
+            "description" : "Non authentifié"
           },
           "403" : {
             "description" : "Accès refusé"
@@ -848,9 +851,6 @@
           "required" : true
         },
         "responses" : {
-          "404" : {
-            "description" : "Utilisateur introuvable"
-          },
           "200" : {
             "description" : "Rôles mis à jour avec succès",
             "content" : {
@@ -869,6 +869,9 @@
           },
           "403" : {
             "description" : "Accès interdit (rôle ADMIN requis)"
+          },
+          "404" : {
+            "description" : "Utilisateur introuvable"
           }
         },
         "security" : [ {
@@ -902,17 +905,11 @@
           "required" : true
         },
         "responses" : {
-          "401" : {
-            "description" : "Non authentifié"
-          },
           "400" : {
             "description" : "Données invalides ou dates incohérentes"
           },
-          "403" : {
-            "description" : "Accès refusé"
-          },
-          "404" : {
-            "description" : "Saison introuvable"
+          "401" : {
+            "description" : "Non authentifié"
           },
           "200" : {
             "description" : "Saison modifiée avec succès",
@@ -923,6 +920,12 @@
                 }
               }
             }
+          },
+          "404" : {
+            "description" : "Saison introuvable"
+          },
+          "403" : {
+            "description" : "Accès refusé"
           }
         },
         "security" : [ {
@@ -950,11 +953,11 @@
           "204" : {
             "description" : "Saison supprimée avec succès"
           },
-          "403" : {
-            "description" : "Accès refusé"
-          },
           "404" : {
             "description" : "Saison introuvable"
+          },
+          "403" : {
+            "description" : "Accès refusé"
           }
         },
         "security" : [ {
@@ -1352,6 +1355,12 @@
           "required" : true
         },
         "responses" : {
+          "400" : {
+            "description" : "Requête invalide (statut non supporté)"
+          },
+          "401" : {
+            "description" : "Non authentifié"
+          },
           "200" : {
             "description" : "Document vérifié avec succès",
             "content" : {
@@ -1361,12 +1370,6 @@
                 }
               }
             }
-          },
-          "400" : {
-            "description" : "Requête invalide (statut non supporté)"
-          },
-          "401" : {
-            "description" : "Non authentifié"
           },
           "403" : {
             "description" : "Accès interdit (rôle ADMIN requis)"
@@ -1478,6 +1481,16 @@
               }
             }
           },
+          "200" : {
+            "description" : "Réponse enregistrée",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContactRequestResponse"
+                }
+              }
+            }
+          },
           "404" : {
             "description" : "Demande introuvable",
             "content" : {
@@ -1490,16 +1503,6 @@
           },
           "403" : {
             "description" : "Demande appartenant à une autre agence",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ContactRequestResponse"
-                }
-              }
-            }
-          },
-          "200" : {
-            "description" : "Réponse enregistrée",
             "content" : {
               "*/*" : {
                 "schema" : {
@@ -1714,9 +1717,6 @@
           }
         },
         "responses" : {
-          "400" : {
-            "description" : "Fichier invalide (type non supporté ou taille max dépassée)"
-          },
           "201" : {
             "description" : "Document téléversé avec succès",
             "content" : {
@@ -1726,6 +1726,9 @@
                 }
               }
             }
+          },
+          "400" : {
+            "description" : "Fichier invalide (type non supporté ou taille max dépassée)"
           },
           "401" : {
             "description" : "Non authentifié"
@@ -2763,6 +2766,103 @@
         } ]
       }
     },
+    "/api/ocr/analyze" : {
+      "post" : {
+        "tags" : [ "OCR" ],
+        "summary" : "Analyser un document déjà stocké par son ID (JSON)",
+        "description" : "Prétraitement OpenCV, OCR multilingue (fra+ara), extraction des champs et détection d'incohérences.",
+        "operationId" : "analyzeByParam_1_1",
+        "parameters" : [ {
+          "name" : "documentId",
+          "in" : "query",
+          "description" : "ID d'un document déjà téléversé",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "type",
+          "in" : "query",
+          "description" : "Type explicite du document (CIN, PERMIS, PASSEPORT)",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PERMIS", "CIN", "PASSEPORT" ]
+          }
+        }, {
+          "name" : "nom",
+          "in" : "query",
+          "description" : "Nom attendu pour validation croisée",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "prenom",
+          "in" : "query",
+          "description" : "Prénom attendu pour validation croisée",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "numeroDocument",
+          "in" : "query",
+          "description" : "Numéro attendu pour validation croisée",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "description" : "Fichier image ou PDF du document",
+                    "format" : "binary"
+                  }
+                }
+              }
+            },
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OcrAnalyzeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Document analysé avec succès",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OcrAnalyzeResponse"
+                }
+              }
+            }
+          },
+          "422" : {
+            "description" : "Document non reconnu ou illisible"
+          },
+          "400" : {
+            "description" : "Requête invalide (fichier ou documentId manquant)"
+          },
+          "401" : {
+            "description" : "Non authentifié"
+          }
+        },
+        "security" : [ {
+          "BearerAuth" : [ ]
+        } ]
+      }
+    },
     "/api/auth/register" : {
       "post" : {
         "tags" : [ "Auth" ],
@@ -2780,9 +2880,6 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Données d'inscription invalides ou email déjà utilisé"
-          },
           "201" : {
             "description" : "Utilisateur créé avec succès",
             "content" : {
@@ -2792,6 +2889,9 @@
                 }
               }
             }
+          },
+          "400" : {
+            "description" : "Données d'inscription invalides ou email déjà utilisé"
           }
         }
       }
@@ -2816,9 +2916,6 @@
           "400" : {
             "description" : "Requête invalide"
           },
-          "401" : {
-            "description" : "Refresh token invalide ou expiré"
-          },
           "200" : {
             "description" : "Tokens rafraîchis avec succès",
             "content" : {
@@ -2828,6 +2925,9 @@
                 }
               }
             }
+          },
+          "401" : {
+            "description" : "Refresh token invalide ou expiré"
           }
         }
       }
@@ -2871,9 +2971,6 @@
           "required" : true
         },
         "responses" : {
-          "401" : {
-            "description" : "Email ou mot de passe incorrect"
-          },
           "200" : {
             "description" : "Authentification réussie",
             "content" : {
@@ -2886,6 +2983,9 @@
           },
           "400" : {
             "description" : "Format de la requête invalide"
+          },
+          "401" : {
+            "description" : "Email ou mot de passe incorrect"
           }
         }
       }
@@ -3005,6 +3105,9 @@
           "required" : true
         },
         "responses" : {
+          "400" : {
+            "description" : "Données invalides ou dates incohérentes"
+          },
           "201" : {
             "description" : "Saison créée avec succès",
             "content" : {
@@ -3017,9 +3120,6 @@
           },
           "401" : {
             "description" : "Non authentifié"
-          },
-          "400" : {
-            "description" : "Données invalides ou dates incohérentes"
           },
           "403" : {
             "description" : "Accès refusé"
@@ -3064,16 +3164,6 @@
           }
         },
         "responses" : {
-          "201" : {
-            "description" : "Événement ajouté",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/VehicleHistoryResponse"
-                }
-              }
-            }
-          },
           "404" : {
             "description" : "Annonce introuvable",
             "content" : {
@@ -3096,6 +3186,16 @@
           },
           "403" : {
             "description" : "Agence non propriétaire ou rôle insuffisant",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleHistoryResponse"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Événement ajouté",
             "content" : {
               "*/*" : {
                 "schema" : {
@@ -3542,9 +3642,6 @@
           }
         } ],
         "responses" : {
-          "403" : {
-            "description" : "Accès réservé aux administrateurs"
-          },
           "200" : {
             "description" : "Anonymisation effectuée",
             "content" : {
@@ -3554,6 +3651,9 @@
                 }
               }
             }
+          },
+          "403" : {
+            "description" : "Accès réservé aux administrateurs"
           }
         },
         "security" : [ {
@@ -3780,6 +3880,9 @@
           }
         } ],
         "responses" : {
+          "403" : {
+            "description" : "Accès non autorisé à ce document"
+          },
           "401" : {
             "description" : "Non authentifié"
           },
@@ -3792,9 +3895,6 @@
                 }
               }
             }
-          },
-          "403" : {
-            "description" : "Accès non autorisé à ce document"
           },
           "404" : {
             "description" : "Document introuvable"
@@ -3896,9 +3996,6 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Saison non trouvée"
-          },
           "200" : {
             "description" : "Saison trouvée",
             "content" : {
@@ -3908,6 +4005,9 @@
                 }
               }
             }
+          },
+          "404" : {
+            "description" : "Saison non trouvée"
           }
         }
       }
@@ -4536,9 +4636,6 @@
           "401" : {
             "description" : "Non authentifié"
           },
-          "403" : {
-            "description" : "Accès interdit (rôle ADMIN requis)"
-          },
           "200" : {
             "description" : "Liste paginée des utilisateurs récupérée",
             "content" : {
@@ -4548,6 +4645,9 @@
                 }
               }
             }
+          },
+          "403" : {
+            "description" : "Accès interdit (rôle ADMIN requis)"
           }
         },
         "security" : [ {
@@ -5440,19 +5540,6 @@
           }
         } ],
         "responses" : {
-          "202" : {
-            "description" : "Export volumineux mis en file d'attente",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/AdminExportJobResponse"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "Accès réservé aux administrateurs"
-          },
           "200" : {
             "description" : "Fichier CSV, XLSX ou PDF généré",
             "content" : {
@@ -5478,6 +5565,19 @@
           },
           "400" : {
             "description" : "Type, format ou filtre invalide"
+          },
+          "202" : {
+            "description" : "Export volumineux mis en file d'attente",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminExportJobResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Accès réservé aux administrateurs"
           }
         },
         "security" : [ {
@@ -5501,9 +5601,6 @@
           }
         } ],
         "responses" : {
-          "403" : {
-            "description" : "Accès réservé aux administrateurs"
-          },
           "200" : {
             "description" : "État de l'export",
             "content" : {
@@ -5516,6 +5613,9 @@
           },
           "404" : {
             "description" : "Export introuvable"
+          },
+          "403" : {
+            "description" : "Accès réservé aux administrateurs"
           },
           "410" : {
             "description" : "Le lien de téléchargement a expiré"
@@ -5546,9 +5646,6 @@
           "401" : {
             "description" : "Non authentifié"
           },
-          "403" : {
-            "description" : "Accès interdit (rôle ADMIN requis)"
-          },
           "200" : {
             "description" : "Document récupéré avec succès",
             "content" : {
@@ -5558,6 +5655,9 @@
                 }
               }
             }
+          },
+          "403" : {
+            "description" : "Accès interdit (rôle ADMIN requis)"
           },
           "404" : {
             "description" : "Document introuvable"
@@ -5685,11 +5785,8 @@
           }
         } ],
         "responses" : {
-          "400" : {
-            "description" : "Période invalide"
-          },
-          "403" : {
-            "description" : "Accès réservé aux administrateurs"
+          "401" : {
+            "description" : "Authentification requise"
           },
           "200" : {
             "description" : "Journaux d'audit paginés",
@@ -5701,8 +5798,11 @@
               }
             }
           },
-          "401" : {
-            "description" : "Authentification requise"
+          "400" : {
+            "description" : "Période invalide"
+          },
+          "403" : {
+            "description" : "Accès réservé aux administrateurs"
           }
         },
         "security" : [ {
@@ -7736,6 +7836,98 @@
           }
         }
       },
+      "OcrAnalyzeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "documentId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "documentType" : {
+            "type" : "string",
+            "enum" : [ "PERMIS", "CIN", "PASSEPORT" ]
+          },
+          "champs" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "object"
+            }
+          },
+          "confiance" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "texteBrut" : {
+            "type" : "string"
+          },
+          "verificationManuelleRequise" : {
+            "type" : "boolean"
+          },
+          "statutValidation" : {
+            "type" : "string",
+            "enum" : [ "AUTO_VERIFIED", "MANUAL_REVIEW_REQUIRED", "FRAUD_SUSPECTED" ]
+          },
+          "validationCroisee" : {
+            "$ref" : "#/components/schemas/OcrCrossValidationResult"
+          },
+          "alertesFraude" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "OcrCrossValidationResult" : {
+        "type" : "object",
+        "properties" : {
+          "valide" : {
+            "type" : "boolean"
+          },
+          "correspondanceNom" : {
+            "type" : "boolean"
+          },
+          "correspondancePrenom" : {
+            "type" : "boolean"
+          },
+          "ecarts" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "OcrAnalyzeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "documentId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "PERMIS", "CIN", "PASSEPORT" ]
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "prenom" : {
+            "type" : "string"
+          },
+          "numeroDocument" : {
+            "type" : "string"
+          }
+        }
+      },
       "RegisterRequest" : {
         "required" : [ "email", "nom", "password", "prenom", "telephone" ],
         "type" : "object",
@@ -8293,26 +8485,19 @@
       "PageVehicleResponse" : {
         "type" : "object",
         "properties" : {
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
           "totalElements" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "first" : {
             "type" : "boolean"
           },
           "last" : {
             "type" : "boolean"
-          },
-          "numberOfElements" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "size" : {
             "type" : "integer",
@@ -8334,6 +8519,13 @@
               "$ref" : "#/components/schemas/SortObject"
             }
           },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
+          "numberOfElements" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "empty" : {
             "type" : "boolean"
           }
@@ -8342,20 +8534,6 @@
       "PageableObject" : {
         "type" : "object",
         "properties" : {
-          "pageNumber" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "pageSize" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "unpaged" : {
-            "type" : "boolean"
-          },
-          "paged" : {
-            "type" : "boolean"
-          },
           "offset" : {
             "type" : "integer",
             "format" : "int64"
@@ -8365,6 +8543,20 @@
             "items" : {
               "$ref" : "#/components/schemas/SortObject"
             }
+          },
+          "paged" : {
+            "type" : "boolean"
+          },
+          "unpaged" : {
+            "type" : "boolean"
+          },
+          "pageSize" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pageNumber" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -8425,26 +8617,19 @@
       "PageSaleListingResponse" : {
         "type" : "object",
         "properties" : {
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
           "totalElements" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "first" : {
             "type" : "boolean"
           },
           "last" : {
             "type" : "boolean"
-          },
-          "numberOfElements" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "size" : {
             "type" : "integer",
@@ -8465,6 +8650,13 @@
             "items" : {
               "$ref" : "#/components/schemas/SortObject"
             }
+          },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
+          "numberOfElements" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "empty" : {
             "type" : "boolean"
@@ -8508,26 +8700,19 @@
       "PageReservationResponse" : {
         "type" : "object",
         "properties" : {
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
           "totalElements" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "first" : {
             "type" : "boolean"
           },
           "last" : {
             "type" : "boolean"
-          },
-          "numberOfElements" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "size" : {
             "type" : "integer",
@@ -8548,6 +8733,13 @@
             "items" : {
               "$ref" : "#/components/schemas/SortObject"
             }
+          },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
+          "numberOfElements" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "empty" : {
             "type" : "boolean"
@@ -8600,26 +8792,19 @@
       "PagePaymentResponse" : {
         "type" : "object",
         "properties" : {
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
           "totalElements" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "first" : {
             "type" : "boolean"
           },
           "last" : {
             "type" : "boolean"
-          },
-          "numberOfElements" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "size" : {
             "type" : "integer",
@@ -8641,6 +8826,13 @@
               "$ref" : "#/components/schemas/SortObject"
             }
           },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
+          "numberOfElements" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "empty" : {
             "type" : "boolean"
           }
@@ -8649,26 +8841,19 @@
       "PageAdminUserResponse" : {
         "type" : "object",
         "properties" : {
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
           "totalElements" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "first" : {
             "type" : "boolean"
           },
           "last" : {
             "type" : "boolean"
-          },
-          "numberOfElements" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "size" : {
             "type" : "integer",
@@ -8689,6 +8874,13 @@
             "items" : {
               "$ref" : "#/components/schemas/SortObject"
             }
+          },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
+          "numberOfElements" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "empty" : {
             "type" : "boolean"
@@ -9103,26 +9295,19 @@
       "PageAdminNotificationResponse" : {
         "type" : "object",
         "properties" : {
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
           "totalElements" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "first" : {
             "type" : "boolean"
           },
           "last" : {
             "type" : "boolean"
-          },
-          "numberOfElements" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "size" : {
             "type" : "integer",
@@ -9144,6 +9329,13 @@
               "$ref" : "#/components/schemas/SortObject"
             }
           },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
+          "numberOfElements" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "empty" : {
             "type" : "boolean"
           }
@@ -9161,26 +9353,19 @@
       "PageMaintenanceResponse" : {
         "type" : "object",
         "properties" : {
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
           "totalElements" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "first" : {
             "type" : "boolean"
           },
           "last" : {
             "type" : "boolean"
-          },
-          "numberOfElements" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "size" : {
             "type" : "integer",
@@ -9201,6 +9386,13 @@
             "items" : {
               "$ref" : "#/components/schemas/SortObject"
             }
+          },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
+          "numberOfElements" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "empty" : {
             "type" : "boolean"
@@ -9296,26 +9488,19 @@
       "PageAdminAuditLogResponse" : {
         "type" : "object",
         "properties" : {
-          "totalPages" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
           "totalElements" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "first" : {
             "type" : "boolean"
           },
           "last" : {
             "type" : "boolean"
-          },
-          "numberOfElements" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "size" : {
             "type" : "integer",
@@ -9336,6 +9521,13 @@
             "items" : {
               "$ref" : "#/components/schemas/SortObject"
             }
+          },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
+          "numberOfElements" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "empty" : {
             "type" : "boolean"
