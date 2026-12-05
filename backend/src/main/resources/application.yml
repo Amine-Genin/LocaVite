@@ -52,6 +52,9 @@ spring:
       port: ${REDIS_PORT:6379}
 
 locavite:
+  audit:
+    mass-delete-threshold: ${AUDIT_MASS_DELETE_THRESHOLD:10}
+    cleanup-cron: ${AUDIT_CLEANUP_CRON:0 15 3 * * *}
   demo:
     seed-enabled: ${DEMO_SEED_ENABLED:true}
   pricing:

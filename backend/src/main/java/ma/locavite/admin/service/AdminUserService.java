@@ -102,12 +102,19 @@ public class AdminUserService {
 
     @Transactional
     public UserResponse assignRoles(Long id, Set<String> roles) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new UserNotFoundException("Utilisateur non trouvé avec l'id : " + id));
+        Set<String> previousRoles = user.getRoles() == null
+                ? Set.of()
+                : user.getRoles().stream().map(Role::getName).collect(Collectors.toCollection(LinkedHashSet::new));
         UserResponse updated = userService.assignRole(id, roles);
         recordAudit(
                 "USER_ROLES_UPDATED",
                 "USER",
                 String.valueOf(id),
-                Map.of("targetUserId", id, "roles", roles)
+                Map.of("roles", previousRoles),
+                Map.of("roles", roles),
+                Map.of("targetUserId", id)
         );
         return updated;
     }
@@ -121,13 +128,16 @@ public class AdminUserService {
             throw new IllegalArgumentException("Un administrateur ne peut pas désactiver son propre compte");
         }
 
+        Map<String, Object> oldValue = Map.of("active", Boolean.TRUE.equals(user.getActive()));
         user.setActive(active);
         User saved = userRepository.save(user);
         recordAudit(
                 active ? "USER_ACTIVATED" : "USER_DEACTIVATED",
                 "USER",
                 String.valueOf(id),
-                Map.of("targetUserId", id, "active", active)
+                oldValue,
+                Map.of("active", active),
+                Map.of("targetUserId", id)
         );
 
         List<Document> docs = documentRepository.findByUserIdOrderByUploadedAtDesc(id);
@@ -143,6 +153,10 @@ public class AdminUserService {
             throw new IllegalArgumentException("Un administrateur ne peut pas supprimer son propre compte");
         }
 
+        Map<String, Object> oldValue = Map.of(
+                "active", Boolean.TRUE.equals(user.getActive()),
+                "deleted", Boolean.TRUE.equals(user.getDeleted())
+        );
         user.setDeleted(true);
         user.setActive(false);
         user.setDeletedAt(LocalDateTime.now());
@@ -152,7 +166,9 @@ public class AdminUserService {
                 "USER_SOFT_DELETED",
                 "USER",
                 String.valueOf(id),
-                Map.of("targetUserId", id, "email", user.getEmail())
+                oldValue,
+                Map.of("active", false, "deleted", true),
+                Map.of("targetUserId", id)
         );
     }
 
@@ -257,13 +273,10 @@ public class AdminUserService {
         return auth != null && auth.getName() != null && target.getEmail().equalsIgnoreCase(auth.getName());
     }
 
-    private void recordAudit(String action, String entity, String entityId, Object details) {
-        try {
-            Long actorId = resolveCurrentActorId();
-            auditLogService.record(actorId, action, entity, entityId, null, null, details);
-        } catch (Exception ex) {
-            log.warn("Impossible d'enregistrer l'audit [action={}, entityId={}] : {}", action, entityId, ex.getMessage());
-        }
+    private void recordAudit(String action, String entity, String entityId,
+                             Object oldValue, Object newValue, Object details) {
+        auditLogService.recordFromCurrentRequest(
+                resolveCurrentActorId(), action, entity, entityId, oldValue, newValue, details);
     }
 
     private Long resolveCurrentActorId() {

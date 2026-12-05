@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.NullNode;
+import com.fasterxml.jackson.databind.node.TextNode;
 import jakarta.servlet.http.HttpServletRequest;
 import ma.locavite.audit.annotation.Auditable;
 import ma.locavite.audit.service.AuditLogService;
@@ -12,6 +14,7 @@ import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.springframework.stereotype.Component;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -57,31 +60,29 @@ public class AuditAspect {
 
     private void record(ProceedingJoinPoint joinPoint, Auditable auditable,
                         Object result, Throwable failure) {
-        try {
-            ServletRequestAttributes attributes =
-                    (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-            HttpServletRequest request = attributes != null ? attributes.getRequest() : null;
-            ObjectNode details = objectMapper.createObjectNode();
-            details.put("method", joinPoint.getSignature().toShortString());
-            details.put("outcome", failure == null ? "SUCCESS" : "FAILURE");
-            if (failure != null) {
-                details.put("error", failure.getClass().getSimpleName());
-            }
-            details.set("arguments", sanitizeArguments(joinPoint.getArgs()));
-
-            String entityId = resolveEntityId(joinPoint.getArgs(), result, auditable.entityIdParameter());
-            auditLogService.record(
-                    currentUserService.getCurrentUserId().orElse(null),
-                    auditable.action(),
-                    auditable.entity(),
-                    entityId,
-                    request != null ? request.getRemoteAddr() : null,
-                    request != null ? truncate(request.getHeader("User-Agent"), 512) : null,
-                    details
-            );
-        } catch (RuntimeException auditFailure) {
-            throw auditFailure;
+        ServletRequestAttributes attributes =
+                (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        HttpServletRequest request = attributes != null ? attributes.getRequest() : null;
+        ObjectNode details = objectMapper.createObjectNode();
+        details.put("method", joinPoint.getSignature().toShortString());
+        details.put("outcome", failure == null ? "SUCCESS" : "FAILURE");
+        if (failure != null) {
+            details.put("error", failure.getClass().getSimpleName());
         }
+        details.set("arguments", sanitizeArguments(joinPoint.getArgs()));
+
+        String entityId = resolveEntityId(joinPoint.getArgs(), result, auditable.entityIdParameter());
+        auditLogService.record(
+                currentUserService.getCurrentUserId().orElse(null),
+                auditable.action(),
+                auditable.entity(),
+                entityId,
+                request != null ? request.getRemoteAddr() : null,
+                request != null ? truncate(request.getHeader("User-Agent"), 512) : null,
+                null,
+                failure == null && auditable.captureResult() ? sanitize(result) : null,
+                details
+        );
     }
 
     private ArrayNode sanitizeArguments(Object[] arguments) {
@@ -101,6 +102,18 @@ public class AuditAspect {
     }
 
     private JsonNode sanitize(Object value) {
+        if (value == null) {
+            return NullNode.instance;
+        }
+        if (value instanceof byte[]) {
+            return TextNode.valueOf("[BINARY_DATA]");
+        }
+        if (value instanceof ResponseEntity<?> response) {
+            ObjectNode responseNode = objectMapper.createObjectNode();
+            responseNode.put("status", response.getStatusCode().value());
+            responseNode.set("body", sanitize(response.getBody()));
+            return responseNode;
+        }
         JsonNode node = objectMapper.valueToTree(value);
         if (node != null) {
             sanitizeNode(node);

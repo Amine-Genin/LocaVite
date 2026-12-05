@@ -51,3 +51,7 @@ L'historique est disponible avec `GET /api/admin/clients/{clientId}/cautions` (l
 
 Un client authentifié peut prolonger sa réservation en cours (`CONFIRMED` ou `ACTIVE`) via `POST /api/reservations/{id}/extend` en fournissant `{ "newDateFin": "YYYY-MM-DD", "acceptNewPrice": true }`. L'API vérifie la disponibilité du véhicule sur la période supplémentaire, recalcule le prix global (options et remises incluses), enregistre une entrée d'historique `ReservationExtension`, génère une nouvelle version du contrat PDF et notifie l'agence via `ReservationExtendedEvent`. L'historique des prolongations est inclus dans la réservation et consultable via `GET /api/reservations/{id}/extensions`.
 
+## Journal d'audit administrateur
+
+Les administrateurs peuvent consulter les événements audités via `GET /api/admin/audit-logs` (filtres `userId`, `action`, `entity`, `entityId`, `from` et `to`, avec pagination standard). `GET /api/admin/audit-logs/export.csv` exporte les mêmes filtres en CSV; les cellules sont neutralisées contre l'injection de formules. Les journaux liés à un utilisateur peuvent être anonymisés via `POST /api/admin/audit-logs/anonymize/{userId}`. Les événements sont conservés au minimum 365 jours, puis supprimés par une tâche planifiée configurable avec `locavite.audit.cleanup-cron`. La liste, l'export et l'anonymisation sont réservés au rôle `ADMIN`.
+

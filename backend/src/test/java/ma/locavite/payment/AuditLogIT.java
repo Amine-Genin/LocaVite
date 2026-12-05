@@ -25,6 +25,8 @@ class AuditLogIT {
         auditLog.setIp("127.0.0.1");
         auditLog.setUserAgent("JUnit");
         auditLog.setDetails("{\"arguments\":[{\"metadata\":\"[REDACTED]\"}]}");
+        auditLog.setOldValue("{\"status\":\"PENDING\"}");
+        auditLog.setNewValue("{\"status\":\"CONFIRMED\"}");
         auditLog.setTimestamp(java.time.Instant.now());
 
         AuditLog saved = auditLogRepository.saveAndFlush(auditLog);
@@ -34,6 +36,8 @@ class AuditLogIT {
         assertThat(stored).anySatisfy(entry -> {
             assertThat(entry.getAction()).isEqualTo("PAYMENT_READ");
             assertThat(entry.getEntity()).isEqualTo("Payment");
+            assertThat(entry.getOldValue()).isEqualTo("{\"status\":\"PENDING\"}");
+            assertThat(entry.getNewValue()).isEqualTo("{\"status\":\"CONFIRMED\"}");
             assertThat(entry.getDetails()).doesNotContain("4111111111111111");
         });
     }

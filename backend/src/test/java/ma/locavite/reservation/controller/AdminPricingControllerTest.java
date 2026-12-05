@@ -3,6 +3,7 @@ package ma.locavite.reservation.controller;
 import ma.locavite.reservation.domain.DiscountType;
 import ma.locavite.reservation.domain.ReservationOption;
 import ma.locavite.reservation.dto.*;
+import ma.locavite.audit.service.AuditLogService;
 import ma.locavite.reservation.service.PricingAdminService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -27,11 +28,14 @@ class AdminPricingControllerTest {
     @Mock
     private PricingAdminService pricingAdminService;
 
+    @Mock
+    private AuditLogService auditLogService;
+
     private AdminPricingController controller;
 
     @BeforeEach
     void setUp() {
-        controller = new AdminPricingController(pricingAdminService);
+        controller = new AdminPricingController(pricingAdminService, auditLogService);
     }
 
     @Test
@@ -45,9 +49,9 @@ class AdminPricingControllerTest {
         when(pricingAdminService.updateOption(1L, req)).thenReturn(optionResp);
 
         assertThat(controller.getAllOptions().getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(controller.createOption(req).getStatusCode()).isEqualTo(HttpStatus.CREATED);
-        assertThat(controller.updateOption(1L, req).getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(controller.deleteOption(1L).getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        assertThat(controller.createOption(req, null).getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(controller.updateOption(1L, req, null).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(controller.deleteOption(1L, null).getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
         verify(pricingAdminService).deleteOption(1L);
     }
 
@@ -62,9 +66,9 @@ class AdminPricingControllerTest {
         when(pricingAdminService.updateDiscount(1L, req)).thenReturn(resp);
 
         assertThat(controller.getAllDiscounts().getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(controller.createDiscount(req).getStatusCode()).isEqualTo(HttpStatus.CREATED);
-        assertThat(controller.updateDiscount(1L, req).getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(controller.deleteDiscount(1L).getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        assertThat(controller.createDiscount(req, null).getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(controller.updateDiscount(1L, req, null).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(controller.deleteDiscount(1L, null).getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
         verify(pricingAdminService).deleteDiscount(1L);
     }
 
