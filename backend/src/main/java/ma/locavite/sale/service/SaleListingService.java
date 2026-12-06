@@ -8,6 +8,8 @@ import ma.locavite.sale.dto.SaleListingFilter;
 import ma.locavite.sale.dto.SaleListingRequest;
 import ma.locavite.sale.dto.SaleListingResponse;
 import ma.locavite.sale.dto.SaleListingSearchFilter;
+import ma.locavite.sale.dto.MlEstimateRequest;
+import ma.locavite.sale.dto.MlEstimateResponse;
 import ma.locavite.sale.dto.PriceEstimateResponse;
 import ma.locavite.sale.exception.SaleListingNotFoundException;
 import ma.locavite.sale.exception.VinAlreadyExistsException;
@@ -34,10 +36,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
+import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
 
 @Service
 @Transactional(readOnly = true)
@@ -51,13 +57,23 @@ public class SaleListingService {
     private final SaleListingMapper mapper;
     private final CurrentUserService currentUser;
     private final ApplicationEventPublisher eventPublisher;
+    private final MlPricingClient mlPricingClient;
 
     public SaleListingService(
             SaleListingRepository repository,
             VehicleRepository vehicleRepository,
             SaleListingMapper mapper,
             CurrentUserService currentUser) {
-        this(repository, vehicleRepository, mapper, currentUser, null);
+        this(repository, vehicleRepository, mapper, currentUser, null, null);
+    }
+
+    public SaleListingService(
+            SaleListingRepository repository,
+            VehicleRepository vehicleRepository,
+            SaleListingMapper mapper,
+            CurrentUserService currentUser,
+            ApplicationEventPublisher eventPublisher) {
+        this(repository, vehicleRepository, mapper, currentUser, eventPublisher, null);
     }
 
     @Autowired
@@ -66,12 +82,14 @@ public class SaleListingService {
             VehicleRepository vehicleRepository,
             SaleListingMapper mapper,
             CurrentUserService currentUser,
-            ApplicationEventPublisher eventPublisher) {
+            ApplicationEventPublisher eventPublisher,
+            @Autowired(required = false) MlPricingClient mlPricingClient) {
         this.repository = repository;
         this.vehicleRepository = vehicleRepository;
         this.mapper = mapper;
         this.currentUser = currentUser;
         this.eventPublisher = eventPublisher;
+        this.mlPricingClient = mlPricingClient;
     }
 
     @Transactional
@@ -178,20 +196,132 @@ public class SaleListingService {
                 .sorted()
                 .toList();
 
-        if (prices.isEmpty()) {
+        if (mlPricingClient != null && hasVehicleCharacteristics(filter)) {
+            Optional<MlEstimateResponse> mlEstimate = mlPricingClient.estimatePrice(toMlEstimateRequest(filter));
+            if (mlEstimate.isPresent()) {
+                MlEstimateResponse ml = mlEstimate.get();
+                BigDecimal estimated = scaleRound500(ml.prixEstime());
+                BigDecimal minPrice = ml.fourchetteMin() != null
+                        ? scaleRound500(ml.fourchetteMin())
+                        : estimated.multiply(new BigDecimal("0.90")).setScale(0, RoundingMode.HALF_UP);
+                BigDecimal maxPrice = ml.fourchetteMax() != null
+                        ? scaleRound500(ml.fourchetteMax())
+                        : estimated.multiply(new BigDecimal("1.10")).setScale(0, RoundingMode.HALF_UP);
+                return new PriceEstimateResponse(
+                        estimated,
+                        minPrice,
+                        maxPrice,
+                        prices.size(),
+                        ml.confiance(),
+                        ml.featureImportance() != null ? ml.featureImportance() : Map.of(),
+                        "ML"
+                );
+            }
+        }
+
+        if (!prices.isEmpty()) {
+            int middle = prices.size() / 2;
+            BigDecimal estimated = prices.size() % 2 == 1
+                    ? prices.get(middle)
+                    : prices.get(middle - 1).add(prices.get(middle)).divide(BigDecimal.valueOf(2), RoundingMode.HALF_UP);
+            return new PriceEstimateResponse(
+                    estimated.setScale(0, RoundingMode.HALF_UP),
+                    prices.get(0).setScale(0, RoundingMode.HALF_UP),
+                    prices.get(prices.size() - 1).setScale(0, RoundingMode.HALF_UP),
+                    prices.size(),
+                    null,
+                    Map.of(),
+                    "HEURISTIC"
+            );
+        }
+
+        if (!hasVehicleCharacteristics(filter)) {
             return new PriceEstimateResponse(null, null, null, 0);
         }
 
-        int middle = prices.size() / 2;
-        BigDecimal estimated = prices.size() % 2 == 1
-                ? prices.get(middle)
-                : prices.get(middle - 1).add(prices.get(middle)).divide(BigDecimal.valueOf(2));
-        return new PriceEstimateResponse(
-                estimated.setScale(0, java.math.RoundingMode.HALF_UP),
-                prices.get(0).setScale(0, java.math.RoundingMode.HALF_UP),
-                prices.get(prices.size() - 1).setScale(0, java.math.RoundingMode.HALF_UP),
-                prices.size()
+        return computeHeuristicRuleEstimate(filter);
+    }
+
+    private boolean hasVehicleCharacteristics(SaleListingSearchFilter filter) {
+        return (filter.marque() != null && !filter.marque().isBlank())
+                || (filter.modele() != null && !filter.modele().isBlank())
+                || (filter.categorie() != null && !filter.categorie().isBlank());
+    }
+
+    private MlEstimateRequest toMlEstimateRequest(SaleListingSearchFilter filter) {
+        int annee = resolveReferenceYear(filter);
+        int kilometrage = filter.kilometrageMax() != null
+                ? filter.kilometrageMax()
+                : (filter.etat() == VehicleCondition.NEW ? 0 : 65000);
+        return new MlEstimateRequest(
+                filter.marque() != null && !filter.marque().isBlank() ? filter.marque().trim() : "Dacia",
+                filter.modele() != null && !filter.modele().isBlank() ? filter.modele().trim() : "Logan",
+                annee,
+                kilometrage,
+                filter.carburant() != null ? filter.carburant().name() : "DIESEL",
+                filter.transmission() != null ? filter.transmission().name() : "MANUELLE",
+                filter.categorie() != null && !filter.categorie().isBlank() ? filter.categorie().trim() : "Citadine",
+                filter.ville() != null && !filter.ville().isBlank() ? filter.ville().trim() : "Casablanca"
         );
+    }
+
+    private PriceEstimateResponse computeHeuristicRuleEstimate(SaleListingSearchFilter filter) {
+        int currentYear = Year.now().getValue();
+        int annee = resolveReferenceYear(filter);
+        int age = Math.max(0, currentYear - annee);
+        int km = filter.kilometrageMax() != null ? filter.kilometrageMax() : (filter.etat() == VehicleCondition.NEW ? 0 : 65000);
+
+        double basePrice = resolveCategoryBasePrice(filter.categorie(), filter.marque());
+        double depreciation = Math.pow(0.915, age);
+        double mileageFactor = Math.max(0.58, 1.0 - (km / 480000.0));
+        double fuelFactor = filter.carburant() == null ? 1.0 : switch (filter.carburant()) {
+            case DIESEL -> 1.06;
+            case HYBRIDE -> 1.14;
+            case ELECTRIQUE -> 1.18;
+            case ESSENCE -> 0.94;
+        };
+        double transFactor = filter.transmission() != null && filter.transmission().name().equals("AUTOMATIQUE") ? 1.09 : 1.0;
+
+        BigDecimal estimated = scaleRound500(BigDecimal.valueOf(basePrice * depreciation * mileageFactor * fuelFactor * transFactor));
+        BigDecimal minPrice = scaleRound500(estimated.multiply(new BigDecimal("0.90")));
+        BigDecimal maxPrice = scaleRound500(estimated.multiply(new BigDecimal("1.10")));
+        return new PriceEstimateResponse(estimated, minPrice, maxPrice, 0, 0.55, Map.of(), "HEURISTIC");
+    }
+
+    private int resolveReferenceYear(SaleListingSearchFilter filter) {
+        if (filter.anneeMin() != null && filter.anneeMax() != null) {
+            return (filter.anneeMin() + filter.anneeMax()) / 2;
+        }
+        if (filter.anneeMin() != null) {
+            return filter.anneeMin();
+        }
+        if (filter.anneeMax() != null) {
+            return filter.anneeMax();
+        }
+        return Year.now().getValue() - 4;
+    }
+
+    private double resolveCategoryBasePrice(String categorie, String marque) {
+        String brand = marque != null ? marque.trim().toLowerCase(Locale.ROOT) : "";
+        if (brand.contains("mercedes") || brand.contains("bmw") || brand.contains("audi")) {
+            return 420000.0;
+        }
+        String cat = categorie != null ? categorie.trim().toLowerCase(Locale.ROOT) : "";
+        if (cat.contains("luxe")) {
+            return 430000.0;
+        }
+        if (cat.contains("suv")) {
+            return 285000.0;
+        }
+        if (cat.contains("berline")) {
+            return 260000.0;
+        }
+        return 175000.0;
+    }
+
+    private BigDecimal scaleRound500(BigDecimal value) {
+        return value.divide(BigDecimal.valueOf(500), 0, RoundingMode.HALF_UP)
+                .multiply(BigDecimal.valueOf(500));
     }
 
     @Transactional

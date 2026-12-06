@@ -176,3 +176,22 @@ resilience4j:
           - org.springframework.web.client.RestClientException
           - java.io.IOException
           - java.util.concurrent.TimeoutException
+      mlPricing:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 3
+        failureRateThreshold: 50
+        waitDurationInOpenState: 15000ms
+        permittedNumberOfCallsInHalfOpenState: 2
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        recordExceptions:
+          - org.springframework.web.client.RestClientException
+          - java.io.IOException
+          - java.util.concurrent.TimeoutException
+
+ml:
+  pricing:
+    base-url: ${ML_PRICING_URL:http://localhost:8000}
+    enabled: ${ML_PRICING_ENABLED:true}
+    connect-timeout-ms: 1500
+    read-timeout-ms: 3000
