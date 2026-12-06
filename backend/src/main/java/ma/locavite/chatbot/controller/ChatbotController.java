@@ -3,6 +3,7 @@ package ma.locavite.chatbot.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import ma.locavite.chatbot.dto.ChatbotEscalateRequest;
 import ma.locavite.chatbot.dto.ChatbotMessageRequest;
 import ma.locavite.chatbot.dto.ChatbotMessageResponse;
 import ma.locavite.chatbot.dto.ChatbotStatsResponse;
@@ -34,6 +35,18 @@ public class ChatbotController {
     @Operation(summary = "Ask a question to the multilingual FAQ chatbot")
     public ResponseEntity<ChatbotMessageResponse> sendMessage(@Valid @RequestBody ChatbotMessageRequest request) {
         ChatbotMessageResponse response = chatbotService.answer(
+                request.message(),
+                request.sessionId(),
+                request.language()
+        );
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/escalate")
+    @Operation(summary = "Forward visitor question to human agency advisors via email")
+    public ResponseEntity<ChatbotMessageResponse> escalate(@Valid @RequestBody ChatbotEscalateRequest request) {
+        ChatbotMessageResponse response = chatbotService.escalateToHuman(
+                request.visitorEmail(),
                 request.message(),
                 request.sessionId(),
                 request.language()

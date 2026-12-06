@@ -1,0 +1,188 @@
+<div class="chatbot-root" [attr.dir]="direction()">
+  @if (!isOpen()) {
+    <button
+      mat-fab
+      color="primary"
+      type="button"
+      class="chatbot-fab"
+      [matBadge]="unreadCount() > 0 ? unreadCount() : null"
+      matBadgeColor="warn"
+      matBadgeOverlap="true"
+      [attr.aria-label]="'CHATBOT.OPEN_LABEL' | translate"
+      [attr.aria-expanded]="isOpen()"
+      (click)="toggleWidget()"
+      data-cy="chatbot-toggle-btn"
+    >
+      <mat-icon>chat</mat-icon>
+    </button>
+  }
+
+  @if (isOpen()) {
+    <mat-card
+      class="chatbot-panel"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="chatbot-title"
+      [@panelSlide]
+      data-cy="chatbot-panel"
+    >
+      <header class="chatbot-header">
+        <div class="chatbot-brand">
+          <div class="bot-avatar" aria-hidden="true">
+            <mat-icon>smart_toy</mat-icon>
+          </div>
+          <div class="brand-copy">
+            <h2 id="chatbot-title" data-cy="chatbot-title">{{ 'CHATBOT.TITLE' | translate }}</h2>
+            <span>{{ 'CHATBOT.SUBTITLE' | translate }}</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button
+            mat-icon-button
+            type="button"
+            [attr.aria-label]="'CHATBOT.MINIMIZE_LABEL' | translate"
+            (click)="minimizeWidget()"
+            data-cy="chatbot-minimize-btn"
+          >
+            <mat-icon>remove</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            type="button"
+            [attr.aria-label]="'CHATBOT.CLOSE_LABEL' | translate"
+            (click)="closeWidget()"
+            data-cy="chatbot-close-btn"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      </header>
+
+      <div
+        #messagesViewport
+        class="chatbot-messages"
+        role="log"
+        aria-live="polite"
+        data-cy="chatbot-messages"
+      >
+        @for (msg of messages(); track msg.id) {
+          <div
+            class="message-row"
+            [class.user-row]="msg.sender === 'user'"
+            [class.bot-row]="msg.sender === 'bot'"
+            [attr.data-cy]="msg.sender === 'user' ? 'chatbot-user-msg' : 'chatbot-bot-msg'"
+          >
+            <div class="message-bubble">
+              <p>{{ msg.text }}</p>
+            </div>
+
+            @if (msg.sender === 'bot' && msg.id === latestBotMessageId() && (msg.quickReplies?.length ?? 0) > 0) {
+              <div class="quick-replies" data-cy="chatbot-quick-replies">
+                @for (qr of msg.quickReplies ?? []; track qr) {
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    class="quick-reply-btn"
+                    (click)="selectQuickReply(qr)"
+                    data-cy="chatbot-quick-reply"
+                  >
+                    {{ qr }}
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        @if (isTyping()) {
+          <div class="message-row bot-row" data-cy="chatbot-typing">
+            <div class="message-bubble typing-bubble">
+              <span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span class="typing-text">{{ 'CHATBOT.TYPING' | translate }}</span>
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (showHumanForm()) {
+        <form
+          [formGroup]="humanForm"
+          (ngSubmit)="submitHumanRequest()"
+          class="human-form"
+          data-cy="chatbot-human-form"
+        >
+          <p class="human-form-title">{{ 'CHATBOT.HUMAN_TITLE' | translate }}</p>
+          <mat-form-field appearance="outline" class="compact-field">
+            <mat-label>{{ 'CHATBOT.HUMAN_EMAIL_LABEL' | translate }}</mat-label>
+            <input
+              matInput
+              type="email"
+              formControlName="visitorEmail"
+              [placeholder]="'CHATBOT.HUMAN_EMAIL_PLACEHOLDER' | translate"
+              data-cy="chatbot-human-email"
+            />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="compact-field">
+            <mat-label>{{ 'CHATBOT.HUMAN_MSG_LABEL' | translate }}</mat-label>
+            <input matInput type="text" formControlName="message" data-cy="chatbot-human-msg" />
+          </mat-form-field>
+          <div class="human-form-actions">
+            <button mat-button type="button" (click)="toggleHumanForm()">
+              {{ 'CHATBOT.HUMAN_CANCEL' | translate }}
+            </button>
+            <button
+              mat-flat-button
+              color="primary"
+              type="submit"
+              [disabled]="humanForm.invalid || sendingHuman()"
+              data-cy="chatbot-human-submit"
+            >
+              {{ 'CHATBOT.HUMAN_SEND' | translate }}
+            </button>
+          </div>
+        </form>
+      }
+
+      <footer class="chatbot-footer">
+        <div class="human-bar">
+          <button
+            mat-button
+            type="button"
+            class="human-btn"
+            (click)="toggleHumanForm()"
+            data-cy="chatbot-human-btn"
+          >
+            <mat-icon>support_agent</mat-icon>
+            <span>{{ 'CHATBOT.TALK_TO_HUMAN' | translate }}</span>
+          </button>
+        </div>
+
+        <form [formGroup]="chatForm" (ngSubmit)="sendMessage()" class="input-bar">
+          <mat-form-field appearance="outline" class="chat-input-field" subscriptSizing="dynamic">
+            <mat-label>{{ 'CHATBOT.INPUT_LABEL' | translate }}</mat-label>
+            <input
+              matInput
+              type="text"
+              formControlName="message"
+              [placeholder]="'CHATBOT.INPUT_PLACEHOLDER' | translate"
+              autocomplete="off"
+              data-cy="chatbot-input"
+            />
+          </mat-form-field>
+
+          <button
+            mat-icon-button
+            color="primary"
+            type="submit"
+            [disabled]="chatForm.invalid || isTyping()"
+            [attr.aria-label]="'CHATBOT.SEND_LABEL' | translate"
+            data-cy="chatbot-send-btn"
+          >
+            <mat-icon>send</mat-icon>
+          </button>
+        </form>
+      </footer>
+    </mat-card>
+  }
+</div>

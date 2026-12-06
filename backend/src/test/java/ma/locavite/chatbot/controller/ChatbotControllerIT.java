@@ -8,6 +8,7 @@ import ma.locavite.auth.repository.RoleRepository;
 import ma.locavite.auth.repository.UserRepository;
 import ma.locavite.auth.service.JwtService;
 import ma.locavite.chatbot.domain.ChatbotConversation;
+import ma.locavite.chatbot.dto.ChatbotEscalateRequest;
 import ma.locavite.chatbot.dto.ChatbotMessageRequest;
 import ma.locavite.chatbot.repository.ChatbotConversationRepository;
 import ma.locavite.document.repository.DocumentRepository;
@@ -214,5 +215,21 @@ class ChatbotControllerIT {
                 .andExpect(jsonPath("$.escalatedCount").value(1))
                 .andExpect(jsonPath("$.resolutionRate").value(50.0))
                 .andExpect(jsonPath("$.frequentQuestions[0].intent").value("PAYMENT_METHODS"));
+    }
+
+    @Test
+    @DisplayName("POST /api/chatbot/escalate enregistre l'escalade humaine sans authentification requise")
+    void shouldEscalateToHumanAdvisorByEmail() throws Exception {
+        mockMvc.perform(post("/api/chatbot/escalate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new ChatbotEscalateRequest("visitor@example.com", "Besoin d'un devis longue durée", "sess-human", "fr"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sessionId").value("sess-human"))
+                .andExpect(jsonPath("$.intent").value("ESCALATION"))
+                .andExpect(jsonPath("$.escalated").value(true))
+                .andExpect(jsonPath("$.reply", containsString("email")));
+
+        assertThat(conversationRepository.findBySessionIdOrderByTimestampAsc("sess-human")).hasSize(1);
     }
 }

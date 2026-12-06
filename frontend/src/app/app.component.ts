@@ -7,6 +7,7 @@ import { LanguageService } from './core/i18n/language.service';
 import { NetworkService } from './core/services/network.service';
 import { PwaInstallPromptComponent } from './shared/components/pwa-install-prompt/pwa-install-prompt.component';
 import { NavbarComponent } from './shared/components/navbar/navbar.component';
+import { ChatbotWidgetComponent } from './shared/components/chatbot-widget/chatbot-widget.component';
 
 @Component({
   selector: 'app-root',
@@ -18,6 +19,7 @@ import { NavbarComponent } from './shared/components/navbar/navbar.component';
     TranslateModule,
     PwaInstallPromptComponent,
     NavbarComponent,
+    ChatbotWidgetComponent,
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
