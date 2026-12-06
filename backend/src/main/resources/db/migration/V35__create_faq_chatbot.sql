@@ -189,7 +189,7 @@ INSERT INTO faq_entries (intent, question, reponse, mots_cles, categorie, langue
 ('EXTENSION_POLICY',
  'How can I extend my booking?',
  'Open your active booking in "My Reservations" and select "Extend" to pick a new return date, subject to vehicle availability.',
- 'extend,extension,prolong,duration,days,return,date,booking',
+ 'extend,extension,prolong,duration,days,return,date,booking,reservation',
  'RESERVATION', 'en', 6, TRUE),
 
 ('AIRPORT_DELIVERY',

@@ -163,6 +163,36 @@ class ChatbotServiceTest {
         assertThat(stats.byLanguage().get("ar")).isEqualTo(3L);
     }
 
+    @Test
+    @DisplayName("Privilégie les mots-clés discriminants grâce à la pondération IDF et liste les FAQ")
+    void shouldPreferDiscriminatingIntentAndListFaq() {
+        List<FaqEntry> enFaqs = List.of(
+                faq(20L, "BOOKING_HOW_TO",
+                        "How can I reserve a car?",
+                        "Browse the catalog and book online.",
+                        "book,reserve,reservation,car",
+                        "RESERVATION", "en", 1),
+                faq(21L, "CANCELLATION_POLICY",
+                        "How do I cancel my reservation?",
+                        "Go to My Reservations and click Cancel.",
+                        "cancel,cancellation,reservation,booking",
+                        "RESERVATION", "en", 4),
+                faq(22L, "EXTENSION_POLICY",
+                        "How can I extend my booking?",
+                        "Open your booking and click Extend.",
+                        "extend,extension,prolong,duration,days,booking",
+                        "RESERVATION", "en", 6)
+        );
+        when(faqEntryRepository.findByLangueIgnoreCaseAndActifTrueOrderByOrdreAsc("en")).thenReturn(enFaqs);
+        when(conversationRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        ChatbotMessageResponse response = chatbotService.answer("how can I extend my reservation?", "sess-en", null);
+        assertThat(response.intent()).isEqualTo("EXTENSION_POLICY");
+        assertThat(response.language()).isEqualTo("en");
+
+        assertThat(chatbotService.getFaqEntries("en")).hasSize(3);
+    }
+
     private FaqEntry faq(
             Long id,
             String intent,

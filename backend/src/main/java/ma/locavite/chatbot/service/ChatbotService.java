@@ -227,12 +227,13 @@ public class ChatbotService {
         String normalizedQuery = normalizeText(message);
         List<String> queryTokens = extractContentTokens(normalizedQuery);
         Map<CharSequence, Integer> queryVector = toNgramVector(normalizedQuery, queryTokens);
+        Map<String, Integer> docFrequency = computeDocumentFrequency(entries);
 
         FaqEntry bestEntry = null;
         double bestScore = 0.0;
 
         for (FaqEntry entry : entries) {
-            double score = scoreEntry(normalizedQuery, queryTokens, queryVector, entry);
+            double score = scoreEntry(normalizedQuery, queryTokens, queryVector, docFrequency, entries.size(), entry);
             if (score > bestScore) {
                 bestScore = score;
                 bestEntry = entry;
@@ -241,10 +242,27 @@ public class ChatbotService {
         return new MatchResult(bestEntry, bestScore);
     }
 
+    private Map<String, Integer> computeDocumentFrequency(List<FaqEntry> entries) {
+        Map<String, Integer> docFreq = new HashMap<>();
+        for (FaqEntry entry : entries) {
+            String combined = normalizeText(entry.getQuestion() + " " + entry.getMotsCles());
+            Set<String> uniqueStems = new LinkedHashSet<>();
+            for (String token : extractContentTokens(combined)) {
+                uniqueStems.add(stripArabicDefiniteArticle(token));
+            }
+            for (String stem : uniqueStems) {
+                docFreq.merge(stem, 1, Integer::sum);
+            }
+        }
+        return docFreq;
+    }
+
     private double scoreEntry(
             String normalizedQuery,
             List<String> queryTokens,
             Map<CharSequence, Integer> queryVector,
+            Map<String, Integer> docFrequency,
+            int totalEntries,
             FaqEntry entry) {
         String entryCombined = normalizeText(entry.getQuestion() + " " + entry.getMotsCles());
         List<String> entryTokens = extractContentTokens(entryCombined);
@@ -255,7 +273,8 @@ public class ChatbotService {
         Set<String> keywordTokens = new LinkedHashSet<>(extractContentTokens(normalizeText(entry.getMotsCles())));
         Set<String> allEntryTokens = new LinkedHashSet<>(entryTokens);
 
-        double tokenSum = 0.0;
+        double weightedTokenSum = 0.0;
+        double totalIdfWeight = 0.0;
         int matchedTokenCount = 0;
         for (String qToken : queryTokens) {
             double bestTokSim = 0.0;
@@ -271,14 +290,17 @@ public class ChatbotService {
             if (bestTokSim >= 0.85) {
                 matchedTokenCount++;
             }
-            tokenSum += bestTokSim >= 0.80 ? bestTokSim : 0.0;
+            int df = docFrequency.getOrDefault(stripArabicDefiniteArticle(qToken), 0);
+            double idf = 1.0 + Math.log((totalEntries + 1.0) / (df + 1.0));
+            totalIdfWeight += idf;
+            weightedTokenSum += idf * (bestTokSim >= 0.80 ? bestTokSim : 0.0);
         }
 
-        if (matchedTokenCount == 0) {
+        if (matchedTokenCount == 0 || totalIdfWeight == 0.0) {
             return 0.0;
         }
 
-        double tokenCoverage = tokenSum / queryTokens.size();
+        double tokenCoverage = weightedTokenSum / totalIdfWeight;
 
         Map<CharSequence, Integer> entryVector = toNgramVector(entryCombined, entryTokens);
         double cosine = 0.0;
@@ -288,7 +310,7 @@ public class ChatbotService {
         }
 
         double exactQuestionBonus = normalizeText(entry.getQuestion()).equals(normalizedQuery) ? 0.15 : 0.0;
-        return Math.min(1.0, (0.65 * tokenCoverage) + (0.35 * cosine) + exactQuestionBonus);
+        return Math.min(1.0, (0.75 * tokenCoverage) + (0.25 * cosine) + exactQuestionBonus);
     }
 
     private double tokenSimilarity(String queryToken, String entryToken) {
@@ -352,7 +374,7 @@ public class ChatbotService {
         Map<CharSequence, Integer> vector = new HashMap<>();
         for (String token : tokens) {
             String stem = stripArabicDefiniteArticle(token);
-            vector.merge("w:" + stem, 2, Integer::sum);
+            vector.merge("w:" + stem, 5, Integer::sum);
             if (stem.length() >= 3) {
                 for (int i = 0; i <= stem.length() - 3; i++) {
                     vector.merge("g:" + stem.substring(i, i + 3), 1, Integer::sum);
