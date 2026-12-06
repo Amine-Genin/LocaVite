@@ -9,7 +9,13 @@ import ma.locavite.chatbot.repository.ChatbotConversationRepository;
 import ma.locavite.chatbot.repository.FaqEntryRepository;
 import org.apache.commons.text.similarity.CosineSimilarity;
 import org.apache.commons.text.similarity.JaroWinklerSimilarity;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -64,16 +70,86 @@ public class ChatbotService {
             "contact", "agency", "sell", "estimate", "used", "documents", "required", "my", "can"
     );
 
+    private static final Logger log = LoggerFactory.getLogger(ChatbotService.class);
+
     private final FaqEntryRepository faqEntryRepository;
     private final ChatbotConversationRepository conversationRepository;
+    private final JavaMailSender mailSender;
+    private final String supportEmail;
     private final CosineSimilarity cosineSimilarity = new CosineSimilarity();
     private final JaroWinklerSimilarity jaroWinkler = new JaroWinklerSimilarity();
 
     public ChatbotService(
             FaqEntryRepository faqEntryRepository,
             ChatbotConversationRepository conversationRepository) {
+        this(faqEntryRepository, conversationRepository, null, "contact@locavite.ma");
+    }
+
+    @Autowired
+    public ChatbotService(
+            FaqEntryRepository faqEntryRepository,
+            ChatbotConversationRepository conversationRepository,
+            @Autowired(required = false) JavaMailSender mailSender,
+            @Value("${chatbot.support-email:contact@locavite.ma}") String supportEmail) {
         this.faqEntryRepository = faqEntryRepository;
         this.conversationRepository = conversationRepository;
+        this.mailSender = mailSender;
+        this.supportEmail = supportEmail;
+    }
+
+    public ChatbotMessageResponse escalateToHuman(
+            String visitorEmail,
+            String rawMessage,
+            String requestedSessionId,
+            String preferredLang) {
+        String sessionId = (requestedSessionId != null && !requestedSessionId.isBlank())
+                ? requestedSessionId.trim()
+                : UUID.randomUUID().toString();
+        String message = (rawMessage != null && !rawMessage.isBlank())
+                ? rawMessage.trim()
+                : "Demande d'assistance humaine";
+        String language = (preferredLang != null && !preferredLang.isBlank())
+                ? normalizeLanguageCode(preferredLang)
+                : detectLanguage(message, null);
+
+        if (mailSender != null) {
+            try {
+                SimpleMailMessage mail = new SimpleMailMessage();
+                mail.setTo(supportEmail);
+                mail.setReplyTo(visitorEmail);
+                mail.setSubject("[LocaVite Chatbot] Demande d'assistance visiteur (" + sessionId + ")");
+                mail.setText("Email visiteur : " + visitorEmail + "\nSession : " + sessionId + "\nMessage :\n" + message);
+                mailSender.send(mail);
+            } catch (Exception ex) {
+                log.warn("Impossible d'envoyer l'email d'escalade chatbot pour session {} : {}", sessionId, ex.getMessage());
+            }
+        }
+
+        String confirmation = switch (language) {
+            case "ar" -> "تم إرسال طلبك عبر البريد الإلكتروني إلى وكالتنا. سيتواصل معك مستشارنا قريباً.";
+            case "en" -> "Your request has been emailed to our agency. An advisor will reply shortly.";
+            default -> "Votre demande a bien été transmise par email à notre agence. Un conseiller vous répondra rapidement.";
+        };
+
+        ChatbotConversation conversation = new ChatbotConversation();
+        conversation.setSessionId(sessionId);
+        conversation.setUserMessage("[ESCALATION " + visitorEmail + "] " + message);
+        conversation.setBotReply(confirmation);
+        conversation.setIntent(INTENT_ESCALATION);
+        conversation.setConfidence(1.0);
+        conversation.setLangue(language);
+        conversation.setEscalated(true);
+        conversationRepository.save(conversation);
+
+        return new ChatbotMessageResponse(
+                sessionId,
+                confirmation,
+                List.of(),
+                INTENT_ESCALATION,
+                1.0,
+                language,
+                true
+        );
     }
 
     public ChatbotMessageResponse answer(String message) {
