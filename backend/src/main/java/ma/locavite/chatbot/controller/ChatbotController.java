@@ -1,0 +1,56 @@
+package ma.locavite.chatbot.controller;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import ma.locavite.chatbot.dto.ChatbotMessageRequest;
+import ma.locavite.chatbot.dto.ChatbotMessageResponse;
+import ma.locavite.chatbot.dto.ChatbotStatsResponse;
+import ma.locavite.chatbot.dto.FaqEntryResponse;
+import ma.locavite.chatbot.service.ChatbotService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/chatbot")
+@Tag(name = "Chatbot FAQ", description = "Multilingual visitor FAQ chatbot and conversation analytics")
+public class ChatbotController {
+
+    private final ChatbotService chatbotService;
+
+    public ChatbotController(ChatbotService chatbotService) {
+        this.chatbotService = chatbotService;
+    }
+
+    @PostMapping("/message")
+    @Operation(summary = "Ask a question to the multilingual FAQ chatbot")
+    public ResponseEntity<ChatbotMessageResponse> sendMessage(@Valid @RequestBody ChatbotMessageRequest request) {
+        ChatbotMessageResponse response = chatbotService.answer(
+                request.message(),
+                request.sessionId(),
+                request.language()
+        );
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/faq")
+    @Operation(summary = "List active FAQ entries optionally filtered by language (fr, ar, en)")
+    public ResponseEntity<List<FaqEntryResponse>> listFaq(@RequestParam(required = false) String lang) {
+        return ResponseEntity.ok(chatbotService.getFaqEntries(lang));
+    }
+
+    @GetMapping("/stats")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Get chatbot resolution rate, frequent intents, and language distribution")
+    public ResponseEntity<ChatbotStatsResponse> getStats() {
+        return ResponseEntity.ok(chatbotService.getStatistics());
+    }
+}

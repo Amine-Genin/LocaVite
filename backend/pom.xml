@@ -250,6 +250,12 @@
             <artifactId>opencv</artifactId>
             <version>${opencv.version}</version>
         </dependency>
+        <!-- Similarité textuelle pour le moteur NLP du chatbot FAQ. -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-text</artifactId>
+            <version>1.12.0</version>
+        </dependency>
         <!-- Réduction du code répétitif dans les modèles et services. -->
         <dependency>
             <groupId>org.projectlombok</groupId>
