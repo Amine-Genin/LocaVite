@@ -52,6 +52,8 @@ spring:
       port: ${REDIS_PORT:6379}
 
 locavite:
+  api:
+    public-base-url: ${LOCA_VITE_API_PUBLIC_URL:http://localhost:8082}
   audit:
     mass-delete-threshold: ${AUDIT_MASS_DELETE_THRESHOLD:10}
     cleanup-cron: ${AUDIT_CLEANUP_CRON:0 15 3 * * *}
@@ -125,6 +127,12 @@ twilio:
   auth-token: ${TWILIO_AUTH_TOKEN:mock-token}
   phone-number: ${TWILIO_PHONE_NUMBER:+212522000000}
   whatsapp-number: ${TWILIO_WHATSAPP_NUMBER:whatsapp:+14155238886}
+  whatsapp-status-callback-url: ${TWILIO_WHATSAPP_STATUS_CALLBACK_URL:}
+  whatsapp-templates:
+    default:
+      fr: ${TWILIO_WHATSAPP_TEMPLATE_FR:}
+      ar: ${TWILIO_WHATSAPP_TEMPLATE_AR:}
+      en: ${TWILIO_WHATSAPP_TEMPLATE_EN:}
 
 springdoc:
   api-docs:

@@ -1,7 +1,9 @@
 package ma.locavite.chatbot.dto;
 
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record ChatbotEscalateRequest(
@@ -14,6 +16,17 @@ public record ChatbotEscalateRequest(
     @Size(max = 100)
     String sessionId,
     @Size(max = 5)
-    String language
+    String language,
+    @Pattern(regexp = "^(\\+212|0)[5-7]\\d{8}$", message = "Numéro WhatsApp marocain invalide")
+    String visitorPhone,
+    Boolean whatsappOptIn
 ) {
+    public ChatbotEscalateRequest(String visitorEmail, String message, String sessionId, String language) {
+        this(visitorEmail, message, sessionId, language, null, false);
+    }
+
+    @AssertTrue(message = "Un numéro de téléphone est requis pour recevoir une réponse WhatsApp")
+    public boolean isWhatsappConsentValid() {
+        return !Boolean.TRUE.equals(whatsappOptIn) || (visitorPhone != null && !visitorPhone.isBlank());
+    }
 }

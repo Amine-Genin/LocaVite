@@ -10,6 +10,24 @@ import { SaleListingPage } from '../sale/models/sale-listing.model';
 export class DashboardService {
   private readonly http = inject(HttpClient);
 
+  getWhatsAppStats(): Observable<{
+    total: number;
+    sent: number;
+    failed: number;
+    delivered: number;
+    read: number;
+    queued: number;
+  }> {
+    return this.http.get<{
+      total: number;
+      sent: number;
+      failed: number;
+      delivered: number;
+      read: number;
+      queued: number;
+    }>('/api/admin/notifications/whatsapp/stats');
+  }
+
   getKpis(): Observable<{
     reservations: ReservationPageResponse;
     payments: PaymentPageResponse;

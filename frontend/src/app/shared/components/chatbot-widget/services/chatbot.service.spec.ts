@@ -106,4 +106,29 @@ describe('ChatbotService', () => {
 
     expect(escalated).toBeTrue();
   });
+
+  it('should include WhatsApp phone and explicit opt-in for escalation', () => {
+    const sessionId = service.getSessionId();
+
+    service.escalateToHuman('visitor@locavite.ma', 'Besoin aide', 'fr', '0612345678', true).subscribe();
+
+    const req = httpMock.expectOne('/api/chatbot/escalate');
+    expect(req.request.body).toEqual({
+      visitorEmail: 'visitor@locavite.ma',
+      message: 'Besoin aide',
+      sessionId,
+      language: 'fr',
+      visitorPhone: '0612345678',
+      whatsappOptIn: true,
+    });
+    req.flush({
+      sessionId,
+      reply: 'Demande transmise.',
+      quickReplies: [],
+      intent: 'ESCALATION',
+      confidence: 1,
+      language: 'fr',
+      escalated: true,
+    });
+  });
 });

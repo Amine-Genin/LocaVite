@@ -238,10 +238,23 @@ public class InvoiceService {
 
         verifyDownloadAccess(payment, currentUserId);
 
+        return loadInvoicePdf(payment, language);
+    }
+
+    @Transactional
+    @Auditable(action = "INVOICE_SIGNED_LINK_READ", entity = "Invoice", entityIdParameter = 0)
+    public byte[] downloadInvoicePdfForPublicLink(Long paymentId, ContractLanguage language) {
+        Payment payment = paymentRepository.findById(paymentId)
+                .orElseThrow(() -> new PaymentNotFoundException(paymentId));
+        return loadInvoicePdf(payment, language);
+    }
+
+    private byte[] loadInvoicePdf(Payment payment, ContractLanguage language) {
         if (payment.getStatut() != PaymentStatus.SUCCESS) {
             throw new InvalidPaymentStatusException("La facture PDF n'est disponible que pour un paiement confirmé (SUCCESS)");
         }
 
+        Long paymentId = payment.getId();
         ContractLanguage effectiveLang = language != null ? language : ContractLanguage.FR;
         Invoice invoice = invoiceRepository.findByPaymentId(paymentId)
                 .orElseGet(() -> generate(payment, effectiveLang));

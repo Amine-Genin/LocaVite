@@ -26,6 +26,10 @@ public class UpdateProfileRequest {
     @Schema(description = "Consentement aux notifications (opt-in)", example = "true")
     private Boolean notificationOptIn;
 
+    @Pattern(regexp = "(?i)^(FR|AR|EN)$", message = "La langue doit être FR, AR ou EN")
+    @Schema(description = "Langue préférée pour les notifications", example = "FR")
+    private String preferredLanguage;
+
     public String getNom() { return nom; }
     public void setNom(String nom) { this.nom = nom; }
     public String getPrenom() { return prenom; }
@@ -36,4 +40,6 @@ public class UpdateProfileRequest {
     public void setPreferenceNotification(String preferenceNotification) { this.preferenceNotification = preferenceNotification; }
     public Boolean getNotificationOptIn() { return notificationOptIn; }
     public void setNotificationOptIn(Boolean notificationOptIn) { this.notificationOptIn = notificationOptIn; }
+    public String getPreferredLanguage() { return preferredLanguage; }
+    public void setPreferredLanguage(String preferredLanguage) { this.preferredLanguage = preferredLanguage; }
 }

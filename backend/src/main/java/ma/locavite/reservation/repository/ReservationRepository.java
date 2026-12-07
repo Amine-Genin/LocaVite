@@ -34,6 +34,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long>,
 
     List<Reservation> findByStatutAndDateDebut(ReservationStatus statut, LocalDate dateDebut);
 
+    List<Reservation> findByStatutInAndDateFin(List<ReservationStatus> statuts, LocalDate dateFin);
+
     List<Reservation> findByUserIdAndStatutInOrderByCreatedAtDesc(
             Long userId, Collection<ReservationStatus> statuses);
 

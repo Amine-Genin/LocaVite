@@ -71,6 +71,30 @@
             }
           </mat-form-field>
 
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'PROFILE.NOTIFICATION_CHANNEL' | translate }}</mat-label>
+            <select matNativeControl formControlName="preferenceNotification">
+              <option value="SMS">{{ 'PROFILE.CHANNEL_SMS' | translate }}</option>
+              <option value="WHATSAPP">{{ 'PROFILE.CHANNEL_WHATSAPP' | translate }}</option>
+              <option value="EMAIL">{{ 'PROFILE.CHANNEL_EMAIL' | translate }}</option>
+              <option value="NONE">{{ 'PROFILE.CHANNEL_NONE' | translate }}</option>
+            </select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'PROFILE.NOTIFICATION_LANGUAGE' | translate }}</mat-label>
+            <select matNativeControl formControlName="preferredLanguage">
+              <option value="FR">{{ 'PROFILE.LANGUAGE_FR' | translate }}</option>
+              <option value="AR">{{ 'PROFILE.LANGUAGE_AR' | translate }}</option>
+              <option value="EN">{{ 'PROFILE.LANGUAGE_EN' | translate }}</option>
+            </select>
+          </mat-form-field>
+
+          <label class="notification-opt-in">
+            <input type="checkbox" formControlName="notificationOptIn" />
+            {{ 'PROFILE.NOTIFICATION_OPT_IN' | translate }}
+          </label>
+
           <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">
             {{ (saving() ? 'PROFILE.SAVING_BTN' : 'PROFILE.SAVE_BTN') | translate }}
           </button>

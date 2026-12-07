@@ -73,6 +73,9 @@ public class UserService {
         if (request.getNotificationOptIn() != null) {
             user.setNotificationOptIn(request.getNotificationOptIn());
         }
+        if (request.getPreferredLanguage() != null) {
+            user.setPreferredLanguage(ma.locavite.reservation.domain.ContractLanguage.from(request.getPreferredLanguage()));
+        }
         return userMapper.toResponse(userRepository.save(user));
     }
 

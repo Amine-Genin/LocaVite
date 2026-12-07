@@ -9,7 +9,7 @@ import ma.locavite.notification.fixtures.NotificationTestFixtures;
 import ma.locavite.notification.repository.NotificationLogRepository;
 import ma.locavite.reservation.domain.Reservation;
 import ma.locavite.reservation.domain.ReservationStatus;
-import ma.locavite.reservation.repository.ReservationContractRepository;
+import ma.locavite.reservation.domain.ContractLanguage;
 import ma.locavite.vehicle.domain.Vehicle;
 import ma.locavite.vehicle.repository.VehicleRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,9 +47,6 @@ class NotificationOptOutTest {
     @Mock
     private VehicleRepository vehicleRepository;
 
-    @Mock
-    private ReservationContractRepository contractRepository;
-
     private NotificationTemplateService templateService;
     private NotificationService notificationService;
 
@@ -64,8 +61,7 @@ class NotificationOptOutTest {
                 templateService,
                 logRepository,
                 userRepository,
-                vehicleRepository,
-                contractRepository
+                vehicleRepository
         );
         vehicle = NotificationTestFixtures.createVehicle();
         lenient().when(vehicleRepository.findById(any())).thenReturn(Optional.of(vehicle));
@@ -140,13 +136,15 @@ class NotificationOptOutTest {
                 104L, "LV-OPTIN-WA", clientWa, vehicle, LocalDate.now().plusDays(1), LocalDate.now().plusDays(4), ReservationStatus.CONFIRMED);
 
         when(userRepository.findById(40L)).thenReturn(Optional.of(clientWa));
-        when(whatsAppService.sendWhatsApp(eq(104L), eq(40L), eq("+212611223344"), anyString(), eq(NotificationType.CONFIRMATION)))
+        when(whatsAppService.sendWhatsApp(eq(104L), eq(40L), eq("+212611223344"), anyString(),
+                eq(NotificationType.CONFIRMATION), eq(ContractLanguage.FR)))
                 .thenReturn(true);
 
         boolean result = notificationService.sendConfirmation(reservation);
 
         assertThat(result).isTrue();
-        verify(whatsAppService).sendWhatsApp(eq(104L), eq(40L), eq("+212611223344"), anyString(), eq(NotificationType.CONFIRMATION));
+        verify(whatsAppService).sendWhatsApp(eq(104L), eq(40L), eq("+212611223344"), anyString(),
+                eq(NotificationType.CONFIRMATION), eq(ContractLanguage.FR));
         verifyNoInteractions(smsService);
     }
 }

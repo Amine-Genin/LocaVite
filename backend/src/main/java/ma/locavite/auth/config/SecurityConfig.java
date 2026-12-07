@@ -79,11 +79,15 @@ public class SecurityConfig {
             .requiresChannel(channel -> {
                 if (requireHttps) {
                     channel.requestMatchers("/api/payments/**").requiresSecure();
+                    channel.requestMatchers("/api/public/invoices/**").requiresSecure();
+                    channel.requestMatchers("/api/notifications/twilio/whatsapp/**").requiresSecure();
                 }
             })
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/public/invoices/**").permitAll()
                 .requestMatchers("/api/payments/cmi/callback", "/api/payments/cmi/webhook").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/notifications/twilio/whatsapp/status").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/reservations/quote").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/reservations/*/contract/digital").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/brands", "/api/categories").permitAll()

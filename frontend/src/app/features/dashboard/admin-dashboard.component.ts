@@ -21,11 +21,13 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit, OnDestroy
   private charts: Chart[] = [];
   readonly loading = signal(true);
   readonly error = signal('');
+  readonly whatsappStatsError = signal(false);
   readonly period = signal<Period>('30j');
   readonly customRange = signal<{ from: string; to: string } | null>(null);
   readonly reservations = signal<Row[]>([]);
   readonly payments = signal<Row[]>([]);
   readonly contacts = signal<Row[]>([]);
+  readonly whatsappStats = signal<{ total: number; sent: number; failed: number; delivered: number; read: number; queued: number } | null>(null);
   readonly kpis = signal({ revenue: 0, revenueChange: 0, active: 0, available: 0, totalVehicles: 0, occupancy: 0, clients: 0, sales: 0 });
 
   ngOnInit(): void { this.load(); }
@@ -40,9 +42,16 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit, OnDestroy
   printPdf(): void { window.print(); }
 
   load(): void {
-    this.loading.set(true); this.error.set('');
-    forkJoin({ data: this.service.getKpis(), contacts: this.service.getCharts().pipe(catchError(() => of([]))) }).subscribe({
-      next: ({ data, contacts }) => {
+    this.loading.set(true); this.error.set(''); this.whatsappStatsError.set(false);
+    forkJoin({
+      data: this.service.getKpis(),
+      contacts: this.service.getCharts().pipe(catchError(() => of([]))),
+      whatsappStats: this.service.getWhatsAppStats().pipe(catchError(() => {
+        this.whatsappStatsError.set(true);
+        return of(null);
+      })),
+    }).subscribe({
+      next: ({ data, contacts, whatsappStats }) => {
         const reservations = data.reservations?.content ?? [];
         const payments = data.payments?.content ?? [];
         const vehicles = data.vehicles?.content ?? [];
@@ -62,6 +71,7 @@ export class AdminDashboardComponent implements OnInit, AfterViewInit, OnDestroy
         this.reservations.set(reservations.slice(0, 5)); this.payments.set(payments.slice(0, 5));
         const contactItems = Array.isArray(contacts) ? contacts : ((contacts as any)?.content ?? []);
         this.contacts.set(contactItems.slice(0, 5));
+        this.whatsappStats.set(whatsappStats);
         this.kpis.set({ revenue: currentRevenue, revenueChange: previous ? ((currentRevenue - previous) / previous) * 100 : 0, active, available, totalVehicles: data.vehicles?.totalElements ?? vehicles.length, occupancy: vehicles.length ? Math.round((vehicles.filter((v: Row) => v.statut === 'RENTED').length / vehicles.length) * 100) : 0, clients: uniqueClients, sales: sales.filter((s: Row) => ['DRAFT', 'PUBLISHED'].includes(s.statut ?? '')).length });
         this.loading.set(false); setTimeout(() => this.drawCharts(data), 0);
       },

@@ -26,6 +26,9 @@ describe('ProfileComponent', () => {
     phone: '0612345678',
     role: 'CLIENT',
     createdAt: '2026-01-15T10:00:00',
+    preferenceNotification: 'SMS',
+    notificationOptIn: true,
+    preferredLanguage: 'FR',
     documents: [
       {
         id: 10,
@@ -131,6 +134,9 @@ describe('ProfileComponent', () => {
       lastName: 'Benali',
       firstName: 'Ahmed',
       phone: '0612345678',
+      preferenceNotification: 'SMS',
+      notificationOptIn: true,
+      preferredLanguage: 'FR',
     });
   });
 
@@ -151,6 +157,9 @@ describe('ProfileComponent', () => {
       lastName: 'Benali',
       firstName: 'Karim',
       phone: '0698765432',
+      preferenceNotification: 'SMS',
+      notificationOptIn: true,
+      preferredLanguage: 'FR',
     });
 
     component.save();
@@ -159,6 +168,9 @@ describe('ProfileComponent', () => {
       lastName: 'Benali',
       firstName: 'Karim',
       phone: '0698765432',
+      preferenceNotification: 'SMS',
+      notificationOptIn: true,
+      preferredLanguage: 'FR',
     });
     expect(snackBarSpy).toHaveBeenCalledWith('Profil mis à jour.', 'OK', { duration: 4000 });
   });
@@ -217,6 +229,9 @@ describe('ProfileComponent', () => {
       lastName: 'El Amrani',
       firstName: 'Youssef',
       phone: '0612345678',
+      preferenceNotification: 'SMS',
+      notificationOptIn: true,
+      preferredLanguage: 'FR',
     });
     expect(snackBarSpy).toHaveBeenCalledWith(
       'Informations confirmées et enregistrées.',

@@ -65,6 +65,9 @@ export class ProfileComponent implements OnInit {
     lastName: ['', Validators.required],
     firstName: ['', Validators.required],
     phone: ['', [Validators.required, Validators.pattern(/^(\+212|0)[5-7]\d{8}$/)]],
+    preferenceNotification: ['SMS' as User['preferenceNotification']],
+    notificationOptIn: [true],
+    preferredLanguage: ['FR' as User['preferredLanguage']],
   });
 
   ngOnInit(): void {

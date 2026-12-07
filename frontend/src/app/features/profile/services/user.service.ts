@@ -8,6 +8,8 @@ import {
   UpdateProfileRequest,
   User,
   UserDocument,
+  NotificationPreference,
+  PreferredLanguage,
 } from '../models/user.model';
 
 const API_URL = '/api/users/me';
@@ -21,6 +23,9 @@ interface UserApi {
   telephone: string;
   roles: string[];
   createdAt: string;
+  preferenceNotification?: NotificationPreference;
+  notificationOptIn?: boolean;
+  preferredLanguage?: PreferredLanguage;
 }
 
 /** Contrat du backend (DocumentResponse). */
@@ -56,6 +61,9 @@ const toUser = (u: UserApi, docs: DocumentApi[]): User => {
     role: Array.isArray(u.roles) ? u.roles.join(', ') : (u.roles || ''),
     createdAt: u.createdAt,
     documents: [...latest.values()],
+    preferenceNotification: u.preferenceNotification || 'SMS',
+    notificationOptIn: u.notificationOptIn ?? true,
+    preferredLanguage: u.preferredLanguage || 'FR',
   };
 };
 
@@ -73,7 +81,14 @@ export class UserService {
   }
 
   updateProfile(data: UpdateProfileRequest): Observable<User> {
-    const body = { nom: data.lastName, prenom: data.firstName, telephone: data.phone };
+    const body = {
+      nom: data.lastName,
+      prenom: data.firstName,
+      telephone: data.phone,
+      preferenceNotification: data.preferenceNotification,
+      notificationOptIn: data.notificationOptIn,
+      preferredLanguage: data.preferredLanguage,
+    };
     return this.http.put<UserApi>(API_URL, body).pipe(switchMap(() => this.getProfile()));
   }
 

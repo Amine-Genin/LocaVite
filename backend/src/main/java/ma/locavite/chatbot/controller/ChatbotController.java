@@ -49,7 +49,9 @@ public class ChatbotController {
                 request.visitorEmail(),
                 request.message(),
                 request.sessionId(),
-                request.language()
+                request.language(),
+                request.visitorPhone(),
+                request.whatsappOptIn()
         );
         return ResponseEntity.ok(response);
     }

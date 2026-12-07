@@ -60,6 +60,12 @@ public class NotificationLog {
     @Column(name = "tentatives", nullable = false)
     private Integer tentatives = 1;
 
+    @Column(name = "provider_message_sid", length = 64)
+    private String providerMessageSid;
+
+    @Column(name = "delivery_status", length = 30)
+    private String deliveryStatus;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -264,6 +270,22 @@ public class NotificationLog {
     public void setTentatives(Integer tentatives) {
         this.tentatives = tentatives;
         this.attempts = tentatives;
+    }
+
+    public String getProviderMessageSid() {
+        return providerMessageSid;
+    }
+
+    public void setProviderMessageSid(String providerMessageSid) {
+        this.providerMessageSid = providerMessageSid;
+    }
+
+    public String getDeliveryStatus() {
+        return deliveryStatus;
+    }
+
+    public void setDeliveryStatus(String deliveryStatus) {
+        this.deliveryStatus = deliveryStatus;
     }
 
     public Instant getCreatedAt() {

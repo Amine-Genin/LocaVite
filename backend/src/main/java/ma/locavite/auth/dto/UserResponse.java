@@ -29,6 +29,9 @@ public class UserResponse {
     @Schema(description = "Consentement aux notifications (opt-in)", example = "true")
     private Boolean notificationOptIn;
 
+    @Schema(description = "Langue préférée pour les notifications", example = "FR")
+    private String preferredLanguage = "FR";
+
     @Schema(description = "Rôles attribués à l'utilisateur", example = "[\"CLIENT\", \"AGENCE\"]")
     private Set<String> roles;
 
@@ -126,6 +129,14 @@ public class UserResponse {
         this.notificationOptIn = notificationOptIn;
     }
 
+    public String getPreferredLanguage() {
+        return preferredLanguage;
+    }
+
+    public void setPreferredLanguage(String preferredLanguage) {
+        this.preferredLanguage = preferredLanguage;
+    }
+
     public Set<String> getRoles() {
         return roles;
     }
@@ -179,6 +190,10 @@ public class UserResponse {
         return telephone;
     }
 
+    public String preferredLanguage() {
+        return preferredLanguage;
+    }
+
     public Set<String> roles() {
         return roles;
     }
@@ -207,6 +222,7 @@ public class UserResponse {
         private String telephone;
         private String preferenceNotification;
         private Boolean notificationOptIn;
+        private String preferredLanguage = "FR";
         private Set<String> roles;
         private LocalDateTime createdAt;
         private Boolean active = Boolean.TRUE;
@@ -247,6 +263,11 @@ public class UserResponse {
             return this;
         }
 
+        public UserResponseBuilder preferredLanguage(String preferredLanguage) {
+            this.preferredLanguage = preferredLanguage;
+            return this;
+        }
+
         public UserResponseBuilder roles(Set<String> roles) {
             this.roles = roles;
             return this;
@@ -268,7 +289,9 @@ public class UserResponse {
         }
 
         public UserResponse build() {
-            return new UserResponse(id, nom, prenom, email, telephone, preferenceNotification, notificationOptIn, roles, createdAt, active, deleted);
+            UserResponse response = new UserResponse(id, nom, prenom, email, telephone, preferenceNotification, notificationOptIn, roles, createdAt, active, deleted);
+            response.setPreferredLanguage(preferredLanguage);
+            return response;
         }
     }
 }
