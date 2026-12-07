@@ -24,10 +24,21 @@ spec:
         app.kubernetes.io/name: locavite-frontend
         app.kubernetes.io/part-of: locavite
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        fsGroup: 101
       containers:
         - name: locavite-frontend
           image: ghcr.io/amine-genin/locavite-frontend:1.0.0
           imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop:
+                - ALL
           ports:
             - name: http
               containerPort: 80
