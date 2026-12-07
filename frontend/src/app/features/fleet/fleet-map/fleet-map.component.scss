@@ -1,0 +1,34 @@
+.fleet-map {
+  position: relative;
+  overflow: hidden;
+  min-height: 420px;
+  border: 1px solid var(--c-border, #dde3ea);
+  border-radius: 12px;
+  background: #e8eef2;
+}
+
+.map-canvas {
+  width: 100%;
+  height: 520px;
+}
+
+.map-status {
+  position: absolute;
+  z-index: 500;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 15%);
+  color: var(--c-navy, #142e45);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .map-canvas {
+    height: 380px;
+  }
+}
