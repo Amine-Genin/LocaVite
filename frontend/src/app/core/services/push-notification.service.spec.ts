@@ -99,8 +99,7 @@ describe('PushNotificationService', () => {
     });
 
     const subPromise = service.requestPermissionAndSubscribe();
-    await Promise.resolve();
-    await Promise.resolve();
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     const subReq = httpMock.expectOne(`${environment.apiUrl}/push/subscribe`);
     subReq.flush({
@@ -136,8 +135,7 @@ describe('PushNotificationService', () => {
     const keyReq = httpMock.expectOne(`${environment.apiUrl}/push/vapid-public-key`);
     keyReq.flush({ publicKey: 'VAPID_KEY_FROM_API' });
 
-    await Promise.resolve();
-    await Promise.resolve();
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     const subReq = httpMock.expectOne(`${environment.apiUrl}/push/subscribe`);
     expect(subReq.request.method).toBe('POST');
@@ -243,7 +241,7 @@ describe('PushNotificationService', () => {
     service.isSubscribed.set(true);
 
     const optOutPromise = service.optOutNotifications();
-    await Promise.resolve();
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     const optOutReq = httpMock.expectOne(`${environment.apiUrl}/push/opt-out`);
     expect(optOutReq.request.method).toBe('PUT');
