@@ -192,6 +192,24 @@ docker compose -f infra/docker/docker-compose.yml logs -f minio
 
 ---
 
+## 🌐 Déploiement Kubernetes (Frontend Angular + Nginx)
+
+Les manifests du frontend se trouvent dans `infra/kubernetes/frontend/` :
+
+| Fichier | Ressource | Rôle |
+|---|---|---|
+| `deployment.yaml` | `Deployment` | 2 réplicas de `ghcr.io/amine-genin/locavite-frontend:1.0.0`, probes HTTP sur `/` |
+| `service.yaml` | `Service` | `ClusterIP` sur le port `80` |
+| `ingress.yaml` | `Ingress` | Routage unifié sur `locavite.ma` (`/` → frontend, `/api` → backend) avec TLS partagé (`locavite-tls`) |
+| `hpa.yaml` | `HorizontalPodAutoscaler` | Autoscaling `2` → `6` réplicas à `70 %` CPU |
+
+```bash
+kubectl apply -f infra/kubernetes/frontend/
+kubectl get pods,svc,hpa,ingress -n locavite
+```
+
+---
+
 ## ☸️ Déploiement Kubernetes (Backend — Production / Staging)
 
 Les manifests Kubernetes complets du backend Spring Boot se trouvent dans `infra/kubernetes/backend/` :
