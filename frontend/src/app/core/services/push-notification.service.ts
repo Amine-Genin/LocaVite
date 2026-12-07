@@ -1,4 +1,4 @@
-import { Injectable, NgZone, computed, effect, inject, signal } from '@angular/core';
+import { Injectable, Injector, NgZone, computed, effect, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { SwPush } from '@angular/service-worker';
@@ -57,7 +57,8 @@ export class PushNotificationService {
   private readonly http = inject(HttpClient, { optional: true });
   private readonly router = inject(Router, { optional: true });
   private readonly swPush = inject(SwPush, { optional: true });
-  private readonly authService = inject(AuthService, { optional: true });
+  private readonly injector = inject(Injector);
+  private readonly authService = this.http ? this.injector.get(AuthService, null) : null;
   private readonly ngZone = inject(NgZone);
   private readonly apiUrl = `${environment.apiUrl}/push`;
 

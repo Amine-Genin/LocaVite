@@ -70,6 +70,7 @@ describe('PushNotificationService', () => {
   });
 
   it('Test : permission demandée au premier lancement et via requestPermissionAndSubscribe', async () => {
+    spyOnProperty(Notification, 'permission', 'get').and.returnValue('default');
     service.isSupported.set(true);
     service.permission.set('default');
     isLoggedInSignal.set(true);
