@@ -15,6 +15,13 @@ describe('Vehicle Detail Page (/vehicles/:id) - Navigation & galerie', () => {
         body: data.vehicleDetail,
       }).as('getVehicle');
 
+      cy.intercept('GET', '/api/recommendations/similar/1*', {
+        statusCode: 200,
+        body: data.similarVehicles.content
+          .filter((vehicle) => vehicle.id !== data.vehicleDetail.id)
+          .slice(0, 3),
+      }).as('getSimilarVehicles');
+
       cy.intercept('GET', '/api/vehicles*', (req) => {
         if (req.query['categorie'] === 'SUV') {
           req.reply({ statusCode: 200, body: data.similarVehicles });
@@ -176,10 +183,12 @@ describe('Vehicle Detail Page (/vehicles/:id) - Navigation & galerie', () => {
   it('displays 3 similar vehicle suggestions excluding current vehicle', () => {
     cy.visit('/vehicles/1');
     cy.wait('@getVehicle');
+    cy.wait('@getSimilarVehicles');
 
     cy.get('[data-cy="similar-vehicles"]').should('be.visible');
     cy.get('[data-cy="similar-vehicles"] [data-cy="vehicle-card"]').should('have.length', 3);
 
+    cy.get('[data-cy="similar-vehicles"]').should('not.contain.text', 'Duster');
     cy.get('[data-cy="similar-vehicles"]').should('contain.text', 'Renault');
     cy.get('[data-cy="similar-vehicles"]').should('contain.text', 'Peugeot');
     cy.get('[data-cy="similar-vehicles"]').should('contain.text', 'Hyundai');

@@ -13,12 +13,16 @@ import { VehicleService } from '../services/vehicle.service';
 import { Vehicle } from '../models/vehicle.model';
 import { VehicleHistoryService } from '../services/vehicle-history.service';
 import { VehicleContactDialogComponent } from './contact-dialog/vehicle-contact-dialog.component';
+import { RecommendationService } from '../services/recommendation.service';
+import { AuthService } from '../../../core/auth/auth.service';
 
 describe('VehicleDetailComponent', () => {
   let component: VehicleDetailComponent;
   let fixture: ComponentFixture<VehicleDetailComponent>;
   let router: Router;
   let vehicleService: jasmine.SpyObj<VehicleService>;
+  let recommendationService: jasmine.SpyObj<RecommendationService>;
+  let authService: jasmine.SpyObj<AuthService>;
   let vehicleHistoryService: jasmine.SpyObj<VehicleHistoryService>;
   let dialogSpy: jasmine.SpyObj<MatDialog>;
   let titleService: Title;
@@ -106,6 +110,14 @@ describe('VehicleDetailComponent', () => {
     );
     vehicleService.isFavorite.and.returnValue(false);
     vehicleService.toggleFavorite.and.returnValue(true);
+    recommendationService = jasmine.createSpyObj('RecommendationService', [
+      'getSimilarVehicles',
+      'setFavorite',
+    ]);
+    recommendationService.getSimilarVehicles.and.returnValue(of(mockSimilarVehicles));
+    recommendationService.setFavorite.and.returnValue(of(void 0));
+    authService = jasmine.createSpyObj('AuthService', ['hasRole']);
+    authService.hasRole.and.returnValue(false);
 
     dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
     dialogSpy.open.and.returnValue({
@@ -119,6 +131,8 @@ describe('VehicleDetailComponent', () => {
         provideHttpClientTesting(),
         provideRouter([]),
         { provide: VehicleService, useValue: vehicleService },
+        { provide: RecommendationService, useValue: recommendationService },
+        { provide: AuthService, useValue: authService },
         { provide: VehicleHistoryService, useValue: vehicleHistoryService },
         {
           provide: ActivatedRoute,
@@ -237,6 +251,7 @@ describe('VehicleDetailComponent', () => {
   it('should filter out the current vehicle and display up to 3 similar vehicles', () => {
     expect(component.similarVehicles().length).toBe(2);
     expect(component.similarVehicles().some((v) => v.id === 1)).toBeFalse();
+    expect(recommendationService.getSimilarVehicles).toHaveBeenCalledWith(1, 3);
 
     const similarCards = fixture.nativeElement.querySelectorAll(
       '[data-cy="similar-vehicles"] app-vehicle-card',

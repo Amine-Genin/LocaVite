@@ -176,6 +176,11 @@
   "VEHICLES": {
     "TITLE": "Véhicules disponibles",
     "SUBTITLE": "Parcourez notre sélection de véhicules vérifiés partout au Maroc",
+    "RECOMMENDATIONS": {
+      "TITLE": "Recommandé pour vous",
+      "SUBTITLE": "Une sélection basée sur vos réservations et vos préférences.",
+      "ERROR": "Les recommandations ne sont pas disponibles pour le moment."
+    },
     "RESULTS_COUNT": "{{count}} véhicule(s) disponible(s)",
     "SEARCH_CITY_PLACEHOLDER": "Filtrer par ville (ex. Casablanca, Marrakech…)",
     "ALL_CITIES": "Toutes les villes",

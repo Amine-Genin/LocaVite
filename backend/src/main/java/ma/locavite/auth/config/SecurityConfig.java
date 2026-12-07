@@ -92,6 +92,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/sale-listings/*/contact").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/chatbot/message", "/api/chatbot/escalate").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/chatbot/faq").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/recommendations/similar/**").permitAll()
                 .requestMatchers("/api/vehicles", "/api/vehicles/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
                 .requestMatchers("/actuator/**").permitAll()
