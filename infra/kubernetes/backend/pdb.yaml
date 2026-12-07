@@ -1,0 +1,13 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: locavite-backend-pdb
+  namespace: locavite
+  labels:
+    app.kubernetes.io/name: locavite-backend
+    app.kubernetes.io/part-of: locavite
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: locavite-backend

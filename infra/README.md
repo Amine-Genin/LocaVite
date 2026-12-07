@@ -188,3 +188,47 @@ docker compose -f infra/docker/docker-compose.yml down -v
 docker compose -f infra/docker/docker-compose.yml logs -f postgres
 docker compose -f infra/docker/docker-compose.yml logs -f minio
 ```
+
+
+---
+
+## ☸️ Déploiement Kubernetes (Backend — Production / Staging)
+
+Les manifests Kubernetes complets du backend Spring Boot se trouvent dans `infra/kubernetes/backend/` :
+
+| Fichier | Ressource | Rôle |
+|---|---|---|
+| `namespace.yaml` | `Namespace` | Isole les ressources dans le namespace `locavite` |
+| `serviceaccount.yaml` | `ServiceAccount` | Identité dédiée `locavite-backend-sa` (`automountServiceAccountToken: false`) |
+| `configmap.yaml` | `ConfigMap` | Configuration non sensible (`PORT=8080`, `SPRING_PROFILES_ACTIVE=prod`, DB/Redis hosts, IoT) |
+| `secret.yaml` | `Secret` | Modèle pour `JWT_SECRET`, `DB_PASSWORD`, clés CMI (à chiffrer via **SealedSecrets** ou **External Secrets**) |
+| `deployment.yaml` | `Deployment` | 3 réplicas, `RollingUpdate` (`maxSurge: 1`, `maxUnavailable: 0`), probes `/actuator/health*`, limites `512Mi–1Gi` / `250m–1` CPU |
+| `service.yaml` | `Service` | `ClusterIP` exposant le port `80` → `8080` |
+| `ingress.yaml` | `Ingress` | Nginx Ingress + TLS automatique via **cert-manager** (`letsencrypt-prod`) |
+| `hpa.yaml` | `HorizontalPodAutoscaler` | Autoscaling `3` → `10` réplicas à `70 %` CPU |
+| `pdb.yaml` | `PodDisruptionBudget` | Garantit `minAvailable: 2` lors des maintenances |
+| `networkpolicy.yaml` | `NetworkPolicy` | Restreint le trafic entrant (Ingress Nginx + namespace) et sortant (DNS, PostgreSQL 5432, Redis 6379, HTTPS 443, ML 8000) |
+
+### 🚀 Déploiement sur cluster (K3s local ou cluster managé)
+
+```bash
+# 1. Appliquer tous les manifests dans l'ordre (namespace en premier)
+kubectl apply -f infra/kubernetes/backend/namespace.yaml
+kubectl apply -f infra/kubernetes/backend/
+
+# 2. Vérifier l'état des pods, du HPA et de l'Ingress
+kubectl get pods,svc,hpa,pdb,ingress -n locavite
+```
+
+### 🧪 Tests de résilience & scalabilité
+
+- **Rolling update sans downtime** :
+  ```bash
+  kubectl set image deployment/locavite-backend locavite-backend=ghcr.io/amine-genin/locavite-backend:1.0.1 -n locavite
+  kubectl rollout status deployment/locavite-backend -n locavite
+  ```
+- **Test de charge HPA** :
+  ```bash
+  kubectl run -i --tty load-generator --rm --image=busybox:1.36 --restart=Never -n locavite -- /bin/sh -c "while sleep 0.01; do wget -q -O- http://locavite-backend/actuator/health; done"
+  kubectl get hpa -n locavite -w
+  ```
