@@ -15,6 +15,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.util.List;
 
@@ -34,7 +36,7 @@ public class PushNotificationListener {
     }
 
     @Async
-    @EventListener
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onReservationConfirmed(ReservationConfirmedEvent event) {
         if (event == null || event.reservation() == null) {
             return;
@@ -48,7 +50,7 @@ public class PushNotificationListener {
     }
 
     @Async
-    @EventListener
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onReservationCompleted(ReservationCompletedEvent event) {
         if (event == null || event.reservation() == null) {
             return;
@@ -75,7 +77,7 @@ public class PushNotificationListener {
     }
 
     @Async
-    @EventListener
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onSaleListingPublished(SaleListingPublishedEvent event) {
         if (event == null || event.listing() == null || event.listing().getVehicle() == null) {
             return;
@@ -90,7 +92,7 @@ public class PushNotificationListener {
     }
 
     @Async
-    @EventListener
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onVehiclePublished(VehiclePublishedEvent event) {
         if (event == null || event.vehicle() == null) {
             return;

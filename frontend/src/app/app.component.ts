@@ -5,6 +5,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { filter } from 'rxjs';
 import { LanguageService } from './core/i18n/language.service';
 import { NetworkService } from './core/services/network.service';
+import { PushNotificationService } from './core/services/push-notification.service';
 import { PwaInstallPromptComponent } from './shared/components/pwa-install-prompt/pwa-install-prompt.component';
 import { PushPermissionPromptComponent } from './shared/components/push-permission-prompt/push-permission-prompt.component';
 import { NavbarComponent } from './shared/components/navbar/navbar.component';
@@ -34,12 +35,14 @@ export class AppComponent implements OnInit {
   title = 'locavite';
   langService = inject(LanguageService);
   networkService = inject(NetworkService);
+  private pushService = inject(PushNotificationService);
   private router = inject(Router);
 
   showNavbar = signal(!this.isAuthRoute(this.router.url));
 
   ngOnInit(): void {
     this.langService.init();
+    this.pushService.init();
     this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe((event) => {

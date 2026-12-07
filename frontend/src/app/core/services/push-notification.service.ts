@@ -54,14 +54,15 @@ const STORAGE_ITEMS_KEY = 'locavite_push_items';
   providedIn: 'root',
 })
 export class PushNotificationService {
-  private readonly http = inject(HttpClient);
-  private readonly router = inject(Router);
+  private readonly http = inject(HttpClient, { optional: true });
+  private readonly router = inject(Router, { optional: true });
   private readonly swPush = inject(SwPush, { optional: true });
-  private readonly authService = inject(AuthService);
+  private readonly authService = inject(AuthService, { optional: true });
   private readonly ngZone = inject(NgZone);
   private readonly apiUrl = `${environment.apiUrl}/push`;
 
   private vapidPublicKeyCache = '';
+  private initialized = false;
 
   readonly isSupported = signal<boolean>(this.detectSupport());
   readonly permission = signal<NotificationPermission>(this.detectPermission());
@@ -75,7 +76,7 @@ export class PushNotificationService {
   readonly canPrompt = computed(
     () =>
       this.isSupported() &&
-      this.authService.isLoggedIn() &&
+      this.isAuthenticated() &&
       !this.optOut() &&
       !this.isSubscribed() &&
       this.permission() !== 'denied' &&
@@ -88,7 +89,10 @@ export class PushNotificationService {
     this.applyAppBadge(this.unreadCount());
 
     effect(() => {
-      const loggedIn = this.authService.isLoggedIn();
+      const loggedIn = this.isAuthenticated();
+      if (!this.initialized) {
+        return;
+      }
       if (loggedIn) {
         void this.syncOnLaunch();
       } else {
@@ -98,24 +102,36 @@ export class PushNotificationService {
     });
   }
 
+  init(): void {
+    if (this.initialized) {
+      return;
+    }
+    this.initialized = true;
+    if (this.isAuthenticated()) {
+      void this.syncOnLaunch();
+    }
+  }
+
   async syncOnLaunch(): Promise<void> {
-    if (!this.authService.isLoggedIn()) {
+    if (!this.isAuthenticated()) {
       return;
     }
 
-    try {
-      const status = await firstValueFrom(this.http.get<PushStatusResponse>(`${this.apiUrl}/status`));
-      this.optOut.set(status.optOut);
-      localStorage.setItem(STORAGE_OPT_OUT_KEY, String(status.optOut));
-      this.isSubscribed.set(status.subscribed);
-      if (status.vapidPublicKey) {
-        this.vapidPublicKeyCache = status.vapidPublicKey;
+    if (this.http) {
+      try {
+        const status = await firstValueFrom(this.http.get<PushStatusResponse>(`${this.apiUrl}/status`));
+        this.optOut.set(status.optOut);
+        localStorage.setItem(STORAGE_OPT_OUT_KEY, String(status.optOut));
+        this.isSubscribed.set(status.subscribed);
+        if (status.vapidPublicKey) {
+          this.vapidPublicKeyCache = status.vapidPublicKey;
+        }
+        if (status.unreadCount > this.unreadCount()) {
+          this.setUnreadCount(status.unreadCount);
+        }
+      } catch {
+        // Offline or unauthenticated fallback: keep local state
       }
-      if (status.unreadCount > this.unreadCount()) {
-        this.setUnreadCount(status.unreadCount);
-      }
-    } catch {
-      // Offline or unauthenticated fallback: keep local state
     }
 
     this.permission.set(this.detectPermission());
@@ -184,6 +200,10 @@ export class PushNotificationService {
         },
       };
 
+      if (!this.http) {
+        return false;
+      }
+
       const res = await firstValueFrom(
         this.http.post<PushSubscriptionResponse>(`${this.apiUrl}/subscribe`, payload)
       );
@@ -215,12 +235,14 @@ export class PushNotificationService {
       }
     }
 
-    try {
-      await firstValueFrom(
-        this.http.put<PushStatusResponse>(`${this.apiUrl}/opt-out`, { optOut: true })
-      );
-    } catch {
-      // Keep local opt-out even if request fails offline
+    if (this.http) {
+      try {
+        await firstValueFrom(
+          this.http.put<PushStatusResponse>(`${this.apiUrl}/opt-out`, { optOut: true })
+        );
+      } catch {
+        // Keep local opt-out even if request fails offline
+      }
     }
 
     await this.clearBadge();
@@ -230,12 +252,14 @@ export class PushNotificationService {
     this.optOut.set(false);
     localStorage.setItem(STORAGE_OPT_OUT_KEY, 'false');
 
-    try {
-      await firstValueFrom(
-        this.http.put<PushStatusResponse>(`${this.apiUrl}/opt-out`, { optOut: false })
-      );
-    } catch {
-      // Continue with subscription attempt
+    if (this.http) {
+      try {
+        await firstValueFrom(
+          this.http.put<PushStatusResponse>(`${this.apiUrl}/opt-out`, { optOut: false })
+        );
+      } catch {
+        // Continue with subscription attempt
+      }
     }
 
     return this.requestPermissionAndSubscribe();
@@ -252,7 +276,7 @@ export class PushNotificationService {
     this.recentNotifications.set(updated);
     localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(updated));
 
-    if (this.authService.isLoggedIn()) {
+    if (this.isAuthenticated() && this.http) {
       try {
         await firstValueFrom(this.http.post(`${this.apiUrl}/badge/reset`, {}));
       } catch {
@@ -270,7 +294,7 @@ export class PushNotificationService {
 
     const remainingUnread = Math.max(0, this.unreadCount() - (item.read ? 0 : 1));
     this.setUnreadCount(remainingUnread);
-    if (remainingUnread === 0 && this.authService.isLoggedIn()) {
+    if (remainingUnread === 0 && this.isAuthenticated() && this.http) {
       void firstValueFrom(this.http.post(`${this.apiUrl}/badge/reset`, {})).catch(() => {});
     }
 
@@ -350,7 +374,9 @@ export class PushNotificationService {
     if (type === 'CHATBOT_REPLY' || safeUrl.includes('openChatbot=true')) {
       this.chatbotOpenRequested.update((v) => v + 1);
     }
-    void this.router.navigateByUrl(safeUrl);
+    if (this.router) {
+      void this.router.navigateByUrl(safeUrl);
+    }
   }
 
   private extractTargetUrl(data: Record<string, unknown>): string {
@@ -368,6 +394,9 @@ export class PushNotificationService {
   private async getVapidPublicKey(): Promise<string> {
     if (this.vapidPublicKeyCache) {
       return this.vapidPublicKeyCache;
+    }
+    if (!this.http) {
+      return '';
     }
     const res = await firstValueFrom(
       this.http.get<{ publicKey: string }>(`${this.apiUrl}/vapid-public-key`)
@@ -390,6 +419,12 @@ export class PushNotificationService {
     } else if (count === 0 && typeof nav.clearAppBadge === 'function') {
       void nav.clearAppBadge().catch(() => {});
     }
+  }
+
+  private isAuthenticated(): boolean {
+    return typeof this.authService?.isLoggedIn === 'function'
+      ? this.authService.isLoggedIn()
+      : false;
   }
 
   private detectSupport(): boolean {
