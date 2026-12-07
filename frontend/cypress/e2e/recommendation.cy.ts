@@ -67,7 +67,7 @@ describe('Recommandations personnalisées & véhicules similaires', () => {
     cy.get('[data-cy="similar-vehicles"]').should('be.visible');
     cy.get('[data-cy="similar-vehicles"]').should('contain.text', '208');
 
-    cy.get('[data-cy="favorite-btn"]').click();
+    cy.get('[data-cy="action-card"] [data-cy="favorite-btn"]').click();
     cy.wait('@toggleFavorite').its('request.url').should('include', 'favorite=true');
   });
 });

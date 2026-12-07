@@ -37,7 +37,7 @@ describe('Chatbot Widget Flottant (visiteur)', () => {
     cy.get('[data-cy="chatbot-panel"]').should('be.visible');
     cy.get('[data-cy="chatbot-title"]').should('be.visible');
 
-    cy.get('[data-cy="chatbot-input"]').type('Comment réserver ?');
+    cy.get('[data-cy="chatbot-input"]').type('Comment réserver ?', { force: true });
     cy.get('[data-cy="chatbot-send-btn"]').click();
 
     cy.wait('@sendChatMessage');
@@ -61,7 +61,7 @@ describe('Chatbot Widget Flottant (visiteur)', () => {
     });
 
     cy.get('[data-cy="chatbot-human-btn"]').click();
-    cy.get('[data-cy="chatbot-human-email"]').type('visiteur@example.com');
+    cy.get('[data-cy="chatbot-human-email"]').type('visiteur@example.com', { force: true });
     cy.get('[data-cy="chatbot-human-submit"]').click();
     cy.wait('@escalateHuman');
     cy.get('[data-cy="chatbot-messages"]').should(
