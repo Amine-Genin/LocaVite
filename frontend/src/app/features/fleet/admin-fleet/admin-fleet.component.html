@@ -9,21 +9,12 @@
     </div>
 
     <div class="header-actions">
-      <button
-        type="button"
-        mat-stroked-button
-        (click)="exportCsv()"
-        data-testid="export-csv-btn"
-      >
+      <button type="button" mat-stroked-button (click)="exportCsv()" data-testid="export-csv-btn">
         <mat-icon>download</mat-icon>
         Exporter CSV
       </button>
 
-      <a
-        mat-flat-button
-        routerLink="/admin/vehicles/new"
-        data-testid="add-vehicle-btn"
-      >
+      <a mat-flat-button routerLink="/admin/vehicles/new" data-testid="add-vehicle-btn">
         <mat-icon>add</mat-icon>
         Ajouter un véhicule
       </a>
@@ -187,6 +178,27 @@
         <mat-icon>calendar_month</mat-icon>
         <span>Calendrier</span>
       </button>
+      <button
+        type="button"
+        class="toggle-btn"
+        [class.active]="viewMode() === 'map'"
+        (click)="setViewMode('map')"
+        data-testid="view-toggle-map"
+      >
+        <mat-icon>map</mat-icon>
+        <span>Carte IoT</span>
+      </button>
+      @if (viewMode() === 'map') {
+        <button
+          type="button"
+          class="toggle-btn"
+          (click)="loadFleetLocations()"
+          data-testid="refresh-map"
+        >
+          <mat-icon>refresh</mat-icon>
+          <span>Actualiser</span>
+        </button>
+      }
     </div>
   </div>
 
@@ -331,6 +343,23 @@
           (clearVehicleFilter)="onClearCalendarVehicle()"
           (vehicleSelect)="onViewHistory($event)"
         ></app-fleet-calendar>
+      }
+
+      @case ('map') {
+        @if (locationsError()) {
+          <div class="state-card error-state" data-testid="fleet-location-error">
+            <mat-icon>error_outline</mat-icon>
+            <p>{{ locationsError() }}</p>
+            <button type="button" mat-stroked-button (click)="loadFleetLocations()">
+              Réessayer
+            </button>
+          </div>
+        } @else {
+          <app-fleet-map
+            [locations]="fleetLocations()"
+            [loading]="locationsLoading()"
+          ></app-fleet-map>
+        }
       }
     }
   }

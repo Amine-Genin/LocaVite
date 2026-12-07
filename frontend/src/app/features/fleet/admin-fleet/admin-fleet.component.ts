@@ -1,4 +1,5 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -12,10 +13,11 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDividerModule } from '@angular/material/divider';
-import { catchError, of } from 'rxjs';
+import { catchError, interval, of } from 'rxjs';
 
 import {
   FleetFilter,
+  FleetLocation,
   FleetService,
   FleetStatus,
   FleetVehicle,
@@ -28,8 +30,9 @@ import {
   VehicleHistoryModalComponent,
 } from '../vehicle-history-modal/vehicle-history-modal.component';
 import { FleetCalendarComponent } from '../fleet-calendar/fleet-calendar.component';
+import { FleetMapComponent } from '../fleet-map/fleet-map.component';
 
-export type FleetViewMode = 'table' | 'grid' | 'calendar';
+export type FleetViewMode = 'table' | 'grid' | 'calendar' | 'map';
 
 export interface FleetStats {
   total: number;
@@ -57,6 +60,7 @@ export interface FleetStats {
     MatDividerModule,
     FleetTableComponent,
     FleetCalendarComponent,
+    FleetMapComponent,
   ],
   templateUrl: './admin-fleet.component.html',
   styleUrl: './admin-fleet.component.scss',
@@ -67,12 +71,16 @@ export class AdminFleetComponent implements OnInit {
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly vehicles = signal<FleetVehicle[]>([]);
   readonly allVehiclesSnapshot = signal<FleetVehicle[]>([]);
   readonly reservations = signal<Reservation[]>([]);
+  readonly fleetLocations = signal<FleetLocation[]>([]);
   readonly loading = signal<boolean>(true);
   readonly calendarLoading = signal<boolean>(false);
+  readonly locationsLoading = signal<boolean>(false);
+  readonly locationsError = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
   readonly updatingVehicleId = signal<number | null>(null);
 
@@ -143,18 +151,24 @@ export class AdminFleetComponent implements OnInit {
     };
   });
 
-  readonly hasActiveFilters = computed(
-    () =>
-      Boolean(
-        this.searchQuery().trim() ||
-          this.statusFilter() ||
-          this.categoryFilter() ||
-          this.cityFilter(),
-      ),
+  readonly hasActiveFilters = computed(() =>
+    Boolean(
+      this.searchQuery().trim() ||
+      this.statusFilter() ||
+      this.categoryFilter() ||
+      this.cityFilter(),
+    ),
   );
 
   ngOnInit(): void {
     this.loadFleet();
+    interval(30_000)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (this.viewMode() === 'map') {
+          this.loadFleetLocations();
+        }
+      });
   }
 
   loadFleet(): void {
@@ -190,7 +204,11 @@ export class AdminFleetComponent implements OnInit {
     this.calendarLoading.set(true);
     this.reservationService
       .getAll({ size: 200, sort: 'dateDebut,asc' })
-      .pipe(catchError(() => of({ content: [], totalElements: 0, totalPages: 0, size: 200, number: 0 })))
+      .pipe(
+        catchError(() =>
+          of({ content: [], totalElements: 0, totalPages: 0, size: 200, number: 0 }),
+        ),
+      )
       .subscribe((page) => {
         this.reservations.set(page?.content ?? []);
         this.calendarLoading.set(false);
@@ -201,9 +219,26 @@ export class AdminFleetComponent implements OnInit {
     this.viewMode.set(mode);
     if (mode === 'calendar') {
       this.loadReservationsForCalendar();
+    } else if (mode === 'map') {
+      this.loadFleetLocations();
     } else {
       this.selectedCalendarVehicleId.set(null);
     }
+  }
+
+  loadFleetLocations(): void {
+    this.locationsLoading.set(true);
+    this.locationsError.set(null);
+    this.fleetService.getMapLocations().subscribe({
+      next: (locations) => {
+        this.fleetLocations.set(locations ?? []);
+        this.locationsLoading.set(false);
+      },
+      error: () => {
+        this.locationsLoading.set(false);
+        this.locationsError.set('Impossible de charger les positions IoT.');
+      },
+    });
   }
 
   onFilterChange(): void {

@@ -234,9 +234,6 @@
         "description" : "Retourne les informations du profil de l'utilisateur actuellement authentifié via JWT.",
         "operationId" : "getMe",
         "responses" : {
-          "403" : {
-            "description" : "Accès refusé"
-          },
           "401" : {
             "description" : "Non authentifié (token JWT manquant ou invalide)"
           },
@@ -249,6 +246,9 @@
                 }
               }
             }
+          },
+          "403" : {
+            "description" : "Accès refusé"
           }
         },
         "security" : [ {
@@ -271,9 +271,6 @@
           "required" : true
         },
         "responses" : {
-          "403" : {
-            "description" : "Accès refusé"
-          },
           "200" : {
             "description" : "Profil mis à jour avec succès",
             "content" : {
@@ -284,11 +281,14 @@
               }
             }
           },
+          "401" : {
+            "description" : "Non authentifié"
+          },
           "400" : {
             "description" : "Données de formulaire invalides"
           },
-          "401" : {
-            "description" : "Non authentifié"
+          "403" : {
+            "description" : "Accès refusé"
           }
         },
         "security" : [ {
@@ -881,6 +881,15 @@
           "required" : true
         },
         "responses" : {
+          "404" : {
+            "description" : "Utilisateur introuvable"
+          },
+          "400" : {
+            "description" : "Rôle invalide ou tentative d'auto-rétrogradation de l'administrateur"
+          },
+          "401" : {
+            "description" : "Non authentifié"
+          },
           "200" : {
             "description" : "Rôles mis à jour avec succès",
             "content" : {
@@ -893,15 +902,6 @@
           },
           "403" : {
             "description" : "Accès interdit (rôle ADMIN requis)"
-          },
-          "404" : {
-            "description" : "Utilisateur introuvable"
-          },
-          "400" : {
-            "description" : "Rôle invalide ou tentative d'auto-rétrogradation de l'administrateur"
-          },
-          "401" : {
-            "description" : "Non authentifié"
           }
         },
         "security" : [ {
@@ -935,15 +935,6 @@
           "required" : true
         },
         "responses" : {
-          "404" : {
-            "description" : "Saison introuvable"
-          },
-          "403" : {
-            "description" : "Accès refusé"
-          },
-          "400" : {
-            "description" : "Données invalides ou dates incohérentes"
-          },
           "200" : {
             "description" : "Saison modifiée avec succès",
             "content" : {
@@ -956,6 +947,15 @@
           },
           "401" : {
             "description" : "Non authentifié"
+          },
+          "400" : {
+            "description" : "Données invalides ou dates incohérentes"
+          },
+          "403" : {
+            "description" : "Accès refusé"
+          },
+          "404" : {
+            "description" : "Saison introuvable"
           }
         },
         "security" : [ {
@@ -977,17 +977,17 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Saison introuvable"
-          },
-          "403" : {
-            "description" : "Accès refusé"
+          "401" : {
+            "description" : "Non authentifié"
           },
           "204" : {
             "description" : "Saison supprimée avec succès"
           },
-          "401" : {
-            "description" : "Non authentifié"
+          "403" : {
+            "description" : "Accès refusé"
+          },
+          "404" : {
+            "description" : "Saison introuvable"
           }
         },
         "security" : [ {
@@ -1358,6 +1358,43 @@
         }
       }
     },
+    "/api/admin/fleet/{vehicleId}/geofence" : {
+      "put" : {
+        "tags" : [ "iot-controller" ],
+        "operationId" : "saveGeofence",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GeofenceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IotGeofence"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/documents/{id}/verify" : {
       "put" : {
         "tags" : [ "Documents" ],
@@ -1385,12 +1422,6 @@
           "required" : true
         },
         "responses" : {
-          "403" : {
-            "description" : "Accès interdit (rôle ADMIN requis)"
-          },
-          "404" : {
-            "description" : "Document introuvable"
-          },
           "400" : {
             "description" : "Requête invalide (statut non supporté)"
           },
@@ -1406,6 +1437,12 @@
                 }
               }
             }
+          },
+          "403" : {
+            "description" : "Accès interdit (rôle ADMIN requis)"
+          },
+          "404" : {
+            "description" : "Document introuvable"
           }
         },
         "security" : [ {
@@ -1511,6 +1548,16 @@
               }
             }
           },
+          "200" : {
+            "description" : "Réponse enregistrée",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContactRequestResponse"
+                }
+              }
+            }
+          },
           "404" : {
             "description" : "Demande introuvable",
             "content" : {
@@ -1523,16 +1570,6 @@
           },
           "403" : {
             "description" : "Demande appartenant à une autre agence",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ContactRequestResponse"
-                }
-              }
-            }
-          },
-          "200" : {
-            "description" : "Réponse enregistrée",
             "content" : {
               "*/*" : {
                 "schema" : {
@@ -1894,6 +1931,16 @@
           "required" : true
         },
         "responses" : {
+          "201" : {
+            "description" : "Demande enregistrée",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContactRequestResponse"
+                }
+              }
+            }
+          },
           "404" : {
             "description" : "Annonce publiée introuvable",
             "content" : {
@@ -1916,16 +1963,6 @@
           },
           "429" : {
             "description" : "Limite de demandes par adresse IP atteinte",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ContactRequestResponse"
-                }
-              }
-            }
-          },
-          "201" : {
-            "description" : "Demande enregistrée",
             "content" : {
               "*/*" : {
                 "schema" : {
@@ -2902,11 +2939,11 @@
           "422" : {
             "description" : "Document non reconnu ou illisible"
           },
-          "400" : {
-            "description" : "Requête invalide (fichier ou documentId manquant)"
-          },
           "401" : {
             "description" : "Non authentifié"
+          },
+          "400" : {
+            "description" : "Requête invalide (fichier ou documentId manquant)"
           }
         },
         "security" : [ {
@@ -2939,6 +2976,70 @@
         "responses" : {
           "200" : {
             "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/iot/simulate" : {
+      "post" : {
+        "tags" : [ "iot-controller" ],
+        "operationId" : "simulate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SimulateLocationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IotLocationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/iot/location" : {
+      "post" : {
+        "tags" : [ "iot-controller" ],
+        "operationId" : "recordLocation",
+        "parameters" : [ {
+          "name" : "X-Device-Token",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecordLocationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IotLocationResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -3018,6 +3119,9 @@
           "required" : true
         },
         "responses" : {
+          "400" : {
+            "description" : "Données d'inscription invalides ou email déjà utilisé"
+          },
           "201" : {
             "description" : "Utilisateur créé avec succès",
             "content" : {
@@ -3027,9 +3131,6 @@
                 }
               }
             }
-          },
-          "400" : {
-            "description" : "Données d'inscription invalides ou email déjà utilisé"
           }
         }
       }
@@ -3054,6 +3155,9 @@
           "400" : {
             "description" : "Requête invalide"
           },
+          "401" : {
+            "description" : "Refresh token invalide ou expiré"
+          },
           "200" : {
             "description" : "Tokens rafraîchis avec succès",
             "content" : {
@@ -3063,9 +3167,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Refresh token invalide ou expiré"
           }
         }
       }
@@ -3119,11 +3220,11 @@
               }
             }
           },
-          "400" : {
-            "description" : "Format de la requête invalide"
-          },
           "401" : {
             "description" : "Email ou mot de passe incorrect"
+          },
+          "400" : {
+            "description" : "Format de la requête invalide"
           }
         }
       }
@@ -3243,8 +3344,8 @@
           "required" : true
         },
         "responses" : {
-          "403" : {
-            "description" : "Accès refusé"
+          "401" : {
+            "description" : "Non authentifié"
           },
           "400" : {
             "description" : "Données invalides ou dates incohérentes"
@@ -3259,8 +3360,8 @@
               }
             }
           },
-          "401" : {
-            "description" : "Non authentifié"
+          "403" : {
+            "description" : "Accès refusé"
           }
         },
         "security" : [ {
@@ -3652,6 +3753,33 @@
         }
       }
     },
+    "/api/admin/fleet/{vehicleId}/device" : {
+      "post" : {
+        "tags" : [ "iot-controller" ],
+        "operationId" : "provisionDevice",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IotDeviceTokenResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/discounts" : {
       "get" : {
         "tags" : [ "Pricing Admin" ],
@@ -3780,6 +3908,9 @@
           }
         } ],
         "responses" : {
+          "403" : {
+            "description" : "Accès réservé aux administrateurs"
+          },
           "200" : {
             "description" : "Anonymisation effectuée",
             "content" : {
@@ -3789,9 +3920,6 @@
                 }
               }
             }
-          },
-          "403" : {
-            "description" : "Accès réservé aux administrateurs"
           }
         },
         "security" : [ {
@@ -4018,12 +4146,6 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Document introuvable"
-          },
-          "403" : {
-            "description" : "Accès non autorisé à ce document"
-          },
           "200" : {
             "description" : "Document récupéré avec succès",
             "content" : {
@@ -4036,6 +4158,12 @@
           },
           "401" : {
             "description" : "Non authentifié"
+          },
+          "403" : {
+            "description" : "Accès non autorisé à ce document"
+          },
+          "404" : {
+            "description" : "Document introuvable"
           }
         },
         "security" : [ {
@@ -4061,14 +4189,14 @@
           "204" : {
             "description" : "Document supprimé avec succès"
           },
+          "401" : {
+            "description" : "Non authentifié"
+          },
           "403" : {
             "description" : "Accès non autorisé"
           },
           "404" : {
             "description" : "Document introuvable"
-          },
-          "401" : {
-            "description" : "Non authentifié"
           }
         },
         "security" : [ {
@@ -4966,11 +5094,11 @@
           }
         } ],
         "responses" : {
-          "403" : {
-            "description" : "Accès interdit (rôle ADMIN requis)"
-          },
           "401" : {
             "description" : "Non authentifié"
+          },
+          "403" : {
+            "description" : "Accès interdit (rôle ADMIN requis)"
           },
           "200" : {
             "description" : "Liste paginée des utilisateurs récupérée",
@@ -5701,6 +5829,139 @@
         }
       }
     },
+    "/api/admin/fleet/{vehicleId}/track" : {
+      "get" : {
+        "tags" : [ "iot-controller" ],
+        "operationId" : "getTrack",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "name" : "limit",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1000
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/IotLocationResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/fleet/{vehicleId}/location" : {
+      "get" : {
+        "tags" : [ "iot-controller" ],
+        "operationId" : "getLatest",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IotLocationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/fleet/{vehicleId}/alerts" : {
+      "get" : {
+        "tags" : [ "iot-controller" ],
+        "operationId" : "getAlerts",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/IotAlertResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/fleet/map" : {
+      "get" : {
+        "tags" : [ "iot-controller" ],
+        "operationId" : "getFleetMap",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/IotLocationResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/export/{type}" : {
       "get" : {
         "tags" : [ "Admin Exports" ],
@@ -5894,6 +6155,16 @@
           "403" : {
             "description" : "Accès réservé aux administrateurs"
           },
+          "202" : {
+            "description" : "Export volumineux mis en file d'attente",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminExportJobResponse"
+                }
+              }
+            }
+          },
           "200" : {
             "description" : "Fichier CSV, XLSX ou PDF généré",
             "content" : {
@@ -5919,16 +6190,6 @@
           },
           "400" : {
             "description" : "Type, format ou filtre invalide"
-          },
-          "202" : {
-            "description" : "Export volumineux mis en file d'attente",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/AdminExportJobResponse"
-                }
-              }
-            }
           }
         },
         "security" : [ {
@@ -5952,14 +6213,8 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Export introuvable"
-          },
           "403" : {
             "description" : "Accès réservé aux administrateurs"
-          },
-          "410" : {
-            "description" : "Le lien de téléchargement a expiré"
           },
           "200" : {
             "description" : "État de l'export",
@@ -5970,6 +6225,12 @@
                 }
               }
             }
+          },
+          "404" : {
+            "description" : "Export introuvable"
+          },
+          "410" : {
+            "description" : "Le lien de téléchargement a expiré"
           }
         },
         "security" : [ {
@@ -5994,12 +6255,6 @@
           }
         } ],
         "responses" : {
-          "403" : {
-            "description" : "Accès interdit (rôle ADMIN requis)"
-          },
-          "404" : {
-            "description" : "Document introuvable"
-          },
           "200" : {
             "description" : "Document récupéré avec succès",
             "content" : {
@@ -6012,6 +6267,12 @@
           },
           "401" : {
             "description" : "Non authentifié"
+          },
+          "403" : {
+            "description" : "Accès interdit (rôle ADMIN requis)"
+          },
+          "404" : {
+            "description" : "Document introuvable"
           }
         },
         "security" : [ {
@@ -6142,9 +6403,6 @@
           "403" : {
             "description" : "Accès réservé aux administrateurs"
           },
-          "401" : {
-            "description" : "Authentification requise"
-          },
           "200" : {
             "description" : "Journaux d'audit paginés",
             "content" : {
@@ -6154,6 +6412,9 @@
                 }
               }
             }
+          },
+          "401" : {
+            "description" : "Authentification requise"
           }
         },
         "security" : [ {
@@ -7676,6 +7937,59 @@
           }
         }
       },
+      "GeofenceRequest" : {
+        "required" : [ "centerLatitude", "centerLongitude", "radiusMeters" ],
+        "type" : "object",
+        "properties" : {
+          "centerLatitude" : {
+            "maximum" : 90.0,
+            "exclusiveMaximum" : false,
+            "minimum" : -90.0,
+            "exclusiveMinimum" : false,
+            "type" : "number"
+          },
+          "centerLongitude" : {
+            "maximum" : 180.0,
+            "exclusiveMaximum" : false,
+            "minimum" : -180.0,
+            "exclusiveMinimum" : false,
+            "type" : "number"
+          },
+          "radiusMeters" : {
+            "maximum" : 100000,
+            "minimum" : 50,
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "IotGeofence" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "vehicleId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "centerLatitude" : {
+            "type" : "number"
+          },
+          "centerLongitude" : {
+            "type" : "number"
+          },
+          "radiusMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "VerifyDocumentRequest" : {
         "required" : [ "status" ],
         "type" : "object",
@@ -8332,6 +8646,106 @@
           }
         }
       },
+      "SimulateLocationRequest" : {
+        "required" : [ "vehicleId" ],
+        "type" : "object",
+        "properties" : {
+          "vehicleId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "IotAlertResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "vehicleId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "GEOFENCE_EXIT", "SPEED_LIMIT", "STATIONARY" ]
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "detectedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "IotLocationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "vehicleId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "vehicleLabel" : {
+            "type" : "string"
+          },
+          "latitude" : {
+            "type" : "number"
+          },
+          "longitude" : {
+            "type" : "number"
+          },
+          "speedKmh" : {
+            "type" : "number"
+          },
+          "capturedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "alerts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IotAlertResponse"
+            }
+          }
+        }
+      },
+      "RecordLocationRequest" : {
+        "required" : [ "capturedAt", "latitude", "longitude", "speedKmh", "vehicleId" ],
+        "type" : "object",
+        "properties" : {
+          "vehicleId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "latitude" : {
+            "maximum" : 90.0,
+            "exclusiveMaximum" : false,
+            "minimum" : -90.0,
+            "exclusiveMinimum" : false,
+            "type" : "number"
+          },
+          "longitude" : {
+            "maximum" : 180.0,
+            "exclusiveMaximum" : false,
+            "minimum" : -180.0,
+            "exclusiveMinimum" : false,
+            "type" : "number"
+          },
+          "speedKmh" : {
+            "maximum" : 500.0,
+            "exclusiveMaximum" : false,
+            "minimum" : 0.0,
+            "exclusiveMinimum" : false,
+            "type" : "number"
+          },
+          "capturedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "ChatbotMessageRequest" : {
         "required" : [ "message" ],
         "type" : "object",
@@ -8795,6 +9209,22 @@
           }
         }
       },
+      "IotDeviceTokenResponse" : {
+        "type" : "object",
+        "properties" : {
+          "vehicleId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "deviceToken" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "CatalogEntryRequest" : {
         "required" : [ "name" ],
         "type" : "object",
@@ -8998,14 +9428,14 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
           "first" : {
             "type" : "boolean"
           },
           "last" : {
             "type" : "boolean"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "sort" : {
             "type" : "array",
@@ -9029,8 +9459,13 @@
             "type" : "integer",
             "format" : "int64"
           },
-          "unpaged" : {
-            "type" : "boolean"
+          "pageSize" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pageNumber" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "paged" : {
             "type" : "boolean"
@@ -9041,13 +9476,8 @@
               "$ref" : "#/components/schemas/SortObject"
             }
           },
-          "pageNumber" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "pageSize" : {
-            "type" : "integer",
-            "format" : "int32"
+          "unpaged" : {
+            "type" : "boolean"
           }
         }
       },
@@ -9130,14 +9560,14 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
           "first" : {
             "type" : "boolean"
           },
           "last" : {
             "type" : "boolean"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "sort" : {
             "type" : "array",
@@ -9213,14 +9643,14 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
           "first" : {
             "type" : "boolean"
           },
           "last" : {
             "type" : "boolean"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "sort" : {
             "type" : "array",
@@ -9305,14 +9735,14 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
           "first" : {
             "type" : "boolean"
           },
           "last" : {
             "type" : "boolean"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "sort" : {
             "type" : "array",
@@ -9428,14 +9858,14 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
           "first" : {
             "type" : "boolean"
           },
           "last" : {
             "type" : "boolean"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "sort" : {
             "type" : "array",
@@ -9882,14 +10312,14 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
           "first" : {
             "type" : "boolean"
           },
           "last" : {
             "type" : "boolean"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "sort" : {
             "type" : "array",
@@ -9969,14 +10399,14 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
           "first" : {
             "type" : "boolean"
           },
           "last" : {
             "type" : "boolean"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "sort" : {
             "type" : "array",
@@ -10104,14 +10534,14 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
           "first" : {
             "type" : "boolean"
           },
           "last" : {
             "type" : "boolean"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "sort" : {
             "type" : "array",

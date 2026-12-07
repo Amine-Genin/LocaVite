@@ -64,6 +64,9 @@ locavite:
   contract:
     public-base-url: ${LOCA_VITE_PUBLIC_BASE_URL:http://localhost:8081}
     font-path: ${CONTRACT_FONT_PATH:}
+  iot:
+    speed-limit-kmh: ${IOT_SPEED_LIMIT_KMH:120}
+    retention-cron: ${IOT_RETENTION_CRON:0 30 3 * * *}
 
 ocr:
   engine: ${OCR_ENGINE:TESSERACT}

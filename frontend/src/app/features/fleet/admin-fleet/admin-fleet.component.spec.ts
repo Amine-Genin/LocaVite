@@ -75,15 +75,19 @@ describe('AdminFleetComponent', () => {
   let router: Router;
 
   beforeEach(async () => {
-    fleetServiceSpy = jasmine.createSpyObj('FleetService', ['getAll', 'updateStatus', 'getHistory']);
+    fleetServiceSpy = jasmine.createSpyObj('FleetService', [
+      'getAll',
+      'updateStatus',
+      'getHistory',
+      'getMapLocations',
+    ]);
     reservationServiceSpy = jasmine.createSpyObj('ReservationService', ['getAll']);
     dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
     snackBarSpy = jasmine.createSpyObj('MatSnackBar', ['open']);
 
     fleetServiceSpy.getAll.and.returnValue(of(MOCK_FLEET));
-    fleetServiceSpy.updateStatus.and.returnValue(
-      of({ ...MOCK_FLEET[0], statut: 'MAINTENANCE' }),
-    );
+    fleetServiceSpy.getMapLocations.and.returnValue(of([]));
+    fleetServiceSpy.updateStatus.and.returnValue(of({ ...MOCK_FLEET[0], statut: 'MAINTENANCE' }));
     reservationServiceSpy.getAll.and.returnValue(
       of({ content: [], totalElements: 0, totalPages: 0, size: 200, number: 0 }),
     );
@@ -183,6 +187,13 @@ describe('AdminFleetComponent', () => {
         data: { vehicle: MOCK_FLEET[0] },
       }),
     );
+  });
+
+  it('devrait charger les positions de flotte lors de l’actualisation de la carte', () => {
+    component.loadFleetLocations();
+
+    expect(fleetServiceSpy.getMapLocations).toHaveBeenCalled();
+    expect(component.locationsLoading()).toBeFalse();
   });
 
   it('devrait naviguer vers les détails et ouvrir le calendrier filtré pour un véhicule', () => {

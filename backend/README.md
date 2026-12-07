@@ -67,6 +67,10 @@ Twilio envoie les accusés au webhook signé `POST /api/notifications/twilio/wha
 
 Les liens de facture transmis après paiement sont signés avec `JWT_SECRET`, valables 24 heures par défaut (`LOCAVITE_INVOICE_LINK_TTL_SECONDS`) et servis par `GET /api/public/invoices/{paymentId}`. Configurez `LOCA_VITE_API_PUBLIC_URL` pour la base publique HTTPS de l'API. Le consentement WhatsApp pour une escalade chatbot est distinct du profil client et doit être coché par le visiteur.
 
+## Suivi IoT de la flotte
+
+L'API de suivi GPS, l'authentification des boîtiers, les seuils d'alerte et des exemples `curl` sont décrits dans [la documentation d'intégration IoT](../docs/iot-tracking.md). Les positions sont conservées six mois. La carte de flotte utilise Leaflet et les tuiles OpenStreetMap.
+
 ## Journal d'audit administrateur
 
 Les administrateurs peuvent consulter les événements audités via `GET /api/admin/audit-logs` (filtres `userId`, `action`, `entity`, `entityId`, `from` et `to`, avec pagination standard). `GET /api/admin/audit-logs/export.csv` exporte les mêmes filtres en CSV; les cellules sont neutralisées contre l'injection de formules. Les journaux liés à un utilisateur peuvent être anonymisés via `POST /api/admin/audit-logs/anonymize/{userId}`. Les événements sont conservés au minimum 365 jours, puis supprimés par une tâche planifiée configurable avec `locavite.audit.cleanup-cron`. La liste, l'export et l'anonymisation sont réservés au rôle `ADMIN`.
