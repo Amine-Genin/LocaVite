@@ -112,6 +112,17 @@ describe('OfflineMode & OfflineSyncService', () => {
     expect(offlineDetail.code).toBe('LV-OFF-101');
   });
 
+  const waitForRequest = async (url: string) => {
+    for (let i = 0; i < 30; i++) {
+      const matches = httpMock.match(url);
+      if (matches.length > 0) {
+        return matches[0];
+      }
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    return httpMock.expectOne(url);
+  };
+
   it('Test : sync au retour en ligne rejoue la file et gère les conflits', async () => {
     // Met en file une annulation hors-ligne
     networkService.isOnline.set(false);
@@ -121,9 +132,8 @@ describe('OfflineMode & OfflineSyncService', () => {
     // Retour en ligne -> synchronisation réussie
     networkService.isOnline.set(true);
     const syncPromise = syncService.syncPendingActions();
-    await new Promise((resolve) => setTimeout(resolve, 0));
 
-    const deleteReq = httpMock.expectOne('/api/reservations/101');
+    const deleteReq = await waitForRequest('/api/reservations/101');
     expect(deleteReq.request.method).toBe('DELETE');
     deleteReq.flush(null, { status: 204, statusText: 'No Content' });
 
@@ -139,9 +149,8 @@ describe('OfflineMode & OfflineSyncService', () => {
     networkService.isOnline.set(true);
 
     const conflictPromise = syncService.syncPendingActions();
-    await new Promise((resolve) => setTimeout(resolve, 0));
 
-    const conflictReq = httpMock.expectOne('/api/reservations/202');
+    const conflictReq = await waitForRequest('/api/reservations/202');
     conflictReq.flush(
       { message: 'Réservation déjà annulée côté serveur' },
       { status: 409, statusText: 'Conflict' }
