@@ -46,6 +46,12 @@ public class User implements UserDetails {
     @Column(name = "notification_opt_in")
     private Boolean notificationOptIn = Boolean.TRUE;
 
+    @Column(name = "push_opt_out", nullable = false)
+    private Boolean pushOptOut = Boolean.FALSE;
+
+    @Column(name = "push_unread_count", nullable = false)
+    private Integer pushUnreadCount = 0;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "preferred_language", nullable = false, length = 2)
     private ContractLanguage preferredLanguage = ContractLanguage.FR;
@@ -191,6 +197,22 @@ public class User implements UserDetails {
 
     public void setNotificationOptIn(Boolean notificationOptIn) {
         this.notificationOptIn = notificationOptIn != null ? notificationOptIn : Boolean.TRUE;
+    }
+
+    public Boolean getPushOptOut() {
+        return pushOptOut != null ? pushOptOut : Boolean.FALSE;
+    }
+
+    public void setPushOptOut(Boolean pushOptOut) {
+        this.pushOptOut = pushOptOut != null ? pushOptOut : Boolean.FALSE;
+    }
+
+    public Integer getPushUnreadCount() {
+        return pushUnreadCount != null ? pushUnreadCount : 0;
+    }
+
+    public void setPushUnreadCount(Integer pushUnreadCount) {
+        this.pushUnreadCount = pushUnreadCount != null && pushUnreadCount >= 0 ? pushUnreadCount : 0;
     }
 
     public ContractLanguage getPreferredLanguage() {

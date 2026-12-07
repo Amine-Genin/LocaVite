@@ -17,6 +17,22 @@
     "CANCEL": "Cancel",
     "CURRENCY_MAD": "MAD"
   },
+  "PUSH": {
+    "PROMPT_TITLE": "Enable push notifications",
+    "PROMPT_BODY": "Get booking confirmations, day-before reminders, rental end alerts, chatbot replies, and new favorite listings even when the app is closed.",
+    "ENABLE_BTN": "Enable",
+    "DISABLE_BTN": "Disable push",
+    "OPT_OUT_BTN": "Don't ask again",
+    "DISMISS": "Close",
+    "NOTIFICATIONS_LABEL": "Push notifications",
+    "MARK_ALL_READ": "Mark all read",
+    "EMPTY": "No recent notifications",
+    "SECTION_TITLE": "PWA Push Notifications",
+    "STATUS_SUBSCRIBED": "Enabled on this device",
+    "STATUS_OPTED_OUT": "Disabled (opt-out)",
+    "STATUS_DENIED": "Blocked in browser settings",
+    "STATUS_INACTIVE": "Not enabled on this device"
+  },
   "NAV": {
     "RENT_CAR": "Rent a car",
     "BUY_CAR": "Buy a car",

@@ -8,7 +8,11 @@ import ma.locavite.chatbot.dto.ChatbotMessageRequest;
 import ma.locavite.chatbot.dto.ChatbotMessageResponse;
 import ma.locavite.chatbot.dto.ChatbotStatsResponse;
 import ma.locavite.chatbot.dto.FaqEntryResponse;
+import ma.locavite.chatbot.event.ChatbotReplyEvent;
 import ma.locavite.chatbot.service.ChatbotService;
+import ma.locavite.vehicle.service.CurrentUserService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,9 +30,21 @@ import java.util.List;
 public class ChatbotController {
 
     private final ChatbotService chatbotService;
+    private final CurrentUserService currentUserService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public ChatbotController(ChatbotService chatbotService) {
+        this(chatbotService, null, null);
+    }
+
+    @Autowired
+    public ChatbotController(
+            ChatbotService chatbotService,
+            @Autowired(required = false) CurrentUserService currentUserService,
+            @Autowired(required = false) ApplicationEventPublisher eventPublisher) {
         this.chatbotService = chatbotService;
+        this.currentUserService = currentUserService;
+        this.eventPublisher = eventPublisher;
     }
 
     @PostMapping("/message")
@@ -39,6 +55,7 @@ public class ChatbotController {
                 request.sessionId(),
                 request.language()
         );
+        publishChatbotReplyPush(response);
         return ResponseEntity.ok(response);
     }
 
@@ -53,7 +70,17 @@ public class ChatbotController {
                 request.visitorPhone(),
                 request.whatsappOptIn()
         );
+        publishChatbotReplyPush(response);
         return ResponseEntity.ok(response);
+    }
+
+    private void publishChatbotReplyPush(ChatbotMessageResponse response) {
+        if (currentUserService == null || eventPublisher == null || response == null) {
+            return;
+        }
+        currentUserService.getCurrentUserId().ifPresent(userId ->
+                eventPublisher.publishEvent(new ChatbotReplyEvent(userId, response.sessionId(), response.reply()))
+        );
     }
 
     @GetMapping("/faq")

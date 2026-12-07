@@ -3,11 +3,13 @@ package ma.locavite.notification.scheduler;
 import ma.locavite.notification.domain.NotificationType;
 import ma.locavite.notification.repository.NotificationLogRepository;
 import ma.locavite.notification.service.NotificationService;
+import ma.locavite.notification.service.PushNotificationService;
 import ma.locavite.reservation.domain.Reservation;
 import ma.locavite.reservation.domain.ReservationStatus;
 import ma.locavite.reservation.repository.ReservationRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -22,14 +24,25 @@ public class ReservationReminderScheduler {
     private final ReservationRepository reservationRepository;
     private final NotificationService notificationService;
     private final NotificationLogRepository logRepository;
+    private final PushNotificationService pushNotificationService;
 
     public ReservationReminderScheduler(
             ReservationRepository reservationRepository,
             NotificationService notificationService,
             NotificationLogRepository logRepository) {
+        this(reservationRepository, notificationService, logRepository, null);
+    }
+
+    @Autowired
+    public ReservationReminderScheduler(
+            ReservationRepository reservationRepository,
+            NotificationService notificationService,
+            NotificationLogRepository logRepository,
+            @Autowired(required = false) PushNotificationService pushNotificationService) {
         this.reservationRepository = reservationRepository;
         this.notificationService = notificationService;
         this.logRepository = logRepository;
+        this.pushNotificationService = pushNotificationService;
     }
 
     @Scheduled(cron = "${locavite.notifications.reminder-cron:0 0 9 * * *}")
@@ -56,6 +69,9 @@ public class ReservationReminderScheduler {
 
                 if (!alreadySent) {
                     notificationService.sendReminderJ1(reservation);
+                    if (pushNotificationService != null) {
+                        pushNotificationService.sendReminderJ1(reservation);
+                    }
                     count++;
                 } else {
                     log.debug("Rappel J-1 déjà envoyé pour la réservation {}", reservation.getId());

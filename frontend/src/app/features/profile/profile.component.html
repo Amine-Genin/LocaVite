@@ -95,6 +95,38 @@
             {{ 'PROFILE.NOTIFICATION_OPT_IN' | translate }}
           </label>
 
+          @if (pushService.isSupported()) {
+            <div class="push-settings-box" data-cy="profile-push-settings">
+              <div class="push-settings-info">
+                <strong>{{ 'PUSH.SECTION_TITLE' | translate }}</strong>
+                <p>
+                  @if (pushService.optOut()) {
+                    {{ 'PUSH.STATUS_OPTED_OUT' | translate }}
+                  } @else if (pushService.isSubscribed()) {
+                    {{ 'PUSH.STATUS_SUBSCRIBED' | translate }}
+                  } @else if (pushService.permission() === 'denied') {
+                    {{ 'PUSH.STATUS_DENIED' | translate }}
+                  } @else {
+                    {{ 'PUSH.STATUS_INACTIVE' | translate }}
+                  }
+                </p>
+              </div>
+              <button
+                type="button"
+                mat-stroked-button
+                [disabled]="pushService.permission() === 'denied'"
+                (click)="togglePushNotifications()"
+                data-cy="profile-push-toggle-btn"
+              >
+                {{
+                  (pushService.optOut() || !pushService.isSubscribed()
+                    ? 'PUSH.ENABLE_BTN'
+                    : 'PUSH.DISABLE_BTN') | translate
+                }}
+              </button>
+            </div>
+          }
+
           <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">
             {{ (saving() ? 'PROFILE.SAVING_BTN' : 'PROFILE.SAVE_BTN') | translate }}
           </button>

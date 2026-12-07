@@ -21,6 +21,7 @@ import { MatInputModule } from '@angular/material/input';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { LanguageService, SupportedLang } from '../../../core/i18n/language.service';
+import { PushNotificationService } from '../../../core/services/push-notification.service';
 import { getDefaultQuickReplies, setupChatbotFallbackTranslations } from './chatbot.constants';
 import { ChatMessage } from './models/chatbot.model';
 import { ChatbotService } from './services/chatbot.service';
@@ -56,6 +57,7 @@ import { ChatbotService } from './services/chatbot.service';
 export class ChatbotWidgetComponent implements OnInit {
   private readonly chatbotService = inject(ChatbotService);
   private readonly languageService = inject(LanguageService);
+  private readonly pushService = inject(PushNotificationService, { optional: true });
   private readonly translate = inject(TranslateService, { optional: true });
   private readonly fb = inject(FormBuilder);
   private welcomeLang: SupportedLang | null = null;
@@ -96,6 +98,18 @@ export class ChatbotWidgetComponent implements OnInit {
 
   constructor() {
     setupChatbotFallbackTranslations(this.translate);
+
+    effect(
+      () => {
+        const trigger = this.pushService?.chatbotOpenRequested() ?? 0;
+        if (trigger > 0) {
+          this.isOpen.set(true);
+          this.isMinimized.set(false);
+          this.unreadCount.set(0);
+        }
+      },
+      { allowSignalWrites: true },
+    );
 
     effect(
       () => {
