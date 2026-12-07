@@ -6,6 +6,9 @@ import ma.locavite.chatbot.dto.ChatbotMessageResponse;
 import ma.locavite.chatbot.dto.ChatbotStatsResponse;
 import ma.locavite.chatbot.repository.ChatbotConversationRepository;
 import ma.locavite.chatbot.repository.FaqEntryRepository;
+import ma.locavite.notification.domain.NotificationType;
+import ma.locavite.notification.service.WhatsAppService;
+import ma.locavite.reservation.domain.ContractLanguage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -31,6 +35,9 @@ class ChatbotServiceTest {
 
     @Mock
     private ChatbotConversationRepository conversationRepository;
+
+    @Mock
+    private WhatsAppService whatsAppService;
 
     @InjectMocks
     private ChatbotService chatbotService;
@@ -125,6 +132,32 @@ class ChatbotServiceTest {
         assertThat(response.intent()).isEqualTo("BOOKING_HOW_TO");
         assertThat(response.escalated()).isFalse();
         assertThat(response.reply()).contains("تصفح الكتالوج");
+    }
+
+    @Test
+    @DisplayName("Envoie la réponse WhatsApp après le consentement explicite")
+    void shouldSendEscalationReplyOnWhatsAppOnlyWithConsent() {
+        when(conversationRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        chatbotService.escalateToHuman(
+                "client@example.com", "Question", "sess-wa", "en", "+212612345678", true);
+
+        verify(whatsAppService).sendWhatsApp(
+                null, null, "+212612345678",
+                "Your request has been emailed to our agency. An advisor will reply shortly.",
+                NotificationType.CHATBOT_ESCALATION,
+                ContractLanguage.EN);
+    }
+
+    @Test
+    @DisplayName("N'envoie aucun WhatsApp sans consentement")
+    void shouldNotSendEscalationReplyWithoutConsent() {
+        when(conversationRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        chatbotService.escalateToHuman(
+                "client@example.com", "Question", "sess-no-consent", "fr", "+212612345678", false);
+
+        verifyNoInteractions(whatsAppService);
     }
 
     @Test

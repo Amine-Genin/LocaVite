@@ -7,6 +7,9 @@ import ma.locavite.chatbot.dto.ChatbotStatsResponse;
 import ma.locavite.chatbot.dto.FaqEntryResponse;
 import ma.locavite.chatbot.repository.ChatbotConversationRepository;
 import ma.locavite.chatbot.repository.FaqEntryRepository;
+import ma.locavite.notification.domain.NotificationType;
+import ma.locavite.notification.service.WhatsAppService;
+import ma.locavite.reservation.domain.ContractLanguage;
 import org.apache.commons.text.similarity.CosineSimilarity;
 import org.apache.commons.text.similarity.JaroWinklerSimilarity;
 import org.slf4j.Logger;
@@ -76,13 +79,14 @@ public class ChatbotService {
     private final ChatbotConversationRepository conversationRepository;
     private final JavaMailSender mailSender;
     private final String supportEmail;
+    private final WhatsAppService whatsAppService;
     private final CosineSimilarity cosineSimilarity = new CosineSimilarity();
     private final JaroWinklerSimilarity jaroWinkler = new JaroWinklerSimilarity();
 
     public ChatbotService(
             FaqEntryRepository faqEntryRepository,
             ChatbotConversationRepository conversationRepository) {
-        this(faqEntryRepository, conversationRepository, null, "contact@locavite.ma");
+        this(faqEntryRepository, conversationRepository, null, "contact@locavite.ma", null);
     }
 
     @Autowired
@@ -90,11 +94,13 @@ public class ChatbotService {
             FaqEntryRepository faqEntryRepository,
             ChatbotConversationRepository conversationRepository,
             @Autowired(required = false) JavaMailSender mailSender,
-            @Value("${chatbot.support-email:contact@locavite.ma}") String supportEmail) {
+            @Value("${chatbot.support-email:contact@locavite.ma}") String supportEmail,
+            @Autowired(required = false) WhatsAppService whatsAppService) {
         this.faqEntryRepository = faqEntryRepository;
         this.conversationRepository = conversationRepository;
         this.mailSender = mailSender;
         this.supportEmail = supportEmail;
+        this.whatsAppService = whatsAppService;
     }
 
     public ChatbotMessageResponse escalateToHuman(
@@ -102,6 +108,16 @@ public class ChatbotService {
             String rawMessage,
             String requestedSessionId,
             String preferredLang) {
+        return escalateToHuman(visitorEmail, rawMessage, requestedSessionId, preferredLang, null, false);
+    }
+
+    public ChatbotMessageResponse escalateToHuman(
+            String visitorEmail,
+            String rawMessage,
+            String requestedSessionId,
+            String preferredLang,
+            String visitorPhone,
+            Boolean whatsappOptIn) {
         String sessionId = (requestedSessionId != null && !requestedSessionId.isBlank())
                 ? requestedSessionId.trim()
                 : UUID.randomUUID().toString();
@@ -130,6 +146,18 @@ public class ChatbotService {
             case "en" -> "Your request has been emailed to our agency. An advisor will reply shortly.";
             default -> "Votre demande a bien été transmise par email à notre agence. Un conseiller vous répondra rapidement.";
         };
+
+        if (Boolean.TRUE.equals(whatsappOptIn)) {
+            if (visitorPhone == null || visitorPhone.isBlank()) {
+                throw new IllegalArgumentException("Un numéro de téléphone est requis pour la réponse WhatsApp");
+            }
+            if (whatsAppService == null) {
+                throw new IllegalStateException("Le service WhatsApp n'est pas configuré");
+            }
+            whatsAppService.sendWhatsApp(
+                    null, null, visitorPhone, confirmation, NotificationType.CHATBOT_ESCALATION,
+                    ContractLanguage.from(language));
+        }
 
         ChatbotConversation conversation = new ChatbotConversation();
         conversation.setSessionId(sessionId);

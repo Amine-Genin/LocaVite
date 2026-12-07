@@ -19,6 +19,7 @@ public interface UserMapper {
     @Mapping(target = "roles", ignore = true)
     @Mapping(target = "preferenceNotification", ignore = true)
     @Mapping(target = "notificationOptIn", ignore = true)
+    @Mapping(target = "preferredLanguage", ignore = true)
     @Mapping(target = "active", ignore = true)
     @Mapping(target = "deleted", ignore = true)
     @Mapping(target = "deletedAt", ignore = true)
@@ -29,6 +30,7 @@ public interface UserMapper {
     @Mapping(target = "roles", source = "roles")
     @Mapping(target = "preferenceNotification", expression = "java(user.getPreferenceNotification() != null ? user.getPreferenceNotification().name() : null)")
     @Mapping(target = "notificationOptIn", source = "notificationOptIn")
+    @Mapping(target = "preferredLanguage", expression = "java(user.getPreferredLanguage().name())")
     @Mapping(target = "active", source = "active")
     @Mapping(target = "deleted", source = "deleted")
     UserResponse toResponse(User user);

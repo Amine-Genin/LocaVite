@@ -1,5 +1,7 @@
 export type DocumentStatus = 'pending' | 'validated' | 'rejected';
 export type DocumentType = 'permis' | 'cin' | 'passeport';
+export type NotificationPreference = 'SMS' | 'WHATSAPP' | 'EMAIL' | 'NONE';
+export type PreferredLanguage = 'FR' | 'AR' | 'EN';
 
 export interface UserDocument {
   id: number;
@@ -18,10 +20,16 @@ export interface User {
   role: string;
   createdAt: string;
   documents: UserDocument[];
+  preferenceNotification: NotificationPreference;
+  notificationOptIn: boolean;
+  preferredLanguage: PreferredLanguage;
 }
 
 export interface UpdateProfileRequest {
   firstName: string;
   lastName: string;
   phone: string;
+  preferenceNotification: NotificationPreference;
+  notificationOptIn: boolean;
+  preferredLanguage: PreferredLanguage;
 }

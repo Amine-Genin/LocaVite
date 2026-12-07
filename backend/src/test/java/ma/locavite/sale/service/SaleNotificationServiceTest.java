@@ -12,6 +12,7 @@ import ma.locavite.notification.domain.NotificationPreference;
 import ma.locavite.notification.domain.NotificationStatus;
 import ma.locavite.notification.repository.NotificationLogRepository;
 import ma.locavite.notification.service.SmsService;
+import ma.locavite.notification.service.WhatsAppService;
 import ma.locavite.sale.domain.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,6 +35,7 @@ class SaleNotificationServiceTest {
 
     private JavaMailSender mailSender;
     private SmsService smsService;
+    private WhatsAppService whatsAppService;
     private UserRepository userRepository;
     private NotificationLogRepository notificationLogRepository;
     private EmailLogRepository emailLogRepository;
@@ -43,6 +45,7 @@ class SaleNotificationServiceTest {
     void setUp() {
         mailSender = mock(JavaMailSender.class);
         smsService = mock(SmsService.class);
+        whatsAppService = mock(WhatsAppService.class);
         userRepository = mock(UserRepository.class);
         notificationLogRepository = mock(NotificationLogRepository.class);
         emailLogRepository = mock(EmailLogRepository.class);
@@ -59,7 +62,7 @@ class SaleNotificationServiceTest {
         when(smsService.sendSms(anyString(), anyString())).thenReturn(true);
 
         service = new SaleNotificationService(
-                mailSender, smsService, templateEngine, userRepository,
+                mailSender, smsService, whatsAppService, templateEngine, userRepository,
                 notificationLogRepository, emailLogRepository
         );
     }
@@ -247,7 +250,7 @@ class SaleNotificationServiceTest {
                 .email("agency@locavite.ma")
                 .telephone("0600112233")
                 .notificationOptIn(true)
-                .preferenceNotification(NotificationPreference.EMAIL)
+                .preferenceNotification(NotificationPreference.SMS)
                 .build();
     }
 
@@ -257,7 +260,7 @@ class SaleNotificationServiceTest {
                 .email("client@locavite.ma")
                 .telephone("0699887766")
                 .notificationOptIn(true)
-                .preferenceNotification(NotificationPreference.EMAIL)
+                .preferenceNotification(NotificationPreference.SMS)
                 .build();
     }
 }

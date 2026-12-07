@@ -274,9 +274,6 @@
           "403" : {
             "description" : "Accès refusé"
           },
-          "401" : {
-            "description" : "Non authentifié"
-          },
           "200" : {
             "description" : "Profil mis à jour avec succès",
             "content" : {
@@ -289,6 +286,9 @@
           },
           "400" : {
             "description" : "Données de formulaire invalides"
+          },
+          "401" : {
+            "description" : "Non authentifié"
           }
         },
         "security" : [ {
@@ -817,7 +817,7 @@
       "patch" : {
         "tags" : [ "Users" ],
         "summary" : "Activer ou désactiver un utilisateur (ADMIN)",
-        "operationId" : "updateStatus_1",
+        "operationId" : "updateStatus_2",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -881,18 +881,6 @@
           "required" : true
         },
         "responses" : {
-          "401" : {
-            "description" : "Non authentifié"
-          },
-          "400" : {
-            "description" : "Rôle invalide ou tentative d'auto-rétrogradation de l'administrateur"
-          },
-          "403" : {
-            "description" : "Accès interdit (rôle ADMIN requis)"
-          },
-          "404" : {
-            "description" : "Utilisateur introuvable"
-          },
           "200" : {
             "description" : "Rôles mis à jour avec succès",
             "content" : {
@@ -902,6 +890,18 @@
                 }
               }
             }
+          },
+          "403" : {
+            "description" : "Accès interdit (rôle ADMIN requis)"
+          },
+          "404" : {
+            "description" : "Utilisateur introuvable"
+          },
+          "400" : {
+            "description" : "Rôle invalide ou tentative d'auto-rétrogradation de l'administrateur"
+          },
+          "401" : {
+            "description" : "Non authentifié"
           }
         },
         "security" : [ {
@@ -935,14 +935,11 @@
           "required" : true
         },
         "responses" : {
-          "403" : {
-            "description" : "Accès refusé"
-          },
-          "401" : {
-            "description" : "Non authentifié"
-          },
           "404" : {
             "description" : "Saison introuvable"
+          },
+          "403" : {
+            "description" : "Accès refusé"
           },
           "400" : {
             "description" : "Données invalides ou dates incohérentes"
@@ -956,6 +953,9 @@
                 }
               }
             }
+          },
+          "401" : {
+            "description" : "Non authentifié"
           }
         },
         "security" : [ {
@@ -977,17 +977,17 @@
           }
         } ],
         "responses" : {
-          "403" : {
-            "description" : "Accès refusé"
-          },
-          "401" : {
-            "description" : "Non authentifié"
-          },
           "404" : {
             "description" : "Saison introuvable"
           },
+          "403" : {
+            "description" : "Accès refusé"
+          },
           "204" : {
             "description" : "Saison supprimée avec succès"
+          },
+          "401" : {
+            "description" : "Non authentifié"
           }
         },
         "security" : [ {
@@ -1385,6 +1385,15 @@
           "required" : true
         },
         "responses" : {
+          "403" : {
+            "description" : "Accès interdit (rôle ADMIN requis)"
+          },
+          "404" : {
+            "description" : "Document introuvable"
+          },
+          "400" : {
+            "description" : "Requête invalide (statut non supporté)"
+          },
           "401" : {
             "description" : "Non authentifié"
           },
@@ -1397,15 +1406,6 @@
                 }
               }
             }
-          },
-          "400" : {
-            "description" : "Requête invalide (statut non supporté)"
-          },
-          "403" : {
-            "description" : "Accès interdit (rôle ADMIN requis)"
-          },
-          "404" : {
-            "description" : "Document introuvable"
           }
         },
         "security" : [ {
@@ -1511,16 +1511,6 @@
               }
             }
           },
-          "200" : {
-            "description" : "Réponse enregistrée",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ContactRequestResponse"
-                }
-              }
-            }
-          },
           "404" : {
             "description" : "Demande introuvable",
             "content" : {
@@ -1533,6 +1523,16 @@
           },
           "403" : {
             "description" : "Demande appartenant à une autre agence",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContactRequestResponse"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Réponse enregistrée",
             "content" : {
               "*/*" : {
                 "schema" : {
@@ -1693,9 +1693,6 @@
         "description" : "Retourne tous les documents téléversés par l'utilisateur connecté avec leurs URL de visualisation sécurisées.",
         "operationId" : "getUserDocuments",
         "responses" : {
-          "401" : {
-            "description" : "Non authentifié"
-          },
           "200" : {
             "description" : "Liste des documents récupérée",
             "content" : {
@@ -1708,6 +1705,9 @@
                 }
               }
             }
+          },
+          "401" : {
+            "description" : "Non authentifié"
           }
         },
         "security" : [ {
@@ -1747,12 +1747,6 @@
           }
         },
         "responses" : {
-          "401" : {
-            "description" : "Non authentifié"
-          },
-          "400" : {
-            "description" : "Fichier invalide (type non supporté ou taille max dépassée)"
-          },
           "201" : {
             "description" : "Document téléversé avec succès",
             "content" : {
@@ -1762,6 +1756,12 @@
                 }
               }
             }
+          },
+          "400" : {
+            "description" : "Fichier invalide (type non supporté ou taille max dépassée)"
+          },
+          "401" : {
+            "description" : "Non authentifié"
           }
         },
         "security" : [ {
@@ -1904,16 +1904,6 @@
               }
             }
           },
-          "201" : {
-            "description" : "Demande enregistrée",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ContactRequestResponse"
-                }
-              }
-            }
-          },
           "400" : {
             "description" : "Données de contact invalides",
             "content" : {
@@ -1926,6 +1916,16 @@
           },
           "429" : {
             "description" : "Limite de demandes par adresse IP atteinte",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContactRequestResponse"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Demande enregistrée",
             "content" : {
               "*/*" : {
                 "schema" : {
@@ -2899,19 +2899,48 @@
               }
             }
           },
-          "401" : {
-            "description" : "Non authentifié"
+          "422" : {
+            "description" : "Document non reconnu ou illisible"
           },
           "400" : {
             "description" : "Requête invalide (fichier ou documentId manquant)"
           },
-          "422" : {
-            "description" : "Document non reconnu ou illisible"
+          "401" : {
+            "description" : "Non authentifié"
           }
         },
         "security" : [ {
           "BearerAuth" : [ ]
         } ]
+      }
+    },
+    "/api/notifications/twilio/whatsapp/status" : {
+      "post" : {
+        "tags" : [ "twilio-whats-app-status-controller" ],
+        "operationId" : "updateStatus_1",
+        "parameters" : [ {
+          "name" : "parameters",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "X-Twilio-Signature",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
       }
     },
     "/api/chatbot/message" : {
@@ -3022,6 +3051,9 @@
           "required" : true
         },
         "responses" : {
+          "400" : {
+            "description" : "Requête invalide"
+          },
           "200" : {
             "description" : "Tokens rafraîchis avec succès",
             "content" : {
@@ -3031,9 +3063,6 @@
                 }
               }
             }
-          },
-          "400" : {
-            "description" : "Requête invalide"
           },
           "401" : {
             "description" : "Refresh token invalide ou expiré"
@@ -3080,9 +3109,6 @@
           "required" : true
         },
         "responses" : {
-          "401" : {
-            "description" : "Email ou mot de passe incorrect"
-          },
           "200" : {
             "description" : "Authentification réussie",
             "content" : {
@@ -3095,6 +3121,9 @@
           },
           "400" : {
             "description" : "Format de la requête invalide"
+          },
+          "401" : {
+            "description" : "Email ou mot de passe incorrect"
           }
         }
       }
@@ -3214,6 +3243,12 @@
           "required" : true
         },
         "responses" : {
+          "403" : {
+            "description" : "Accès refusé"
+          },
+          "400" : {
+            "description" : "Données invalides ou dates incohérentes"
+          },
           "201" : {
             "description" : "Saison créée avec succès",
             "content" : {
@@ -3224,14 +3259,8 @@
               }
             }
           },
-          "403" : {
-            "description" : "Accès refusé"
-          },
           "401" : {
             "description" : "Non authentifié"
-          },
-          "400" : {
-            "description" : "Données invalides ou dates incohérentes"
           }
         },
         "security" : [ {
@@ -3989,8 +4018,8 @@
           }
         } ],
         "responses" : {
-          "401" : {
-            "description" : "Non authentifié"
+          "404" : {
+            "description" : "Document introuvable"
           },
           "403" : {
             "description" : "Accès non autorisé à ce document"
@@ -4005,8 +4034,8 @@
               }
             }
           },
-          "404" : {
-            "description" : "Document introuvable"
+          "401" : {
+            "description" : "Non authentifié"
           }
         },
         "security" : [ {
@@ -4029,9 +4058,6 @@
           }
         } ],
         "responses" : {
-          "401" : {
-            "description" : "Non authentifié"
-          },
           "204" : {
             "description" : "Document supprimé avec succès"
           },
@@ -4040,6 +4066,9 @@
           },
           "404" : {
             "description" : "Document introuvable"
+          },
+          "401" : {
+            "description" : "Non authentifié"
           }
         },
         "security" : [ {
@@ -4105,6 +4134,9 @@
           }
         } ],
         "responses" : {
+          "404" : {
+            "description" : "Saison non trouvée"
+          },
           "200" : {
             "description" : "Saison trouvée",
             "content" : {
@@ -4114,9 +4146,6 @@
                 }
               }
             }
-          },
-          "404" : {
-            "description" : "Saison non trouvée"
           }
         }
       }
@@ -4459,6 +4488,57 @@
                   "items" : {
                     "$ref" : "#/components/schemas/VehicleResponse"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/invoices/{paymentId}" : {
+      "get" : {
+        "tags" : [ "public-invoice-controller" ],
+        "operationId" : "download",
+        "parameters" : [ {
+          "name" : "paymentId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "expires",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "token",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "language",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "FR"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
                 }
               }
             }
@@ -4886,11 +4966,11 @@
           }
         } ],
         "responses" : {
-          "401" : {
-            "description" : "Non authentifié"
-          },
           "403" : {
             "description" : "Accès interdit (rôle ADMIN requis)"
+          },
+          "401" : {
+            "description" : "Non authentifié"
           },
           "200" : {
             "description" : "Liste paginée des utilisateurs récupérée",
@@ -5503,6 +5583,24 @@
         }
       }
     },
+    "/api/admin/notifications/whatsapp/stats" : {
+      "get" : {
+        "tags" : [ "admin-whats-app-stats-controller" ],
+        "operationId" : "getStatistics",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WhatsAppDeliveryStatisticsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/notifications/unread-count" : {
       "get" : {
         "tags" : [ "admin-notification-controller" ],
@@ -5793,8 +5891,8 @@
           }
         } ],
         "responses" : {
-          "400" : {
-            "description" : "Type, format ou filtre invalide"
+          "403" : {
+            "description" : "Accès réservé aux administrateurs"
           },
           "200" : {
             "description" : "Fichier CSV, XLSX ou PDF généré",
@@ -5819,6 +5917,9 @@
               }
             }
           },
+          "400" : {
+            "description" : "Type, format ou filtre invalide"
+          },
           "202" : {
             "description" : "Export volumineux mis en file d'attente",
             "content" : {
@@ -5828,9 +5929,6 @@
                 }
               }
             }
-          },
-          "403" : {
-            "description" : "Accès réservé aux administrateurs"
           }
         },
         "security" : [ {
@@ -5857,11 +5955,11 @@
           "404" : {
             "description" : "Export introuvable"
           },
-          "410" : {
-            "description" : "Le lien de téléchargement a expiré"
-          },
           "403" : {
             "description" : "Accès réservé aux administrateurs"
+          },
+          "410" : {
+            "description" : "Le lien de téléchargement a expiré"
           },
           "200" : {
             "description" : "État de l'export",
@@ -5896,8 +5994,11 @@
           }
         } ],
         "responses" : {
-          "401" : {
-            "description" : "Non authentifié"
+          "403" : {
+            "description" : "Accès interdit (rôle ADMIN requis)"
+          },
+          "404" : {
+            "description" : "Document introuvable"
           },
           "200" : {
             "description" : "Document récupéré avec succès",
@@ -5909,11 +6010,8 @@
               }
             }
           },
-          "403" : {
-            "description" : "Accès interdit (rôle ADMIN requis)"
-          },
-          "404" : {
-            "description" : "Document introuvable"
+          "401" : {
+            "description" : "Non authentifié"
           }
         },
         "security" : [ {
@@ -6038,6 +6136,12 @@
           }
         } ],
         "responses" : {
+          "400" : {
+            "description" : "Période invalide"
+          },
+          "403" : {
+            "description" : "Accès réservé aux administrateurs"
+          },
           "401" : {
             "description" : "Authentification requise"
           },
@@ -6050,12 +6154,6 @@
                 }
               }
             }
-          },
-          "400" : {
-            "description" : "Période invalide"
-          },
-          "403" : {
-            "description" : "Accès réservé aux administrateurs"
           }
         },
         "security" : [ {
@@ -6410,6 +6508,12 @@
             "type" : "boolean",
             "description" : "Consentement aux notifications (opt-in)",
             "example" : true
+          },
+          "preferredLanguage" : {
+            "pattern" : "(?i)^(FR|AR|EN)$",
+            "type" : "string",
+            "description" : "Langue préférée pour les notifications",
+            "example" : "FR"
           }
         },
         "description" : "Requête de mise à jour des informations de profil utilisateur"
@@ -6452,6 +6556,11 @@
             "type" : "boolean",
             "description" : "Consentement aux notifications (opt-in)",
             "example" : true
+          },
+          "preferredLanguage" : {
+            "type" : "string",
+            "description" : "Langue préférée pour les notifications",
+            "example" : "FR"
           },
           "roles" : {
             "uniqueItems" : true,
@@ -8297,6 +8406,16 @@
             "maxLength" : 5,
             "minLength" : 0,
             "type" : "string"
+          },
+          "visitorPhone" : {
+            "pattern" : "^(\\+212|0)[5-7]\\d{8}$",
+            "type" : "string"
+          },
+          "whatsappOptIn" : {
+            "type" : "boolean"
+          },
+          "whatsappConsentValid" : {
+            "type" : "boolean"
           }
         }
       },
@@ -8885,6 +9004,9 @@
           "last" : {
             "type" : "boolean"
           },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
           "sort" : {
             "type" : "array",
             "items" : {
@@ -8894,9 +9016,6 @@
           "numberOfElements" : {
             "type" : "integer",
             "format" : "int32"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "empty" : {
             "type" : "boolean"
@@ -9017,6 +9136,9 @@
           "last" : {
             "type" : "boolean"
           },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
           "sort" : {
             "type" : "array",
             "items" : {
@@ -9026,9 +9148,6 @@
           "numberOfElements" : {
             "type" : "integer",
             "format" : "int32"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "empty" : {
             "type" : "boolean"
@@ -9100,6 +9219,9 @@
           "last" : {
             "type" : "boolean"
           },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
           "sort" : {
             "type" : "array",
             "items" : {
@@ -9109,9 +9231,6 @@
           "numberOfElements" : {
             "type" : "integer",
             "format" : "int32"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "empty" : {
             "type" : "boolean"
@@ -9192,6 +9311,9 @@
           "last" : {
             "type" : "boolean"
           },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
           "sort" : {
             "type" : "array",
             "items" : {
@@ -9201,9 +9323,6 @@
           "numberOfElements" : {
             "type" : "integer",
             "format" : "int32"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "empty" : {
             "type" : "boolean"
@@ -9315,6 +9434,9 @@
           "last" : {
             "type" : "boolean"
           },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
           "sort" : {
             "type" : "array",
             "items" : {
@@ -9324,9 +9446,6 @@
           "numberOfElements" : {
             "type" : "integer",
             "format" : "int32"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "empty" : {
             "type" : "boolean"
@@ -9769,6 +9888,9 @@
           "last" : {
             "type" : "boolean"
           },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
           "sort" : {
             "type" : "array",
             "items" : {
@@ -9779,11 +9901,37 @@
             "type" : "integer",
             "format" : "int32"
           },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
-          },
           "empty" : {
             "type" : "boolean"
+          }
+        }
+      },
+      "WhatsAppDeliveryStatisticsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "sent" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "failed" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "delivered" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "read" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "queued" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -9827,6 +9975,9 @@
           "last" : {
             "type" : "boolean"
           },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
           "sort" : {
             "type" : "array",
             "items" : {
@@ -9836,9 +9987,6 @@
           "numberOfElements" : {
             "type" : "integer",
             "format" : "int32"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "empty" : {
             "type" : "boolean"
@@ -9962,6 +10110,9 @@
           "last" : {
             "type" : "boolean"
           },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
           "sort" : {
             "type" : "array",
             "items" : {
@@ -9971,9 +10122,6 @@
           "numberOfElements" : {
             "type" : "integer",
             "format" : "int32"
-          },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
           },
           "empty" : {
             "type" : "boolean"

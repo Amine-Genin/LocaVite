@@ -12,6 +12,7 @@ import ma.locavite.notification.domain.NotificationStatus;
 import ma.locavite.notification.domain.NotificationType;
 import ma.locavite.notification.repository.NotificationLogRepository;
 import ma.locavite.notification.service.SmsService;
+import ma.locavite.notification.service.WhatsAppService;
 import ma.locavite.reservation.domain.ContractLanguage;
 import ma.locavite.sale.domain.ContactRequest;
 import ma.locavite.sale.domain.SaleListing;
@@ -34,6 +35,7 @@ public class SaleNotificationService {
 
     private final JavaMailSender mailSender;
     private final SmsService smsService;
+    private final WhatsAppService whatsAppService;
     private final TemplateEngine templateEngine;
     private final UserRepository userRepository;
     private final NotificationLogRepository notificationLogRepository;
@@ -42,12 +44,14 @@ public class SaleNotificationService {
     public SaleNotificationService(
             JavaMailSender mailSender,
             SmsService smsService,
+            WhatsAppService whatsAppService,
             TemplateEngine templateEngine,
             UserRepository userRepository,
             NotificationLogRepository notificationLogRepository,
             EmailLogRepository emailLogRepository) {
         this.mailSender = mailSender;
         this.smsService = smsService;
+        this.whatsAppService = whatsAppService;
         this.templateEngine = templateEngine;
         this.userRepository = userRepository;
         this.notificationLogRepository = notificationLogRepository;
@@ -112,8 +116,9 @@ public class SaleNotificationService {
             logOptOut(agency, type, NotificationChannel.EMAIL, listing.getId());
         }
 
-        // 2. SMS agence
-        if (isOptedIn(agency, NotificationChannel.SMS)) {
+        // 2. Preferred phone channel for the agency
+        NotificationChannel phoneChannel = preferredPhoneChannel(agency);
+        if (phoneChannel != null && isOptedIn(agency, phoneChannel)) {
             ContractLanguage lang = resolveUserLanguage(agency);
             String smsBody = switch (lang) {
                 case EN -> String.format("LocaVite: New %s requested for %s on %s at %s.",
@@ -123,9 +128,9 @@ public class SaleNotificationService {
                 default -> String.format("LocaVite: Nouvelle demande de %s pour %s le %s à %s.",
                         visit.getTypeVisite(), listing.getTitre(), visit.getDateSouhaitee(), visit.getCreneauHoraire());
             };
-            sendSms(agency, type, smsBody, listing.getId());
-        } else {
-            logOptOut(agency, type, NotificationChannel.SMS, listing.getId());
+            sendPhoneNotification(agency, type, smsBody, phoneChannel);
+        } else if (phoneChannel != null) {
+            logOptOut(agency, type, phoneChannel, listing.getId());
         }
     }
 
@@ -158,8 +163,9 @@ public class SaleNotificationService {
             logOptOut(client, type, NotificationChannel.EMAIL, listing.getId());
         }
 
-        // 2. SMS client
-        if (isOptedIn(client, NotificationChannel.SMS)) {
+        // 2. Preferred phone channel for the client
+        NotificationChannel phoneChannel = preferredPhoneChannel(client);
+        if (phoneChannel != null && isOptedIn(client, phoneChannel)) {
             ContractLanguage lang = resolveUserLanguage(client);
             String smsBody = switch (lang) {
                 case EN -> String.format("LocaVite: Your visit for %s is confirmed on %s at %s (%s).",
@@ -169,9 +175,9 @@ public class SaleNotificationService {
                 default -> String.format("LocaVite: Votre visite pour %s est confirmée le %s à %s (%s).",
                         listing.getTitre(), visit.getDateSouhaitee(), visit.getCreneauHoraire(), visit.getLieu());
             };
-            sendSms(client, type, smsBody, listing.getId());
-        } else {
-            logOptOut(client, type, NotificationChannel.SMS, listing.getId());
+            sendPhoneNotification(client, type, smsBody, phoneChannel);
+        } else if (phoneChannel != null) {
+            logOptOut(client, type, phoneChannel, listing.getId());
         }
     }
 
@@ -180,9 +186,10 @@ public class SaleNotificationService {
         User client = userRepository.findById(visit.getClientId()).orElse(null);
         User agency = userRepository.findById(listing.getAgenceId()).orElse(null);
 
-        // SMS client
+        // Preferred phone channel for the client
         if (client != null) {
-            if (isOptedIn(client, NotificationChannel.SMS)) {
+            NotificationChannel phoneChannel = preferredPhoneChannel(client);
+            if (phoneChannel != null && isOptedIn(client, phoneChannel)) {
                 ContractLanguage lang = resolveUserLanguage(client);
                 String clientSms = switch (lang) {
                     case EN -> String.format("LocaVite Reminder: Your visit for %s is scheduled tomorrow %s at %s.",
@@ -192,15 +199,16 @@ public class SaleNotificationService {
                     default -> String.format("LocaVite Rappel : Votre visite pour %s est prévue demain %s à %s.",
                             listing.getTitre(), visit.getDateSouhaitee(), visit.getCreneauHoraire());
                 };
-                sendSms(client, type, clientSms, listing.getId());
-            } else {
-                logOptOut(client, type, NotificationChannel.SMS, listing.getId());
+                sendPhoneNotification(client, type, clientSms, phoneChannel);
+            } else if (phoneChannel != null) {
+                logOptOut(client, type, phoneChannel, listing.getId());
             }
         }
 
-        // SMS agence
+        // Preferred phone channel for the agency
         if (agency != null) {
-            if (isOptedIn(agency, NotificationChannel.SMS)) {
+            NotificationChannel phoneChannel = preferredPhoneChannel(agency);
+            if (phoneChannel != null && isOptedIn(agency, phoneChannel)) {
                 ContractLanguage lang = resolveUserLanguage(agency);
                 String agencySms = switch (lang) {
                     case EN -> String.format("LocaVite Reminder: Visit scheduled tomorrow for %s with client at %s.",
@@ -210,9 +218,9 @@ public class SaleNotificationService {
                     default -> String.format("LocaVite Rappel : Visite prévue demain pour %s à %s.",
                             listing.getTitre(), visit.getCreneauHoraire());
                 };
-                sendSms(agency, type, agencySms, listing.getId());
-            } else {
-                logOptOut(agency, type, NotificationChannel.SMS, listing.getId());
+                sendPhoneNotification(agency, type, agencySms, phoneChannel);
+            } else if (phoneChannel != null) {
+                logOptOut(agency, type, phoneChannel, listing.getId());
             }
         }
     }
@@ -346,14 +354,33 @@ public class SaleNotificationService {
         }
     }
 
+    private void sendPhoneNotification(User user, NotificationType type, String message, NotificationChannel channel) {
+        String phone = user.getTelephone();
+        if (phone == null || phone.isBlank()) return;
+
+        if (channel == NotificationChannel.WHATSAPP) {
+            whatsAppService.sendWhatsApp(
+                    null, user.getId(), phone, message, type, resolveUserLanguage(user));
+        } else {
+            sendSms(user, type, message, null);
+        }
+    }
+
     private boolean isOptedIn(User user, NotificationChannel channel) {
         if (user == null) return true;
         if (!user.isNotificationOptedIn()) return false;
         NotificationPreference pref = user.getPreferenceNotification();
         if (pref == NotificationPreference.NONE) return false;
-        // Si l'utilisateur est opt-in et n'a pas spécifié de refus strict (NONE),
-        // il reçoit les notifications email et SMS requises pour son canal.
-        return true;
+        return channel == NotificationChannel.EMAIL || pref.name().equals(channel.name());
+    }
+
+    private NotificationChannel preferredPhoneChannel(User user) {
+        if (user == null) return null;
+        return switch (user.getPreferenceNotification()) {
+            case SMS -> NotificationChannel.SMS;
+            case WHATSAPP -> NotificationChannel.WHATSAPP;
+            default -> null;
+        };
     }
 
     private void logOptOut(User user, NotificationType type, NotificationChannel channel, Long listingId) {
@@ -366,8 +393,7 @@ public class SaleNotificationService {
     }
 
     private ContractLanguage resolveUserLanguage(User user) {
-        // Par défaut FR
-        return ContractLanguage.FR;
+        return user != null ? user.getPreferredLanguage() : ContractLanguage.FR;
     }
 
     private Locale resolveLocale(ContractLanguage lang) {

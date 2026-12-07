@@ -22,4 +22,12 @@ public interface NotificationLogRepository extends JpaRepository<NotificationLog
     Page<NotificationLog> findByReservationId(Long reservationId, Pageable pageable);
 
     boolean existsByReservationIdAndNotificationTypeAndStatus(Long reservationId, String notificationType, String status);
+
+    java.util.Optional<NotificationLog> findByProviderMessageSid(String providerMessageSid);
+
+    long countByChannelIgnoreCase(String channel);
+
+    long countByChannelIgnoreCaseAndStatusIgnoreCase(String channel, String status);
+
+    long countByChannelIgnoreCaseAndDeliveryStatusIgnoreCase(String channel, String deliveryStatus);
 }

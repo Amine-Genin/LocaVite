@@ -12,6 +12,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.*;
 
 @SpringBootTest(properties = {
@@ -58,13 +59,13 @@ class NotificationRetryTest {
     @Test
     @DisplayName("Test retry WhatsApp : effectue 3 tentatives sur échec puis enregistre un log FAILED")
     void testWhatsAppRetryThreeTimesOnFailure() {
-        when(twilioGateway.sendWhatsApp(anyString(), anyString()))
+        when(twilioGateway.sendWhatsApp(anyString(), nullable(String.class), anyString()))
                 .thenThrow(new RuntimeException("WhatsApp API gateway timeout"));
 
         boolean result = whatsAppService.sendWhatsApp(301L, 2L, "+212611223344", "Message test WA", NotificationType.REMINDER_J1);
 
         assertThat(result).isFalse();
-        verify(twilioGateway, times(3)).sendWhatsApp(anyString(), anyString());
+        verify(twilioGateway, times(3)).sendWhatsApp(anyString(), nullable(String.class), anyString());
 
         ArgumentCaptor<NotificationLog> captor = ArgumentCaptor.forClass(NotificationLog.class);
         verify(logRepository, times(1)).save(captor.capture());

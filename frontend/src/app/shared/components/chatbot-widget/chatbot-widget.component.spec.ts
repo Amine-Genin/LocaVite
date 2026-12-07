@@ -153,6 +153,8 @@ describe('ChatbotWidgetComponent', () => {
     component.toggleHumanForm();
     component.humanForm.setValue({
       visitorEmail: 'client@example.com',
+      visitorPhone: '0612345678',
+      whatsappOptIn: false,
       message: 'Question complexe',
     });
 
@@ -163,6 +165,8 @@ describe('ChatbotWidgetComponent', () => {
       'client@example.com',
       'Question complexe',
       'fr',
+      '0612345678',
+      false,
     );
     expect(component.showHumanForm()).toBeFalse();
   });

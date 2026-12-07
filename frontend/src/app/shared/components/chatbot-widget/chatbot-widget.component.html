@@ -124,6 +124,28 @@
             />
           </mat-form-field>
           <mat-form-field appearance="outline" class="compact-field">
+            <mat-label>{{ 'CHATBOT.HUMAN_PHONE_LABEL' | translate }}</mat-label>
+            <input
+              matInput
+              type="tel"
+              formControlName="visitorPhone"
+              [placeholder]="'CHATBOT.HUMAN_PHONE_PLACEHOLDER' | translate"
+              data-cy="chatbot-human-phone"
+            />
+            <mat-error *ngIf="humanForm.controls.visitorPhone.hasError('pattern')">
+              {{ 'CHATBOT.HUMAN_PHONE_INVALID' | translate }}
+            </mat-error>
+          </mat-form-field>
+          <label class="whatsapp-consent">
+            <input
+              type="checkbox"
+              formControlName="whatsappOptIn"
+              [disabled]="!humanForm.controls.visitorPhone.value || humanForm.controls.visitorPhone.invalid"
+              data-cy="chatbot-whatsapp-opt-in"
+            />
+            {{ 'CHATBOT.HUMAN_WHATSAPP_OPT_IN' | translate }}
+          </label>
+          <mat-form-field appearance="outline" class="compact-field">
             <mat-label>{{ 'CHATBOT.HUMAN_MSG_LABEL' | translate }}</mat-label>
             <input matInput type="text" formControlName="message" data-cy="chatbot-human-msg" />
           </mat-form-field>

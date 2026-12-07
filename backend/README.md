@@ -57,6 +57,16 @@ Les administrateurs authentifiés peuvent consulter leurs notifications paginée
 
 Les notifications persistées sont créées sur les événements de réservation, paiement, contact, demande de visite, maintenance/contrôle technique, dépôt de document client et publication d'annonce. Leur livraison par e-mail et SMS respecte les préférences de chaque administrateur. Le schéma est créé par la migration `V31__create_admin_notifications.sql`.
 
+## Notifications WhatsApp
+
+Les clients peuvent choisir WhatsApp, leur langue (FR/AR/EN) et leur consentement dans leur profil. Les confirmations, rappels de réservation et de fin de location, paiements, visites et escalades chatbot explicitement consenties utilisent Twilio WhatsApp. Le mode mock reste actif lorsque `TWILIO_ENABLED=false`.
+
+Pour l'envoi réel, configurez `TWILIO_ENABLED`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_NUMBER` et `TWILIO_WHATSAPP_STATUS_CALLBACK_URL` (URL HTTPS publique exacte du webhook). Chaque Content SID doit correspondre à un template WhatsApp approuvé par Meta, avec une variable `{{1}}` pour le texte localisé. Configurez les SID par type et langue sous `twilio.whatsapp-templates` (par exemple `payment-success.fr`, `reminder-j1.ar`); `TWILIO_WHATSAPP_TEMPLATE_FR`, `_AR` et `_EN` servent de template par défaut quand aucun SID spécifique n'est défini.
+
+Twilio envoie les accusés au webhook signé `POST /api/notifications/twilio/whatsapp/status`. Les journaux portent le canal `WHATSAPP`, le SID fournisseur et l'état de livraison. Les statistiques agrégées sont réservées aux administrateurs via `GET /api/admin/notifications/whatsapp/stats`.
+
+Les liens de facture transmis après paiement sont signés avec `JWT_SECRET`, valables 24 heures par défaut (`LOCAVITE_INVOICE_LINK_TTL_SECONDS`) et servis par `GET /api/public/invoices/{paymentId}`. Configurez `LOCA_VITE_API_PUBLIC_URL` pour la base publique HTTPS de l'API. Le consentement WhatsApp pour une escalade chatbot est distinct du profil client et doit être coché par le visiteur.
+
 ## Journal d'audit administrateur
 
 Les administrateurs peuvent consulter les événements audités via `GET /api/admin/audit-logs` (filtres `userId`, `action`, `entity`, `entityId`, `from` et `to`, avec pagination standard). `GET /api/admin/audit-logs/export.csv` exporte les mêmes filtres en CSV; les cellules sont neutralisées contre l'injection de formules. Les journaux liés à un utilisateur peuvent être anonymisés via `POST /api/admin/audit-logs/anonymize/{userId}`. Les événements sont conservés au minimum 365 jours, puis supprimés par une tâche planifiée configurable avec `locavite.audit.cleanup-cron`. La liste, l'export et l'anonymisation sont réservés au rôle `ADMIN`.

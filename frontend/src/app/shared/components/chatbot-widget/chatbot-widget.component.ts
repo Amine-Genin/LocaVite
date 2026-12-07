@@ -89,6 +89,8 @@ export class ChatbotWidgetComponent implements OnInit {
 
   readonly humanForm = this.fb.group({
     visitorEmail: ['', [Validators.required, Validators.email]],
+    visitorPhone: ['', [Validators.pattern(/^(\+212|0)[5-7]\d{8}$/)]],
+    whatsappOptIn: [false],
     message: ['', [Validators.maxLength(1000)]],
   });
 
@@ -228,11 +230,17 @@ export class ChatbotWidgetComponent implements OnInit {
     }
 
     const visitorEmail = (this.humanForm.value.visitorEmail ?? '').trim();
+    const visitorPhone = (this.humanForm.value.visitorPhone ?? '').trim();
+    const whatsappOptIn = this.humanForm.value.whatsappOptIn ?? false;
     const message = (this.humanForm.value.message ?? '').trim();
     const lang = this.currentLang();
+    if (whatsappOptIn && (!visitorPhone || this.humanForm.controls.visitorPhone.invalid)) {
+      this.humanForm.controls.visitorPhone.markAsTouched();
+      return;
+    }
 
     this.sendingHuman.set(true);
-    this.chatbotService.escalateToHuman(visitorEmail, message, lang).subscribe({
+    this.chatbotService.escalateToHuman(visitorEmail, message, lang, visitorPhone, whatsappOptIn).subscribe({
       next: (res) => {
         this.appendBotMessage({
           id: this.chatbotService.createMessageId(),
@@ -244,7 +252,7 @@ export class ChatbotWidgetComponent implements OnInit {
         });
         this.sendingHuman.set(false);
         this.showHumanForm.set(false);
-        this.humanForm.reset({ visitorEmail: '', message: '' });
+        this.humanForm.reset({ visitorEmail: '', visitorPhone: '', whatsappOptIn: false, message: '' });
       },
       error: () => {
         this.appendBotMessage({

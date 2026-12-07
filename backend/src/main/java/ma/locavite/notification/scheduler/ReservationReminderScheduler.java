@@ -35,7 +35,7 @@ public class ReservationReminderScheduler {
     @Scheduled(cron = "${locavite.notifications.reminder-cron:0 0 9 * * *}")
     public int sendDailyReminders() {
         LocalDate tomorrow = LocalDate.now().plusDays(1);
-        return sendRemindersForDate(tomorrow);
+        return sendRemindersForDate(tomorrow) + sendRentalEndRemindersForDate(tomorrow);
     }
 
     public int sendRemindersForDate(LocalDate targetDate) {
@@ -67,6 +67,28 @@ public class ReservationReminderScheduler {
         }
 
         log.info("Fin du traitement des rappels J-1 : {} notifications traitées", count);
+        return count;
+    }
+
+    public int sendRentalEndRemindersForDate(LocalDate targetDate) {
+        log.info("Lancement des rappels de fin de location J-1 pour la date : {}", targetDate);
+        List<Reservation> reservations = reservationRepository.findByStatutInAndDateFin(
+                List.of(ReservationStatus.CONFIRMED, ReservationStatus.ACTIVE), targetDate);
+
+        int count = 0;
+        for (Reservation reservation : reservations) {
+            try {
+                boolean alreadySent = logRepository.existsByReservationIdAndNotificationTypeAndStatus(
+                        reservation.getId(), NotificationType.REMINDER_END_J1.name(), "SENT");
+                if (!alreadySent) {
+                    notificationService.sendRentalEndReminderJ1(reservation);
+                    count++;
+                }
+            } catch (Exception e) {
+                log.error("Erreur lors de l'envoi du rappel de fin de location pour la réservation {} : {}",
+                        reservation.getId(), e.getMessage());
+            }
+        }
         return count;
     }
 }

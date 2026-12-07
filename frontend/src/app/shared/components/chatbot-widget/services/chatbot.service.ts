@@ -91,12 +91,17 @@ export class ChatbotService {
     visitorEmail: string,
     message: string,
     language?: string,
+    visitorPhone?: string,
+    whatsappOptIn = false,
   ): Observable<ChatbotApiResponse> {
+    const phone = visitorPhone?.trim();
     const payload: ChatbotEscalatePayload = {
       visitorEmail: visitorEmail.trim(),
       message: message.trim(),
       sessionId: this.getSessionId(),
       ...(language ? { language } : {}),
+      ...(phone ? { visitorPhone: phone } : {}),
+      ...(phone || whatsappOptIn ? { whatsappOptIn } : {}),
     };
     return this.http.post<ChatbotApiResponse>(`${CHATBOT_API_URL}/escalate`, payload);
   }

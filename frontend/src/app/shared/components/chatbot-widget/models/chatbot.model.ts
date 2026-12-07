@@ -32,4 +32,6 @@ export interface ChatbotEscalatePayload {
   message: string;
   sessionId: string;
   language?: string;
+  visitorPhone?: string;
+  whatsappOptIn?: boolean;
 }

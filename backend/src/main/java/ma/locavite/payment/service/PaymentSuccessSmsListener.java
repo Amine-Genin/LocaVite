@@ -15,10 +15,14 @@ public class PaymentSuccessSmsListener {
     private static final Logger log = LoggerFactory.getLogger(PaymentSuccessSmsListener.class);
     private final NotificationService notificationService;
     private final ReservationRepository reservationRepository;
+    private final InvoiceDownloadLinkService invoiceDownloadLinkService;
 
-    public PaymentSuccessSmsListener(NotificationService notificationService, ReservationRepository reservationRepository) {
+    public PaymentSuccessSmsListener(NotificationService notificationService,
+                                     ReservationRepository reservationRepository,
+                                     InvoiceDownloadLinkService invoiceDownloadLinkService) {
         this.notificationService = notificationService;
         this.reservationRepository = reservationRepository;
+        this.invoiceDownloadLinkService = invoiceDownloadLinkService;
     }
 
     @Async
@@ -27,9 +31,11 @@ public class PaymentSuccessSmsListener {
         if (event == null || event.payment() == null || event.payment().getReservationId() == null) return;
         reservationRepository.findById(event.payment().getReservationId()).ifPresent(reservation -> {
             try {
-                notificationService.sendNotification(reservation, NotificationType.PAYMENT_SUCCESS);
+                String invoiceUrl = event.payment().getId() == null
+                        ? null : invoiceDownloadLinkService.createDownloadUrl(event.payment().getId());
+                notificationService.sendNotification(reservation, NotificationType.PAYMENT_SUCCESS, invoiceUrl);
             } catch (Exception exception) {
-                log.warn("Notification SMS de paiement impossible [paymentId={}]: {}",
+                log.warn("Notification WhatsApp/SMS de paiement impossible [paymentId={}]: {}",
                         event.payment().getId(), exception.getMessage());
             }
         });
