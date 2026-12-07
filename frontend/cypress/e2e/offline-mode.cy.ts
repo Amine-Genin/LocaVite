@@ -2,6 +2,7 @@ import { withCurrentReservationDates } from '../support/reservation-fixtures';
 
 describe('Mode hors-ligne PWA (/offline et synchronisation)', () => {
   beforeEach(() => {
+    cy.task('db:reset');
     cy.clearLocalStorage();
 
     cy.fixture('reservations.json').then((resData) => {

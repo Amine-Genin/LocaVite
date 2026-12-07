@@ -51,30 +51,7 @@ describe('Analyse OCR automatique des documents (/profile)', () => {
 
     cy.intercept('POST', '/api/ocr/analyze', {
       statusCode: 200,
-      body: {
-        id: 101,
-        documentId: 55,
-        documentType: 'CIN',
-        champs: {
-          nom: 'BENALI',
-          prenom: 'Ahmed',
-          numeroCin: 'AB123456',
-          dateNaissance: '1992-05-15',
-          lieuNaissance: 'Casablanca',
-          dateExpiration: '2032-08-20',
-        },
-        confiance: 0.94,
-        texteBrut: 'ROYAUME DU MAROC\nCARTE NATIONALE\nAB123456\nBENALI Ahmed',
-        verificationManuelleRequise: false,
-        statutValidation: 'AUTO_VERIFIED',
-        validationCroisee: {
-          valide: true,
-          correspondanceNom: true,
-          correspondancePrenom: true,
-          ecarts: [],
-        },
-        alertesFraude: [],
-      },
+      fixture: 'ocr-result.json',
     }).as('analyzeOcr');
 
     cy.visit('/profile');

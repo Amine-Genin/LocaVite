@@ -16,6 +16,7 @@
         "e2e:reservations": "node cypress/scripts/run-e2e-ci.cjs --spec \"cypress/e2e/reservation-flow.cy.ts,cypress/e2e/my-reservations.cy.ts,cypress/e2e/admin-reservations.cy.ts,cypress/e2e/reservation-cancel.cy.ts\"",
         "e2e:payments": "node cypress/scripts/run-e2e-ci.cjs --spec \"cypress/e2e/payment-*.cy.ts,cypress/e2e/invoice-*.cy.ts\"",
         "e2e:catalogue": "node cypress/scripts/run-e2e-ci.cjs --spec \"cypress/e2e/vehicle-*.cy.ts\"",
+        "e2e:innovations": "node cypress/scripts/run-e2e-ci.cjs --spec \"cypress/e2e/ocr-upload.cy.ts,cypress/e2e/chatbot.cy.ts,cypress/e2e/recommendation.cy.ts,cypress/e2e/push-notification.cy.ts,cypress/e2e/offline-mode.cy.ts\"",
         "db:seed": "node cypress/scripts/db-reset.cjs",
         "db:reset": "node cypress/scripts/db-reset.cjs",
         "lint": "ng lint",

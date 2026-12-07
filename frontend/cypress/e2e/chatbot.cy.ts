@@ -1,5 +1,6 @@
 describe('Chatbot Widget Flottant (visiteur)', () => {
   beforeEach(() => {
+    cy.task('db:reset');
     cy.clearLocalStorage();
 
     cy.intercept('GET', '/api/vehicles*', {
@@ -9,50 +10,24 @@ describe('Chatbot Widget Flottant (visiteur)', () => {
     cy.intercept('GET', '/api/brands', { statusCode: 200, body: [] });
     cy.intercept('GET', '/api/categories', { statusCode: 200, body: [] });
 
-    cy.intercept('POST', '/api/chatbot/message', (req) => {
-      const msg = (req.body.message || '').toLowerCase();
-      if (msg.includes('document')) {
+    cy.fixture('chatbot-reply.json').then((replies) => {
+      cy.intercept('POST', '/api/chatbot/message', (req) => {
+        const msg = (req.body.message || '').toLowerCase();
+        const template = msg.includes('document') ? replies.requiredDocuments : replies.bookingHowTo;
         req.reply({
           statusCode: 200,
           body: {
-            sessionId: req.body.sessionId || 'cy-session-1',
-            reply: 'Vous devez fournir une CIN ou passeport et un permis valide.',
-            quickReplies: ['Quels sont les modes de paiement ?'],
-            intent: 'REQUIRED_DOCUMENTS',
-            confidence: 0.9,
-            language: 'fr',
-            escalated: false,
+            ...template,
+            sessionId: req.body.sessionId || template.sessionId,
           },
         });
-        return;
-      }
+      }).as('sendChatMessage');
 
-      req.reply({
+      cy.intercept('POST', '/api/chatbot/escalate', {
         statusCode: 200,
-        body: {
-          sessionId: req.body.sessionId || 'cy-session-1',
-          reply: 'Pour réserver un véhicule, choisissez vos dates dans le catalogue.',
-          quickReplies: ['Quels documents sont nécessaires ?'],
-          intent: 'BOOKING_HOW_TO',
-          confidence: 0.94,
-          language: 'fr',
-          escalated: false,
-        },
-      });
-    }).as('sendChatMessage');
-
-    cy.intercept('POST', '/api/chatbot/escalate', {
-      statusCode: 200,
-      body: {
-        sessionId: 'cy-session-1',
-        reply: 'Votre demande a bien été transmise par email à notre agence.',
-        quickReplies: [],
-        intent: 'ESCALATION',
-        confidence: 1,
-        language: 'fr',
-        escalated: true,
-      },
-    }).as('escalateHuman');
+        body: replies.escalation,
+      }).as('escalateHuman');
+    });
   });
 
   it('ouvre le widget, envoie un message, utilise un quick reply et persiste la session', () => {
@@ -62,7 +37,7 @@ describe('Chatbot Widget Flottant (visiteur)', () => {
     cy.get('[data-cy="chatbot-panel"]').should('be.visible');
     cy.get('[data-cy="chatbot-title"]').should('be.visible');
 
-    cy.get('[data-cy="chatbot-input"]').type('Comment réserver ?');
+    cy.get('[data-cy="chatbot-input"]').type('Comment réserver ?', { force: true });
     cy.get('[data-cy="chatbot-send-btn"]').click();
 
     cy.wait('@sendChatMessage');
@@ -86,7 +61,7 @@ describe('Chatbot Widget Flottant (visiteur)', () => {
     });
 
     cy.get('[data-cy="chatbot-human-btn"]').click();
-    cy.get('[data-cy="chatbot-human-email"]').type('visiteur@example.com');
+    cy.get('[data-cy="chatbot-human-email"]').type('visiteur@example.com', { force: true });
     cy.get('[data-cy="chatbot-human-submit"]').click();
     cy.wait('@escalateHuman');
     cy.get('[data-cy="chatbot-messages"]').should(

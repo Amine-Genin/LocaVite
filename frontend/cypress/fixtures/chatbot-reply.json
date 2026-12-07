@@ -1,0 +1,29 @@
+{
+  "bookingHowTo": {
+    "sessionId": "cy-session-1",
+    "reply": "Pour réserver un véhicule, choisissez vos dates dans le catalogue.",
+    "quickReplies": ["Quels documents sont nécessaires ?"],
+    "intent": "BOOKING_HOW_TO",
+    "confidence": 0.94,
+    "language": "fr",
+    "escalated": false
+  },
+  "requiredDocuments": {
+    "sessionId": "cy-session-1",
+    "reply": "Vous devez fournir une CIN ou passeport et un permis valide.",
+    "quickReplies": ["Quels sont les modes de paiement ?"],
+    "intent": "REQUIRED_DOCUMENTS",
+    "confidence": 0.9,
+    "language": "fr",
+    "escalated": false
+  },
+  "escalation": {
+    "sessionId": "cy-session-1",
+    "reply": "Votre demande a bien été transmise par email à notre agence.",
+    "quickReplies": [],
+    "intent": "ESCALATION",
+    "confidence": 1,
+    "language": "fr",
+    "escalated": true
+  }
+}
