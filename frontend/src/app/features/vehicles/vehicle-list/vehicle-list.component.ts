@@ -13,6 +13,8 @@ import { VehicleFiltersComponent } from '../vehicle-filters/vehicle-filters.comp
 import { AuthHeaderComponent } from '../../../shared/components/auth-header/auth-header.component';
 import { AuthFooterComponent } from '../../../shared/components/auth-footer/auth-footer.component';
 import { setupFallbackTranslations } from '../vehicles.constants';
+import { RecommendationService } from '../services/recommendation.service';
+import { AuthService } from '../../../core/auth/auth.service';
 
 @Component({
   selector: 'app-vehicle-list',
@@ -33,6 +35,8 @@ import { setupFallbackTranslations } from '../vehicles.constants';
 })
 export class VehicleListComponent implements OnInit, OnDestroy {
   private readonly vehicleService = inject(VehicleService);
+  private readonly recommendationService = inject(RecommendationService);
+  private readonly authService = inject(AuthService);
   private readonly translate = inject(TranslateService, { optional: true });
 
   readonly pageSizeOptions = [8, 12, 24];
@@ -49,6 +53,8 @@ export class VehicleListComponent implements OnInit, OnDestroy {
   pageSize = signal(12);
   loading = signal(true);
   error = signal(false);
+  recommendedVehicles = signal<Vehicle[]>([]);
+  recommendationsError = signal(false);
 
   private filterSub?: Subscription;
   private requestSub?: Subscription;
@@ -58,6 +64,12 @@ export class VehicleListComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    if (this.authService.hasRole('CLIENT')) {
+      this.recommendationService.getRecommendedVehicles(5).subscribe({
+        next: (vehicles) => this.recommendedVehicles.set(vehicles),
+        error: () => this.recommendationsError.set(true),
+      });
+    }
     this.filterSub = this.filters$.subscribe((filter) => {
       this.fetchVehicles(filter);
     });
@@ -90,6 +102,11 @@ export class VehicleListComponent implements OnInit, OnDestroy {
     };
     this.vehicleService.updateFilters?.(nextFilter);
     this.filters$.next(nextFilter);
+    if (this.authService.hasRole('CLIENT')) {
+      this.recommendationService.recordSearch(partial).subscribe({
+        error: () => this.recommendationsError.set(true),
+      });
+    }
   }
 
   resetFilters(): void {
@@ -115,6 +132,11 @@ export class VehicleListComponent implements OnInit, OnDestroy {
     this.vehicles.update((list) =>
       list.map((v) => (v.id === vehicle.id ? { ...v, isFavorite: isFav } : v)),
     );
+    if (this.authService.hasRole('CLIENT')) {
+      this.recommendationService.setFavorite(vehicle.id, isFav).subscribe({
+        error: () => this.recommendationsError.set(true),
+      });
+    }
   }
 
   isVehicleFavorite(vehicle: Vehicle): boolean {

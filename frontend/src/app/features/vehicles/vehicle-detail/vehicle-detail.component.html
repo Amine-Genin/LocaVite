@@ -481,6 +481,11 @@
           </div>
         </section>
       }
+      @if (similarVehiclesError()) {
+        <p class="similar-error" role="status">
+          {{ 'VEHICLES.RECOMMENDATIONS.ERROR' | translate }}
+        </p>
+      }
     }
   </main>
 

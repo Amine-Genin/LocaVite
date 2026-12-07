@@ -51,6 +51,9 @@
     "name" : "Seasons",
     "description" : "Consultation publique des tarifs et saisons de location"
   }, {
+    "name" : "Chatbot FAQ",
+    "description" : "Multilingual visitor FAQ chatbot and conversation analytics"
+  }, {
     "name" : "Auth",
     "description" : "Endpoints d'authentification, inscription, rafraîchissement de token et déconnexion"
   }, {
@@ -231,6 +234,9 @@
         "description" : "Retourne les informations du profil de l'utilisateur actuellement authentifié via JWT.",
         "operationId" : "getMe",
         "responses" : {
+          "403" : {
+            "description" : "Accès refusé"
+          },
           "401" : {
             "description" : "Non authentifié (token JWT manquant ou invalide)"
           },
@@ -243,9 +249,6 @@
                 }
               }
             }
-          },
-          "403" : {
-            "description" : "Accès refusé"
           }
         },
         "security" : [ {
@@ -268,6 +271,12 @@
           "required" : true
         },
         "responses" : {
+          "403" : {
+            "description" : "Accès refusé"
+          },
+          "401" : {
+            "description" : "Non authentifié"
+          },
           "200" : {
             "description" : "Profil mis à jour avec succès",
             "content" : {
@@ -280,12 +289,6 @@
           },
           "400" : {
             "description" : "Données de formulaire invalides"
-          },
-          "401" : {
-            "description" : "Non authentifié"
-          },
-          "403" : {
-            "description" : "Accès refusé"
           }
         },
         "security" : [ {
@@ -591,6 +594,33 @@
         } ]
       }
     },
+    "/api/recommendations/favorites/{vehicleId}" : {
+      "put" : {
+        "tags" : [ "recommendation-controller" ],
+        "operationId" : "setFavorite",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "favorite",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
     "/api/admin/visit-requests/{id}/reschedule" : {
       "put" : {
         "tags" : [ "visit-request-controller" ],
@@ -851,6 +881,18 @@
           "required" : true
         },
         "responses" : {
+          "401" : {
+            "description" : "Non authentifié"
+          },
+          "400" : {
+            "description" : "Rôle invalide ou tentative d'auto-rétrogradation de l'administrateur"
+          },
+          "403" : {
+            "description" : "Accès interdit (rôle ADMIN requis)"
+          },
+          "404" : {
+            "description" : "Utilisateur introuvable"
+          },
           "200" : {
             "description" : "Rôles mis à jour avec succès",
             "content" : {
@@ -860,18 +902,6 @@
                 }
               }
             }
-          },
-          "400" : {
-            "description" : "Rôle invalide ou tentative d'auto-rétrogradation de l'administrateur"
-          },
-          "401" : {
-            "description" : "Non authentifié"
-          },
-          "403" : {
-            "description" : "Accès interdit (rôle ADMIN requis)"
-          },
-          "404" : {
-            "description" : "Utilisateur introuvable"
           }
         },
         "security" : [ {
@@ -905,11 +935,17 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Données invalides ou dates incohérentes"
+          "403" : {
+            "description" : "Accès refusé"
           },
           "401" : {
             "description" : "Non authentifié"
+          },
+          "404" : {
+            "description" : "Saison introuvable"
+          },
+          "400" : {
+            "description" : "Données invalides ou dates incohérentes"
           },
           "200" : {
             "description" : "Saison modifiée avec succès",
@@ -920,12 +956,6 @@
                 }
               }
             }
-          },
-          "404" : {
-            "description" : "Saison introuvable"
-          },
-          "403" : {
-            "description" : "Accès refusé"
           }
         },
         "security" : [ {
@@ -947,17 +977,17 @@
           }
         } ],
         "responses" : {
+          "403" : {
+            "description" : "Accès refusé"
+          },
           "401" : {
             "description" : "Non authentifié"
-          },
-          "204" : {
-            "description" : "Saison supprimée avec succès"
           },
           "404" : {
             "description" : "Saison introuvable"
           },
-          "403" : {
-            "description" : "Accès refusé"
+          "204" : {
+            "description" : "Saison supprimée avec succès"
           }
         },
         "security" : [ {
@@ -1355,9 +1385,6 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Requête invalide (statut non supporté)"
-          },
           "401" : {
             "description" : "Non authentifié"
           },
@@ -1370,6 +1397,9 @@
                 }
               }
             }
+          },
+          "400" : {
+            "description" : "Requête invalide (statut non supporté)"
           },
           "403" : {
             "description" : "Accès interdit (rôle ADMIN requis)"
@@ -1663,6 +1693,9 @@
         "description" : "Retourne tous les documents téléversés par l'utilisateur connecté avec leurs URL de visualisation sécurisées.",
         "operationId" : "getUserDocuments",
         "responses" : {
+          "401" : {
+            "description" : "Non authentifié"
+          },
           "200" : {
             "description" : "Liste des documents récupérée",
             "content" : {
@@ -1675,9 +1708,6 @@
                 }
               }
             }
-          },
-          "401" : {
-            "description" : "Non authentifié"
           }
         },
         "security" : [ {
@@ -1717,6 +1747,12 @@
           }
         },
         "responses" : {
+          "401" : {
+            "description" : "Non authentifié"
+          },
+          "400" : {
+            "description" : "Fichier invalide (type non supporté ou taille max dépassée)"
+          },
           "201" : {
             "description" : "Document téléversé avec succès",
             "content" : {
@@ -1726,12 +1762,6 @@
                 }
               }
             }
-          },
-          "400" : {
-            "description" : "Fichier invalide (type non supporté ou taille max dépassée)"
-          },
-          "401" : {
-            "description" : "Non authentifié"
           }
         },
         "security" : [ {
@@ -1874,6 +1904,16 @@
               }
             }
           },
+          "201" : {
+            "description" : "Demande enregistrée",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContactRequestResponse"
+                }
+              }
+            }
+          },
           "400" : {
             "description" : "Données de contact invalides",
             "content" : {
@@ -1886,16 +1926,6 @@
           },
           "429" : {
             "description" : "Limite de demandes par adresse IP atteinte",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ContactRequestResponse"
-                }
-              }
-            }
-          },
-          "201" : {
-            "description" : "Demande enregistrée",
             "content" : {
               "*/*" : {
                 "schema" : {
@@ -2234,6 +2264,27 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/recommendations/searches" : {
+      "post" : {
+        "tags" : [ "recommendation-controller" ],
+        "operationId" : "recordSearch",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleSearchInteractionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
           }
         }
       }
@@ -2848,19 +2899,77 @@
               }
             }
           },
-          "422" : {
-            "description" : "Document non reconnu ou illisible"
+          "401" : {
+            "description" : "Non authentifié"
           },
           "400" : {
             "description" : "Requête invalide (fichier ou documentId manquant)"
           },
-          "401" : {
-            "description" : "Non authentifié"
+          "422" : {
+            "description" : "Document non reconnu ou illisible"
           }
         },
         "security" : [ {
           "BearerAuth" : [ ]
         } ]
+      }
+    },
+    "/api/chatbot/message" : {
+      "post" : {
+        "tags" : [ "Chatbot FAQ" ],
+        "summary" : "Ask a question to the multilingual FAQ chatbot",
+        "operationId" : "sendMessage",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChatbotMessageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChatbotMessageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/chatbot/escalate" : {
+      "post" : {
+        "tags" : [ "Chatbot FAQ" ],
+        "summary" : "Forward visitor question to human agency advisors via email",
+        "operationId" : "escalate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChatbotEscalateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChatbotMessageResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/auth/register" : {
@@ -2913,9 +3022,6 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Requête invalide"
-          },
           "200" : {
             "description" : "Tokens rafraîchis avec succès",
             "content" : {
@@ -2925,6 +3031,9 @@
                 }
               }
             }
+          },
+          "400" : {
+            "description" : "Requête invalide"
           },
           "401" : {
             "description" : "Refresh token invalide ou expiré"
@@ -2971,6 +3080,9 @@
           "required" : true
         },
         "responses" : {
+          "401" : {
+            "description" : "Email ou mot de passe incorrect"
+          },
           "200" : {
             "description" : "Authentification réussie",
             "content" : {
@@ -2983,9 +3095,6 @@
           },
           "400" : {
             "description" : "Format de la requête invalide"
-          },
-          "401" : {
-            "description" : "Email ou mot de passe incorrect"
           }
         }
       }
@@ -3105,9 +3214,6 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Données invalides ou dates incohérentes"
-          },
           "201" : {
             "description" : "Saison créée avec succès",
             "content" : {
@@ -3118,11 +3224,14 @@
               }
             }
           },
+          "403" : {
+            "description" : "Accès refusé"
+          },
           "401" : {
             "description" : "Non authentifié"
           },
-          "403" : {
-            "description" : "Accès refusé"
+          "400" : {
+            "description" : "Données invalides ou dates incohérentes"
           }
         },
         "security" : [ {
@@ -3164,6 +3273,16 @@
           }
         },
         "responses" : {
+          "201" : {
+            "description" : "Événement ajouté",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VehicleHistoryResponse"
+                }
+              }
+            }
+          },
           "404" : {
             "description" : "Annonce introuvable",
             "content" : {
@@ -3186,16 +3305,6 @@
           },
           "403" : {
             "description" : "Agence non propriétaire ou rôle insuffisant",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/VehicleHistoryResponse"
-                }
-              }
-            }
-          },
-          "201" : {
-            "description" : "Événement ajouté",
             "content" : {
               "*/*" : {
                 "schema" : {
@@ -3880,11 +3989,11 @@
           }
         } ],
         "responses" : {
-          "403" : {
-            "description" : "Accès non autorisé à ce document"
-          },
           "401" : {
             "description" : "Non authentifié"
+          },
+          "403" : {
+            "description" : "Accès non autorisé à ce document"
           },
           "200" : {
             "description" : "Document récupéré avec succès",
@@ -3920,11 +4029,11 @@
           }
         } ],
         "responses" : {
-          "204" : {
-            "description" : "Document supprimé avec succès"
-          },
           "401" : {
             "description" : "Non authentifié"
+          },
+          "204" : {
+            "description" : "Document supprimé avec succès"
           },
           "403" : {
             "description" : "Accès non autorisé"
@@ -4262,6 +4371,101 @@
         } ]
       }
     },
+    "/api/recommendations/vehicles" : {
+      "get" : {
+        "tags" : [ "recommendation-controller" ],
+        "operationId" : "recommend",
+        "parameters" : [ {
+          "name" : "limit",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "maximum" : 20,
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 5
+          }
+        }, {
+          "name" : "city",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "departureCity",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "arrivalCity",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/VehicleResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recommendations/similar/{vehicleId}" : {
+      "get" : {
+        "tags" : [ "recommendation-controller" ],
+        "operationId" : "similar",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "limit",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "maximum" : 20,
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 3
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/VehicleResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/payments/{id}" : {
       "get" : {
         "tags" : [ "Payments" ],
@@ -4485,6 +4689,55 @@
         } ]
       }
     },
+    "/api/chatbot/stats" : {
+      "get" : {
+        "tags" : [ "Chatbot FAQ" ],
+        "summary" : "Get chatbot resolution rate, frequent intents, and language distribution",
+        "operationId" : "getStats",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChatbotStatsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/chatbot/faq" : {
+      "get" : {
+        "tags" : [ "Chatbot FAQ" ],
+        "summary" : "List active FAQ entries optionally filtered by language (fr, ar, en)",
+        "operationId" : "listFaq",
+        "parameters" : [ {
+          "name" : "lang",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FaqEntryResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/categories" : {
       "get" : {
         "tags" : [ "catalog-controller" ],
@@ -4636,6 +4889,9 @@
           "401" : {
             "description" : "Non authentifié"
           },
+          "403" : {
+            "description" : "Accès interdit (rôle ADMIN requis)"
+          },
           "200" : {
             "description" : "Liste paginée des utilisateurs récupérée",
             "content" : {
@@ -4645,9 +4901,6 @@
                 }
               }
             }
-          },
-          "403" : {
-            "description" : "Accès interdit (rôle ADMIN requis)"
           }
         },
         "security" : [ {
@@ -4782,7 +5035,7 @@
         "tags" : [ "Users" ],
         "summary" : "Statistiques utilisateurs (ADMIN)",
         "description" : "Retourne les compteurs globaux par rôle et documents en attente de vérification.",
-        "operationId" : "getStats",
+        "operationId" : "getStats_1",
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -5540,6 +5793,9 @@
           }
         } ],
         "responses" : {
+          "400" : {
+            "description" : "Type, format ou filtre invalide"
+          },
           "200" : {
             "description" : "Fichier CSV, XLSX ou PDF généré",
             "content" : {
@@ -5562,9 +5818,6 @@
                 }
               }
             }
-          },
-          "400" : {
-            "description" : "Type, format ou filtre invalide"
           },
           "202" : {
             "description" : "Export volumineux mis en file d'attente",
@@ -5601,6 +5854,15 @@
           }
         } ],
         "responses" : {
+          "404" : {
+            "description" : "Export introuvable"
+          },
+          "410" : {
+            "description" : "Le lien de téléchargement a expiré"
+          },
+          "403" : {
+            "description" : "Accès réservé aux administrateurs"
+          },
           "200" : {
             "description" : "État de l'export",
             "content" : {
@@ -5610,15 +5872,6 @@
                 }
               }
             }
-          },
-          "404" : {
-            "description" : "Export introuvable"
-          },
-          "403" : {
-            "description" : "Accès réservé aux administrateurs"
-          },
-          "410" : {
-            "description" : "Le lien de téléchargement a expiré"
           }
         },
         "security" : [ {
@@ -7588,6 +7841,20 @@
           "comparableListings" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "confidence" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "featureImportance" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "number",
+              "format" : "double"
+            }
+          },
+          "source" : {
+            "type" : "string"
           }
         }
       },
@@ -7702,6 +7969,34 @@
           }
         },
         "description" : "Détail du devis de réservation, en MAD"
+      },
+      "VehicleSearchInteractionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "categoryId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "brandId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "brand" : {
+            "type" : "string"
+          },
+          "city" : {
+            "type" : "string"
+          },
+          "priceMin" : {
+            "type" : "number"
+          },
+          "priceMax" : {
+            "type" : "number"
+          }
+        }
       },
       "PaymentRequest" : {
         "required" : [ "methode", "montant", "reservationId" ],
@@ -7924,6 +8219,83 @@
             "type" : "string"
           },
           "numeroDocument" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ChatbotMessageRequest" : {
+        "required" : [ "message" ],
+        "type" : "object",
+        "properties" : {
+          "message" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "sessionId" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "language" : {
+            "maxLength" : 5,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }
+      },
+      "ChatbotMessageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "sessionId" : {
+            "type" : "string"
+          },
+          "reply" : {
+            "type" : "string"
+          },
+          "quickReplies" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "intent" : {
+            "type" : "string"
+          },
+          "confidence" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "escalated" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ChatbotEscalateRequest" : {
+        "required" : [ "visitorEmail" ],
+        "type" : "object",
+        "properties" : {
+          "visitorEmail" : {
+            "maxLength" : 180,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "message" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "sessionId" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "language" : {
+            "maxLength" : 5,
+            "minLength" : 0,
             "type" : "string"
           }
         }
@@ -8493,12 +8865,6 @@
             "type" : "integer",
             "format" : "int32"
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
-          },
           "size" : {
             "type" : "integer",
             "format" : "int32"
@@ -8513,18 +8879,24 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          },
           "sort" : {
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/SortObject"
             }
           },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
-          },
           "numberOfElements" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
           },
           "empty" : {
             "type" : "boolean"
@@ -8538,23 +8910,23 @@
             "type" : "integer",
             "format" : "int64"
           },
+          "unpaged" : {
+            "type" : "boolean"
+          },
+          "paged" : {
+            "type" : "boolean"
+          },
           "sort" : {
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/SortObject"
             }
           },
-          "paged" : {
-            "type" : "boolean"
-          },
-          "unpaged" : {
-            "type" : "boolean"
-          },
-          "pageSize" : {
+          "pageNumber" : {
             "type" : "integer",
             "format" : "int32"
           },
-          "pageNumber" : {
+          "pageSize" : {
             "type" : "integer",
             "format" : "int32"
           }
@@ -8625,12 +8997,6 @@
             "type" : "integer",
             "format" : "int32"
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
-          },
           "size" : {
             "type" : "integer",
             "format" : "int32"
@@ -8645,18 +9011,24 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          },
           "sort" : {
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/SortObject"
             }
           },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
-          },
           "numberOfElements" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
           },
           "empty" : {
             "type" : "boolean"
@@ -8708,12 +9080,6 @@
             "type" : "integer",
             "format" : "int32"
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
-          },
           "size" : {
             "type" : "integer",
             "format" : "int32"
@@ -8728,18 +9094,24 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          },
           "sort" : {
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/SortObject"
             }
           },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
-          },
           "numberOfElements" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
           },
           "empty" : {
             "type" : "boolean"
@@ -8800,12 +9172,6 @@
             "type" : "integer",
             "format" : "int32"
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
-          },
           "size" : {
             "type" : "integer",
             "format" : "int32"
@@ -8820,21 +9186,101 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          },
           "sort" : {
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/SortObject"
             }
           },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
-          },
           "numberOfElements" : {
             "type" : "integer",
             "format" : "int32"
           },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
+          },
           "empty" : {
             "type" : "boolean"
+          }
+        }
+      },
+      "ChatbotStatsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "totalConversations" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "resolvedCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "escalatedCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "resolutionRate" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "frequentQuestions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FrequentQuestionItem"
+            }
+          },
+          "byLanguage" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        }
+      },
+      "FrequentQuestionItem" : {
+        "type" : "object",
+        "properties" : {
+          "intent" : {
+            "type" : "string"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "FaqEntryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "intent" : {
+            "type" : "string"
+          },
+          "question" : {
+            "type" : "string"
+          },
+          "reponse" : {
+            "type" : "string"
+          },
+          "categorie" : {
+            "type" : "string"
+          },
+          "langue" : {
+            "type" : "string"
+          },
+          "ordre" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -8848,12 +9294,6 @@
           "totalPages" : {
             "type" : "integer",
             "format" : "int32"
-          },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
           },
           "size" : {
             "type" : "integer",
@@ -8869,18 +9309,24 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          },
           "sort" : {
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/SortObject"
             }
           },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
-          },
           "numberOfElements" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
           },
           "empty" : {
             "type" : "boolean"
@@ -9303,12 +9749,6 @@
             "type" : "integer",
             "format" : "int32"
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
-          },
           "size" : {
             "type" : "integer",
             "format" : "int32"
@@ -9323,18 +9763,24 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          },
           "sort" : {
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/SortObject"
             }
           },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
-          },
           "numberOfElements" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
           },
           "empty" : {
             "type" : "boolean"
@@ -9361,12 +9807,6 @@
             "type" : "integer",
             "format" : "int32"
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
-          },
           "size" : {
             "type" : "integer",
             "format" : "int32"
@@ -9381,18 +9821,24 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          },
           "sort" : {
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/SortObject"
             }
           },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
-          },
           "numberOfElements" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
           },
           "empty" : {
             "type" : "boolean"
@@ -9496,12 +9942,6 @@
             "type" : "integer",
             "format" : "int32"
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
-          },
           "size" : {
             "type" : "integer",
             "format" : "int32"
@@ -9516,18 +9956,24 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          },
           "sort" : {
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/SortObject"
             }
           },
-          "pageable" : {
-            "$ref" : "#/components/schemas/PageableObject"
-          },
           "numberOfElements" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "pageable" : {
+            "$ref" : "#/components/schemas/PageableObject"
           },
           "empty" : {
             "type" : "boolean"

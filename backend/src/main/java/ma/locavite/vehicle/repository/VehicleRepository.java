@@ -22,6 +22,8 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long>, JpaSpec
 
     List<Vehicle> findByAgenceId(Long agenceId);
 
+    List<Vehicle> findByStatut(VehicleStatus statut);
+
     @Query("SELECT v.id FROM Vehicle v WHERE v.agenceId = :agenceId")
     List<Long> findIdsByAgenceId(@Param("agenceId") Long agenceId);
 

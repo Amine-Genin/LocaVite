@@ -34,6 +34,34 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long>,
 
     List<Reservation> findByStatutAndDateDebut(ReservationStatus statut, LocalDate dateDebut);
 
+    List<Reservation> findByUserIdAndStatutInOrderByCreatedAtDesc(
+            Long userId, Collection<ReservationStatus> statuses);
+
+    @Query("""
+        SELECT r.vehicleId, COUNT(r)
+        FROM Reservation r
+        WHERE r.statut IN :statuses
+        GROUP BY r.vehicleId
+    """)
+    List<Object[]> aggregateVehicleReservationCounts(@Param("statuses") Collection<ReservationStatus> statuses);
+
+    @Query("""
+        SELECT r.vehicleId, COUNT(r)
+        FROM Reservation r JOIN ma.locavite.vehicle.domain.Vehicle v ON v.id = r.vehicleId
+        WHERE r.userId <> :userId
+          AND r.statut IN :statuses
+          AND (v.category.id IN :categoryIds OR v.brand.id IN :brandIds
+               OR v.category.name IN :categoryNames OR v.brand.name IN :brandNames)
+        GROUP BY r.vehicleId
+    """)
+    List<Object[]> aggregateCollaborativeVehicleCounts(
+            @Param("userId") Long userId,
+            @Param("statuses") Collection<ReservationStatus> statuses,
+            @Param("categoryIds") Collection<Long> categoryIds,
+            @Param("brandIds") Collection<Long> brandIds,
+            @Param("categoryNames") Collection<String> categoryNames,
+            @Param("brandNames") Collection<String> brandNames);
+
     @Query("""
         SELECT COUNT(r) FROM Reservation r
         WHERE r.vehicleId = :vehicleId

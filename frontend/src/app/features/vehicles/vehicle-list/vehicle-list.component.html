@@ -1,4 +1,27 @@
 <main class="container vehicles-page" data-cy="vehicles-page">
+  @if (recommendedVehicles().length > 0) {
+    <section class="recommendations-section" data-cy="recommended-vehicles">
+      <header class="recommendations-header">
+        <h2>{{ 'VEHICLES.RECOMMENDATIONS.TITLE' | translate }}</h2>
+        <p>{{ 'VEHICLES.RECOMMENDATIONS.SUBTITLE' | translate }}</p>
+      </header>
+      <div class="vehicles-grid">
+        @for (vehicle of recommendedVehicles(); track vehicle.id) {
+          <app-vehicle-card
+            [vehicle]="vehicle"
+            [isFavorite]="isVehicleFavorite(vehicle)"
+            (favoriteToggle)="onFavoriteToggle($event)"
+          ></app-vehicle-card>
+        }
+      </div>
+    </section>
+  }
+  @if (recommendationsError()) {
+    <p class="recommendations-error" role="status">
+      {{ 'VEHICLES.RECOMMENDATIONS.ERROR' | translate }}
+    </p>
+  }
+
   <app-vehicle-filters #vehicleFilters (filtersChange)="onFiltersChange($event)"></app-vehicle-filters>
 
   <header class="page-header">

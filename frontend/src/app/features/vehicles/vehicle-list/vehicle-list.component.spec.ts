@@ -12,11 +12,15 @@ import { Vehicle, VehiclePageResponse } from '../models/vehicle.model';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { Router } from '@angular/router';
 import { VehicleFiltersComponent } from '../vehicle-filters/vehicle-filters.component';
+import { RecommendationService } from '../services/recommendation.service';
+import { AuthService } from '../../../core/auth/auth.service';
 
 describe('VehicleListComponent', () => {
   let component: VehicleListComponent;
   let fixture: ComponentFixture<VehicleListComponent>;
   let vehicleServiceSpy: jasmine.SpyObj<VehicleService>;
+  let recommendationServiceSpy: jasmine.SpyObj<RecommendationService>;
+  let authServiceSpy: jasmine.SpyObj<AuthService>;
 
   const mockVehicles: Vehicle[] = [
     {
@@ -80,6 +84,16 @@ describe('VehicleListComponent', () => {
     vehicleServiceSpy.getCategories.and.returnValue(of([]));
     vehicleServiceSpy.isFavorite.and.returnValue(false);
     vehicleServiceSpy.toggleFavorite.and.returnValue(true);
+    recommendationServiceSpy = jasmine.createSpyObj('RecommendationService', [
+      'getRecommendedVehicles',
+      'recordSearch',
+      'setFavorite',
+    ]);
+    recommendationServiceSpy.getRecommendedVehicles.and.returnValue(of([]));
+    recommendationServiceSpy.recordSearch.and.returnValue(of(void 0));
+    recommendationServiceSpy.setFavorite.and.returnValue(of(void 0));
+    authServiceSpy = jasmine.createSpyObj('AuthService', ['hasRole']);
+    authServiceSpy.hasRole.and.returnValue(false);
 
     await TestBed.configureTestingModule({
       imports: [VehicleListComponent, TranslateModule.forRoot()],
@@ -87,6 +101,8 @@ describe('VehicleListComponent', () => {
         provideNoopAnimations(),
         provideRouter([]),
         { provide: VehicleService, useValue: vehicleServiceSpy },
+        { provide: RecommendationService, useValue: recommendationServiceSpy },
+        { provide: AuthService, useValue: authServiceSpy },
         {
           provide: LanguageService,
           useValue: {
@@ -115,6 +131,16 @@ describe('VehicleListComponent', () => {
 
     const cards = fixture.nativeElement.querySelectorAll('app-vehicle-card');
     expect(cards.length).toBe(mockVehicles.length);
+  });
+
+  it('should load personalized recommendations for clients', () => {
+    authServiceSpy.hasRole.and.returnValue(true);
+    recommendationServiceSpy.getRecommendedVehicles.and.returnValue(of([mockVehicles[0]]));
+
+    fixture.detectChanges();
+
+    expect(recommendationServiceSpy.getRecommendedVehicles).toHaveBeenCalledWith(5);
+    expect(component.recommendedVehicles()).toEqual([mockVehicles[0]]);
   });
 
   it('should change page and call VehicleService.search with updated pagination parameters', () => {
