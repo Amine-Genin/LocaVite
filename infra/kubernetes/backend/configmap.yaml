@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: locavite-backend-config
+  namespace: locavite
+  labels:
+    app.kubernetes.io/name: locavite-backend
+    app.kubernetes.io/part-of: locavite
+data:
+  PORT: "8080"
+  SPRING_PROFILES_ACTIVE: "prod"
+  DB_HOST: "postgres-managed.locavite.svc.cluster.local"
+  DB_PORT: "5432"
+  DB_NAME: "locavite"
+  DB_USER: "locavite_app"
+  REDIS_HOST: "redis-managed.locavite.svc.cluster.local"
+  REDIS_PORT: "6379"
+  MINIO_ENDPOINT: "https://storage.locavite.ma"
+  ML_PRICING_BASE_URL: "http://ml-service.locavite.svc.cluster.local:8000"
+  SECURITY_REQUIRE_HTTPS: "true"
+  IOT_SPEED_LIMIT_KMH: "120"
+  IOT_RETENTION_CRON: "0 30 3 * * *"
