@@ -1,0 +1,15 @@
+{{- if and .Values.frontend.enabled .Values.frontend.pdb.enabled }}
+{{- $fullName := include "locavite.componentName" (dict "root" . "component" "frontend") -}}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $fullName }}-pdb
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "locavite.componentLabels" (dict "root" . "component" "frontend") | nindent 4 }}
+spec:
+  minAvailable: {{ .Values.frontend.pdb.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "locavite.componentSelectorLabels" (dict "root" . "component" "frontend") | nindent 6 }}
+{{- end }}
