@@ -9,6 +9,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { UserService } from './services/user.service';
 import { AuthService } from '../../core/auth/auth.service';
+import { PushNotificationService } from '../../core/services/push-notification.service';
 import { DocumentStatus, DocumentType, User, UserDocument } from './models/user.model';
 import { OcrConfirmPayload } from './models/ocr.model';
 import { BadgeTone } from '../../shared/components/status-badge/status-badge.component';
@@ -44,6 +45,7 @@ import {
 export class ProfileComponent implements OnInit {
   private readonly userService = inject(UserService);
   private readonly authService = inject(AuthService);
+  readonly pushService = inject(PushNotificationService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly fb = inject(FormBuilder);
   private readonly translate = inject(TranslateService, { optional: true });
@@ -72,6 +74,14 @@ export class ProfileComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadProfile();
+  }
+
+  async togglePushNotifications(): Promise<void> {
+    if (this.pushService.optOut() || !this.pushService.isSubscribed()) {
+      await this.pushService.optInNotifications();
+    } else {
+      await this.pushService.optOutNotifications();
+    }
   }
 
   loadProfile(): void {

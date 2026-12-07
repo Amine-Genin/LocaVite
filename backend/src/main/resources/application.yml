@@ -137,6 +137,13 @@ twilio:
       ar: ${TWILIO_WHATSAPP_TEMPLATE_AR:}
       en: ${TWILIO_WHATSAPP_TEMPLATE_EN:}
 
+webpush:
+  enabled: ${WEBPUSH_ENABLED:true}
+  vapid:
+    public-key: ${VAPID_PUBLIC_KEY:BJabVm28c8Qc9sYLtFY21ljCWuiGsryPCPw2GMUpwI4FhDY9tWSJ0bsM-PhBPvQoQY9iUhHMwlKPpSVh_EsdehA}
+    private-key: ${VAPID_PRIVATE_KEY:_4ZmjBvmp_0eycP3q9XtqoLh8cG3ODPcVv97BYarL04}
+    subject: ${VAPID_SUBJECT:mailto:contact@locavite.ma}
+
 springdoc:
   api-docs:
     path: /v3/api-docs

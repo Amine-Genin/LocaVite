@@ -58,6 +58,13 @@ twilio:
   phone-number: +212522000000
   whatsapp-number: whatsapp:+14155238886
 
+webpush:
+  enabled: false
+  vapid:
+    public-key: BJabVm28c8Qc9sYLtFY21ljCWuiGsryPCPw2GMUpwI4FhDY9tWSJ0bsM-PhBPvQoQY9iUhHMwlKPpSVh_EsdehA
+    private-key: _4ZmjBvmp_0eycP3q9XtqoLh8cG3ODPcVv97BYarL04
+    subject: mailto:contact@locavite.ma
+
 
 cmi:
   merchant-id: test_merchant

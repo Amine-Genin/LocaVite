@@ -89,6 +89,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/public/invoices/**").permitAll()
                 .requestMatchers("/api/payments/cmi/callback", "/api/payments/cmi/webhook").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/notifications/twilio/whatsapp/status").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/push/vapid-public-key").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/iot/location").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/reservations/quote").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/reservations/*/contract/digital").permitAll()

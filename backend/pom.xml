@@ -34,6 +34,7 @@
         <jacoco.version>0.8.12</jacoco.version>
         <sonar.version>5.8.0.7211</sonar.version>
         <twilio.version>10.5.0</twilio.version>
+        <web-push.version>5.1.1</web-push.version>
         <resilience4j.version>2.2.0</resilience4j.version>
         <tess4j.version>5.11.0</tess4j.version>
         <opencv.version>4.9.0-0</opencv.version>
@@ -222,6 +223,12 @@
             <groupId>com.twilio.sdk</groupId>
             <artifactId>twilio</artifactId>
             <version>${twilio.version}</version>
+        </dependency>
+        <!-- Web Push (VAPID) pour les notifications push PWA. -->
+        <dependency>
+            <groupId>nl.martijndwars</groupId>
+            <artifactId>web-push</artifactId>
+            <version>${web-push.version}</version>
         </dependency>
         <!-- Resilience4j pour le retry et circuit breaker CMI. -->
         <dependency>

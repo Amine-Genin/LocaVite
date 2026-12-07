@@ -17,6 +17,22 @@
     "CANCEL": "Annuler",
     "CURRENCY_MAD": "DH"
   },
+  "PUSH": {
+    "PROMPT_TITLE": "Activer les notifications push",
+    "PROMPT_BODY": "Recevez vos confirmations de réservation, rappels J-1, fins de location, réponses chatbot et nouvelles annonces favorites même quand l'app est fermée.",
+    "ENABLE_BTN": "Activer",
+    "DISABLE_BTN": "Désactiver les push",
+    "OPT_OUT_BTN": "Ne plus demander",
+    "DISMISS": "Fermer",
+    "NOTIFICATIONS_LABEL": "Notifications push",
+    "MARK_ALL_READ": "Tout marquer lu",
+    "EMPTY": "Aucune notification récente",
+    "SECTION_TITLE": "Notifications push PWA",
+    "STATUS_SUBSCRIBED": "Activées sur cet appareil",
+    "STATUS_OPTED_OUT": "Désactivées (opt-out)",
+    "STATUS_DENIED": "Bloquées dans les paramètres du navigateur",
+    "STATUS_INACTIVE": "Non activées sur cet appareil"
+  },
   "NAV": {
     "RENT_CAR": "Louer une voiture",
     "BUY_CAR": "Acheter une voiture",
