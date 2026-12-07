@@ -4,6 +4,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../../core/auth/auth.service';
+import { NetworkService } from '../../../core/services/network.service';
+import { OfflineSyncService } from '../../../core/services/offline-sync.service';
 import {
   PushNotificationItem,
   PushNotificationService,
@@ -134,6 +136,28 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
         </nav>
 
         <div class="navbar-actions">
+          <a
+            routerLink="/offline"
+            class="network-pill"
+            [class.offline]="!networkService.isOnline()"
+            [attr.title]="
+              (networkService.isOnline() ? 'OFFLINE.STATUS_ONLINE' : 'OFFLINE.STATUS_OFFLINE')
+                | translate
+            "
+            data-cy="network-status-indicator"
+          >
+            <span class="network-dot"></span>
+            <span class="network-label">
+              {{
+                (networkService.isOnline() ? 'OFFLINE.STATUS_ONLINE' : 'OFFLINE.STATUS_OFFLINE')
+                  | translate
+              }}
+            </span>
+            @if (offlineSync.pendingCount() > 0) {
+              <span class="network-pending">{{ offlineSync.pendingCount() }}</span>
+            }
+          </a>
+
           <app-language-switcher [variant]="'buttons'"></app-language-switcher>
 
           @if (auth.isLoggedIn()) {
@@ -366,6 +390,45 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
         align-items: center;
         gap: 12px;
         flex-shrink: 0;
+      }
+
+      .network-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        color: #166534;
+        background: #dcfce7;
+        border: 1px solid #bbf7d0;
+      }
+
+      .network-pill.offline {
+        color: #991b1b;
+        background: #fee2e2;
+        border-color: #fecaca;
+      }
+
+      .network-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: #16a34a;
+      }
+
+      .network-pill.offline .network-dot {
+        background: #dc2626;
+      }
+
+      .network-pending {
+        padding: 0 6px;
+        border-radius: 999px;
+        background: #f59e0b;
+        color: #ffffff;
+        font-size: 11px;
       }
 
       .push-bell-wrapper {
@@ -625,6 +688,8 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
 })
 export class NavbarComponent {
   readonly auth = inject(AuthService);
+  readonly networkService = inject(NetworkService);
+  readonly offlineSync = inject(OfflineSyncService);
   readonly pushService = inject(PushNotificationService);
   readonly notifPanelOpen = signal(false);
   private readonly translate = inject(TranslateService, { optional: true });
