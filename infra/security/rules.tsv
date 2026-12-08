@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 # Règles OWASP ZAP (Baseline & Full Scan) — LocaVite
 # Format : <ID>\t<ACTION: FAIL|WARN|IGNORE>\t(<Description>)
 # Politique CI : toute alerte High/Critical entraîne FAIL ; les Medium acceptées sont documentées dans docs/security/owasp-zap.md
@@ -34,3 +35,27 @@
 90004	WARN	(Insufficient Site Isolation Against Spectre Vulnerability Header - informatif)
 100000	IGNORE	(A Client Error response code was returned by the server sur routes d'API REST protégées 401/403/404)
 10109	IGNORE	(Modern Web Application - alerte informative SPA Angular)
+=======
+# OWASP ZAP Rules Configuration for LocaVite
+# Format: <plugin_id>	<IGNORE|WARN|FAIL>	[optional_url_regex]
+# Note: Rules not listed default to WARN; CI enforcement in check-zap-report.py fails on any High/Critical alert.
+
+# Angular Service Worker manifest contains ~70 SHA-1 asset hashes that false-positive as Visa/card digits in PII Disclosure (10062)
+10062	IGNORE	.*/ngsw\.json(\?.*)?$
+
+# Browser-only Sec-Fetch-* request headers reported as Informational by ZAP when spidering without Sec-Fetch simulation
+90005	IGNORE
+
+# Informational / Accepted Low-Risk items (still reported in HTML/JSON artifacts)
+10015	WARN
+10017	WARN
+10035	WARN
+10049	WARN
+10055	WARN
+10096	WARN
+10098	WARN
+90004	WARN
+
+# Vulnerable JS Libraries (A06) must never be ignored
+10003	FAIL
+>>>>>>> Stashed changes

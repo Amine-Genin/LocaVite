@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 # Configuration OWASP ZAP Automation Framework (LocaVite)
 # Référence : ghcr.io/zaproxy/zaproxy:stable
 # Couverture : OWASP Top 10 (A01 à A10)
@@ -36,6 +37,35 @@ env:
     progressToStdout: true
   vars:
     ZAP_TARGET_URL: "http://127.0.0.1:8080"
+=======
+# OWASP ZAP Automation Framework & Baseline Configuration - LocaVite
+env:
+  contexts:
+    - name: LocaVite
+      urls:
+        - "http://127.0.0.1:8080"
+      includePaths:
+        - "http://127.0.0.1:8080.*"
+      excludePaths:
+        - "http://127\\.0\\.0\\.1:8080/healthz.*"
+        - "http://127\\.0\\.0\\.1:8080/actuator/health.*"
+        - "http://127\\.0\\.0\\.1:8080/ngsw\\.json.*"
+        - "http://127\\.0\\.0\\.1:8080/assets/.*"
+        - ".*\\.(?:png|jpg|jpeg|gif|svg|ico|woff2?|ttf|eot)$"
+      authentication:
+        method: "json"
+        parameters:
+          loginRequestUrl: "http://127.0.0.1:8080/api/auth/login"
+          loginRequestBody: '{"email":"%username%","password":"%password%"}'
+        verification:
+          method: "response"
+          loggedInRegex: "\\Q\"accessToken\"\\E"
+          loggedOutRegex: "\\Q\"status\":401\\E"
+  parameters:
+    failOnError: false
+    failOnWarning: false
+    progressToStdout: true
+>>>>>>> Stashed changes
 
 jobs:
   - type: passiveScan-config
@@ -46,6 +76,7 @@ jobs:
 
   - type: spider
     parameters:
+<<<<<<< Updated upstream
       context: "locavite-app"
       maxDuration: 5
       maxDepth: 5
@@ -56,6 +87,12 @@ jobs:
       context: "locavite-app"
       maxDuration: 5
       maxCrawlDepth: 5
+=======
+      context: LocaVite
+      maxDuration: 5
+      maxDepth: 5
+      acceptCookies: true
+>>>>>>> Stashed changes
 
   - type: passiveScan-wait
     parameters:
@@ -63,6 +100,7 @@ jobs:
 
   - type: activeScan
     parameters:
+<<<<<<< Updated upstream
       context: "locavite-app"
       policy: "Default Policy"
       maxRuleDurationInMins: 5
@@ -99,10 +137,18 @@ jobs:
           name: "Server Side Request Forgery"
           threshold: "medium"
           strength: "high"
+=======
+      context: LocaVite
+      policy: "Default Policy"
+      maxRuleDurationInMins: 3
+      maxScanDurationInMins: 15
+      threadPerHost: 2
+>>>>>>> Stashed changes
 
   - type: report
     parameters:
       template: "traditional-html"
+<<<<<<< Updated upstream
       reportDir: "/zap/wrk/infra/security/zap-reports"
       reportFile: "zap-full-report.html"
       reportTitle: "LocaVite — Rapport OWASP ZAP"
@@ -124,3 +170,9 @@ jobs:
     parameters:
       errorLevel: "High"
       warnLevel: "Medium"
+=======
+      reportDir: "infra/security/zap-reports"
+      reportFile: "zap-report.html"
+      reportTitle: "LocaVite OWASP ZAP Security Report"
+      reportDescription: "Automated OWASP Top 10 scan for LocaVite (Angular + Spring Boot + Nginx)"
+>>>>>>> Stashed changes
