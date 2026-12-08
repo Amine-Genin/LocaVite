@@ -1,0 +1,103 @@
+name: OWASP ZAP Security Scan
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+  schedule:
+    # Full scan hebdomadaire chaque dimanche à 03h00 UTC
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+    inputs:
+      scan_type:
+        description: 'Type de scan ZAP (baseline ou full)'
+        required: false
+        default: 'baseline'
+        type: choice
+        options:
+          - baseline
+          - full
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  zap-scan:
+    name: >-
+      ${{ (github.event_name == 'schedule' || github.event.inputs.scan_type == 'full')
+        && 'OWASP ZAP Full Scan (Hebdomadaire)'
+        || 'OWASP ZAP Baseline Scan (PR)' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Start application stack (Docker Compose)
+        if: vars.ZAP_TARGET_URL == ''
+        run: |
+          docker compose -f infra/docker/docker-compose.yml up -d
+          docker compose -f infra/docker/docker-compose.yml exec -T postgres sh -c 'until pg_isready -h 127.0.0.1 -p 5432 -U locavite -d locavite; do sleep 1; done'
+          echo "Infra ready for local/staging target"
+
+      - name: Set target URL & prepare reports directory
+        run: |
+          TARGET="${{ vars.ZAP_TARGET_URL }}"
+          if [ -z "$TARGET" ]; then
+            TARGET="http://host.docker.internal:8080"
+          fi
+          echo "ZAP_TARGET=$TARGET" >> "$GITHUB_ENV"
+          mkdir -p infra/security/zap-reports
+
+      - name: Run OWASP ZAP Baseline Scan (PR)
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.event.inputs.scan_type != 'full')
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: ${{ env.ZAP_TARGET }}
+          rules_file_name: 'infra/security/rules.tsv'
+          cmd_options: '-a -j -z "-configfile /zap/wrk/infra/security/zap-config.yaml"'
+          artifact_name: 'zap-baseline-report'
+          fail_action: true
+          allow_issue_writing: false
+
+      - name: Run OWASP ZAP Full Scan (Weekly)
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.event.inputs.scan_type == 'full')
+        uses: zaproxy/action-full-scan@v0.12.0
+        with:
+          target: ${{ env.ZAP_TARGET }}
+          rules_file_name: 'infra/security/rules.tsv'
+          cmd_options: '-a -j -m 15'
+          artifact_name: 'zap-full-report'
+          fail_action: true
+          allow_issue_writing: false
+
+      - name: Enforce Zero High/Critical Gate on ZAP JSON Report
+        if: always()
+        run: |
+          if [ -f report_json.json ]; then
+            cp report_json.json infra/security/zap-reports/zap-report.json
+            python3 infra/security/check-zap-report.py infra/security/zap-reports/zap-report.json
+          fi
+          if [ -f report_html.html ]; then
+            cp report_html.html infra/security/zap-reports/zap-baseline-report.html
+          fi
+
+      - name: Archive ZAP HTML & JSON reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: owasp-zap-reports
+          path: infra/security/zap-reports/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Stop Docker stack
+        if: always() && vars.ZAP_TARGET_URL == ''
+        run: docker compose -f infra/docker/docker-compose.yml down -v

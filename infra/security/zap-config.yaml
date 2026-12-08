@@ -1,0 +1,126 @@
+# Configuration OWASP ZAP Automation Framework (LocaVite)
+# Référence : ghcr.io/zaproxy/zaproxy:stable
+# Couverture : OWASP Top 10 (A01 à A10)
+
+env:
+  contexts:
+    - name: "locavite-app"
+      urls:
+        - "${ZAP_TARGET_URL:-http://localhost:8080}"
+      includePaths:
+        - "${ZAP_TARGET_URL:-http://localhost:8080}/.*"
+      excludePaths:
+        # Exclusions : healthchecks, endpoints publics de documentation et ressources statiques
+        - "${ZAP_TARGET_URL:-http://localhost:8080}/actuator/health.*"
+        - "${ZAP_TARGET_URL:-http://localhost:8080}/actuator/info.*"
+        - "${ZAP_TARGET_URL:-http://localhost:8080}/healthz.*"
+        - "${ZAP_TARGET_URL:-http://localhost:8080}/swagger-ui.*"
+        - "${ZAP_TARGET_URL:-http://localhost:8080}/v3/api-docs.*"
+        - "${ZAP_TARGET_URL:-http://localhost:8080}/assets/.*"
+        - "${ZAP_TARGET_URL:-http://localhost:8080}/.*\\.(css|js|png|jpg|jpeg|svg|woff2?|ico)$"
+      authentication:
+        method: "json"
+        parameters:
+          loginUrl: "${ZAP_TARGET_URL:-http://localhost:8080}/api/auth/login"
+          loginRequestData: '{"email":"{%username%}","password":"{%password%}"}'
+        verification:
+          method: "response"
+          loggedOutRegex: "401|Unauthorized"
+      sessionManagement:
+        method: "headers"
+        parameters:
+          Authorization: "Bearer {%json:accessToken%}"
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+  vars:
+    ZAP_TARGET_URL: "http://localhost:8080"
+
+jobs:
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 10
+      scanOnlyInScope: true
+      enableTags: true
+
+  - type: spider
+    parameters:
+      context: "locavite-app"
+      maxDuration: 5
+      maxDepth: 5
+      maxChildren: 15
+
+  - type: spiderAjax
+    parameters:
+      context: "locavite-app"
+      maxDuration: 5
+      maxCrawlDepth: 5
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+
+  - type: activeScan
+    parameters:
+      context: "locavite-app"
+      policy: "Default Policy"
+      maxRuleDurationInMins: 5
+      maxScanDurationInMins: 25
+      threadPerHost: 4
+    policyDefinition:
+      defaultStrength: "medium"
+      defaultThreshold: "medium"
+      rules:
+        # A01 Broken Access Control & Path Traversal
+        - id: 6
+          name: "Path Traversal"
+          threshold: "medium"
+          strength: "high"
+        # A03 Injection (SQL, XSS, Command, XXE)
+        - id: 40018
+          name: "SQL Injection"
+          threshold: "medium"
+          strength: "high"
+        - id: 40012
+          name: "Cross Site Scripting (Reflected)"
+          threshold: "medium"
+          strength: "high"
+        - id: 40014
+          name: "Cross Site Scripting (Persistent)"
+          threshold: "medium"
+          strength: "high"
+        - id: 90020
+          name: "Remote OS Command Injection"
+          threshold: "medium"
+          strength: "high"
+        # A10 Server-Side Request Forgery
+        - id: 40046
+          name: "Server Side Request Forgery"
+          threshold: "medium"
+          strength: "high"
+
+  - type: report
+    parameters:
+      template: "traditional-html"
+      reportDir: "/zap/wrk/infra/security/zap-reports"
+      reportFile: "zap-full-report.html"
+      reportTitle: "LocaVite — Rapport OWASP ZAP"
+      displayReport: false
+    risks:
+      - high
+      - medium
+      - low
+      - info
+
+  - type: report
+    parameters:
+      template: "traditional-json"
+      reportDir: "/zap/wrk/infra/security/zap-reports"
+      reportFile: "zap-report.json"
+      displayReport: false
+
+  - type: exitStatus
+    parameters:
+      errorLevel: "High"
+      warnLevel: "Medium"
