@@ -7,11 +7,12 @@ Le dossier `infra/` regroupe l'ensemble des ressources nécessaires au développ
 | Dossier | Contenu |
 |---|---|
 | `docker/` | Configurations Docker Compose pour le développement local (`docker-compose.yml`), SonarQube (`docker-compose.sonar.yml`) et le staging (`docker-compose.staging.yml`) |
-| `kubernetes/` | Manifests Kubernetes / K3s (`staging-deployment.yaml`) : Namespace, Deployments, Services, Probes et Ingress |
-| `load-tests/` | Suite de tests de charge **k6** (`scripts/`, rapports HTML/JSON dans `results/` et analyse dans [`load-tests/README.md`](load-tests/README.md)) |
 | `helm/locavite/` | Chart Helm 3 complet (`Chart.yaml`, `values-*.yaml`, `templates/`, SealedSecrets) pour déploiement `dev`, `staging` et `prod` |
 | `kubernetes/` | Manifests Kubernetes bruts (`backend/`, `frontend/`) : Namespace, Deployments, Services, HPA, PDB, NetworkPolicy et Ingress |
+| `load-tests/` | Suite de tests de charge **k6** (`scripts/`, rapports HTML/JSON dans `results/` et analyse dans [`load-tests/README.md`](load-tests/README.md)) |
+| `security/` | Configuration **OWASP ZAP** (`zap-config.yaml`, `rules.tsv`, gate CI [`check-zap-report.py`](security/check-zap-report.py)) et rapports dans `zap-reports/` ([`docs/security/owasp-zap.md`](../docs/security/owasp-zap.md)) |
 | `scripts/` | Scripts d'automatisation et de test du health check / rollback (`test-staging-rollback.sh`) |
+| `security/` | Configuration OWASP ZAP (`zap-config.yaml`, `rules.tsv`), validation CI (`check-zap-report.py`) et rapports archivés (`zap-reports/`) |
 
 ---
 
@@ -366,4 +367,16 @@ helm history locavite -n locavite
 # Rollback vers une révision précédente (ex: révision 1)
 helm rollback locavite 1 -n locavite
 ```
+
+---
+
+## 🛡️ Sécurité applicative (OWASP ZAP)
+
+Le workflow [`.github/workflows/owasp-zap.yml`](../.github/workflows/owasp-zap.yml) exécute automatiquement un **baseline scan** à chaque Pull Request et un **full scan** hebdomadaire avec `ghcr.io/zaproxy/zaproxy:stable`.
+
+- Configuration ZAP : [`infra/security/zap-config.yaml`](security/zap-config.yaml) & [`infra/security/rules.tsv`](security/rules.tsv)
+- Script d'enforcement CI : [`infra/security/check-zap-report.py`](security/check-zap-report.py) (bloque la CI si `High` ou `Critical`)
+- Rapports archivés : [`infra/security/zap-reports/`](security/zap-reports/README.md)
+- Documentation complète : [`docs/security/owasp-zap.md`](../docs/security/owasp-zap.md)
+
 

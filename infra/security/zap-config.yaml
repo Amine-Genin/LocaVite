@@ -1,0 +1,105 @@
+# Configuration OWASP ZAP Automation Framework (LocaVite)
+# Référence : ghcr.io/zaproxy/zaproxy:stable
+# Couverture : OWASP Top 10 (A01 à A10)
+
+env:
+  contexts:
+    - name: "locavite-app"
+      urls:
+        - "http://127.0.0.1:8080"
+      includePaths:
+        - "http://127.0.0.1:8080.*"
+      excludePaths:
+        - "http://127\\.0\\.0\\.1:8080/healthz.*"
+        - "http://127\\.0\\.0\\.1:8080/actuator/health.*"
+        - "http://127\\.0\\.0\\.1:8080/actuator/info.*"
+        - "http://127\\.0\\.0\\.1:8080/ngsw\\.json.*"
+        - "http://127\\.0\\.0\\.1:8080/swagger-ui.*"
+        - "http://127\\.0\\.0\\.1:8080/v3/api-docs.*"
+        - "http://127\\.0\\.0\\.1:8080/assets/.*"
+        - ".*\\.(?:png|jpg|jpeg|gif|svg|ico|woff2?|ttf|eot)$"
+      authentication:
+        method: "json"
+        parameters:
+          loginRequestUrl: "http://127.0.0.1:8080/api/auth/login"
+          loginRequestBody: '{"email":"%username%","password":"%password%"}'
+        verification:
+          method: "response"
+          loggedInRegex: "\\Q\"accessToken\"\\E"
+          loggedOutRegex: "\\Q\"status\":401\\E"
+  parameters:
+    failOnError: false
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 10
+      scanOnlyInScope: true
+      enableTags: true
+
+  - type: spider
+    parameters:
+      context: "locavite-app"
+      maxDuration: 5
+      maxDepth: 5
+      acceptCookies: true
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+
+  - type: activeScan
+    parameters:
+      context: "locavite-app"
+      policy: "Default Policy"
+      maxRuleDurationInMins: 3
+      maxScanDurationInMins: 15
+      threadPerHost: 2
+    policyDefinition:
+      defaultStrength: "medium"
+      defaultThreshold: "medium"
+      rules:
+        # A01 Broken Access Control & Path Traversal
+        - id: 6
+          name: "Path Traversal"
+          threshold: "medium"
+          strength: "high"
+        # A03 Injection (SQL, XSS, Command)
+        - id: 40018
+          name: "SQL Injection"
+          threshold: "medium"
+          strength: "high"
+        - id: 40012
+          name: "Cross Site Scripting (Reflected)"
+          threshold: "medium"
+          strength: "high"
+        - id: 40014
+          name: "Cross Site Scripting (Persistent)"
+          threshold: "medium"
+          strength: "high"
+        - id: 90020
+          name: "Remote OS Command Injection"
+          threshold: "medium"
+          strength: "high"
+        # A10 Server-Side Request Forgery
+        - id: 40046
+          name: "Server Side Request Forgery"
+          threshold: "medium"
+          strength: "high"
+
+  - type: report
+    parameters:
+      template: "traditional-html"
+      reportDir: "infra/security/zap-reports"
+      reportFile: "zap-report.html"
+      reportTitle: "LocaVite OWASP ZAP Security Report"
+      reportDescription: "Automated OWASP Top 10 scan for LocaVite (Angular + Spring Boot + Nginx)"
+
+  - type: report
+    parameters:
+      template: "traditional-json"
+      reportDir: "infra/security/zap-reports"
+      reportFile: "report_json.json"
+      displayReport: false
