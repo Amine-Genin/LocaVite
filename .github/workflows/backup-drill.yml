@@ -44,19 +44,24 @@ jobs:
           --health-timeout=5s
           --health-retries=10
 
-      minio:
-        image: 2821568820/minio:RELEASE.2024-10-13T13-34-11Z
-        env:
-          MINIO_ROOT_USER: locavite
-          MINIO_ROOT_PASSWORD: locavite_dev_password
-        ports:
-          - 9000:9000
-        options: >-
-          server /data
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Start MinIO service
+        run: |
+          docker run -d --name minio-drill -p 9000:9000 \
+            -e MINIO_ROOT_USER=locavite \
+            -e MINIO_ROOT_PASSWORD=locavite_dev_password \
+            2821568820/minio:RELEASE.2024-10-13T13-34-11Z server /data
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:9000/minio/health/live >/dev/null 2>&1; then
+              echo "MinIO ready"
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:9000/minio/health/live >/dev/null
 
       - name: Install PostgreSQL client, GPG, and MinIO Client (mc)
         run: |
@@ -106,3 +111,7 @@ jobs:
             ./infra/scripts/restore-db.sh --latest-remote
           mc stat locavite-remote/locavite-backups/minio/locavite-documents/sample-doc.txt
           rm -f "$KEY_FILE"
+
+      - name: Stop MinIO service
+        if: always()
+        run: docker rm -f minio-drill || true
