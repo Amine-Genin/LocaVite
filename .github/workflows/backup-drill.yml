@@ -67,9 +67,17 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client gnupg curl
-          curl -fsSL https://dl.min.io/client/mc/release/linux-amd64/mc -o /tmp/mc
+          MC_PATH="$(docker exec minio-drill sh -c 'command -v mc' || true)"
+          if [ -n "$MC_PATH" ]; then
+            docker cp "minio-drill:${MC_PATH}" /tmp/mc
+          else
+            docker create --name mc-extract minio/mc:latest >/dev/null
+            docker cp mc-extract:/usr/bin/mc /tmp/mc
+            docker rm -f mc-extract >/dev/null
+          fi
           chmod +x /tmp/mc
           sudo mv /tmp/mc /usr/local/bin/mc
+          mc --version
 
       - name: Validate bash script syntax
         run: |
