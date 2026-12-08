@@ -76,7 +76,20 @@ export class LanguageService {
     }
 
     if (this.dirService) {
-      (this.dirService as { value: Direction }).value = dir;
+      const dirMutable = this.dirService as unknown as {
+        valueSignal?: { set: (value: Direction) => void };
+        value?: Direction;
+      };
+      if (dirMutable.valueSignal && typeof dirMutable.valueSignal.set === 'function') {
+        dirMutable.valueSignal.set(dir);
+      } else {
+        const desc =
+          Object.getOwnPropertyDescriptor(Object.getPrototypeOf(this.dirService), 'value') ??
+          Object.getOwnPropertyDescriptor(this.dirService, 'value');
+        if (desc?.writable || desc?.set) {
+          dirMutable.value = dir;
+        }
+      }
       this.dirService.change.emit(dir);
     }
   }
