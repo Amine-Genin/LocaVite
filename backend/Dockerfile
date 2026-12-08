@@ -9,7 +9,6 @@ WORKDIR /build
 
 # Mise en cache des dépendances Maven
 COPY pom.xml ./
-COPY module-common ./module-common
 RUN mvn dependency:go-offline -B -Daether.remoteRepositoryFilter.prefixes=false -Dmaven.wagon.http.retryHandler.count=3 || true
 
 # Copie des sources et packaging de l'exécutable Spring Boot

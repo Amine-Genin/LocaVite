@@ -119,7 +119,7 @@ cmi:
 
 security:
   require-https: ${SECURITY_REQUIRE_HTTPS:true}
-  actuator-require-admin: ${SECURITY_ACTUATOR_REQUIRE_ADMIN:false}
+  actuator-require-admin: ${SECURITY_ACTUATOR_REQUIRE_ADMIN:true}
   swagger-public: ${SECURITY_SWAGGER_PUBLIC:true}
   cors:
     allowed-origins:
@@ -138,7 +138,7 @@ security:
     strict-double-submit: ${SECURITY_CSRF_STRICT:false}
     origin-check-enabled: ${SECURITY_CSRF_ORIGIN_CHECK:true}
   headers:
-    content-security-policy: "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+    content-security-policy: "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
     permissions-policy: "geolocation=(), microphone=(), camera=(), payment=(self)"
   jwt:
     secret: ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970337336763979244226452948404D6351655468576D5A7134743777217A25432A}

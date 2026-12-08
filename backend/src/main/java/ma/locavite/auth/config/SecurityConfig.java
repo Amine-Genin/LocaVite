@@ -153,7 +153,16 @@ public class SecurityConfig {
                     .requestMatchers(HttpMethod.GET, "/api/seasons", "/api/seasons/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/sale-listings", "/api/sale-listings/**").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/sale-listings/*/contact").permitAll()
-                    .requestMatchers("/api/vehicles", "/api/vehicles/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/vehicles", "/api/vehicles/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/vehicles/*/photos/**").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/vehicles", "/api/vehicles/**")
+                        .hasAnyRole("AGENCE", "ADMIN")
+                    .requestMatchers(HttpMethod.PUT, "/api/vehicles/**")
+                        .hasAnyRole("AGENCE", "ADMIN")
+                    .requestMatchers(HttpMethod.DELETE, "/api/vehicles/**")
+                        .hasAnyRole("AGENCE", "ADMIN")
+                    .requestMatchers("/api/chatbot", "/api/chatbot/**", "/api/push", "/api/push/**")
+                        .permitAll()
                     .requestMatchers("/actuator/health", "/actuator/health/**").permitAll();
 
                 if (hardeningProperties.isSwaggerPublic()) {

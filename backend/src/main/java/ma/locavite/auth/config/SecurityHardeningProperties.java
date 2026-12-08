@@ -11,7 +11,7 @@ import java.util.List;
 public class SecurityHardeningProperties {
 
     private boolean requireHttps = true;
-    private boolean actuatorRequireAdmin = false;
+    private boolean actuatorRequireAdmin = true;
     private boolean swaggerPublic = true;
     private Cors cors = new Cors();
     private RateLimit rateLimit = new RateLimit();
@@ -163,7 +163,7 @@ public class SecurityHardeningProperties {
 
     public static class Headers {
         private String contentSecurityPolicy =
-                "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+                "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
         private String permissionsPolicy = "geolocation=(), microphone=(), camera=(), payment=(self)";
 
         public String getContentSecurityPolicy() {

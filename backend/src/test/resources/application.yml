@@ -36,7 +36,7 @@ spring:
 
 security:
   require-https: false
-  actuator-require-admin: false
+  actuator-require-admin: true
   swagger-public: true
   cors:
     allowed-origins:
@@ -51,6 +51,8 @@ security:
     enabled: true
     strict-double-submit: false
     origin-check-enabled: true
+  headers:
+    content-security-policy: "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
   jwt:
     secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970337336763979244226452948404D6351655468576D5A7134743777217A25432A
     expiration: 86400000
