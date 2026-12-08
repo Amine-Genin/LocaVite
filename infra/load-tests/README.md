@@ -42,8 +42,8 @@ Pour les scénarios authentifiés (`scenario-2` et `scenario-3`), fournissez un 
 ```bash
 k6 run \
   -e BASE_URL=https://staging.locavite.ma \
-  -e AUTH_EMAIL=client@locavite.ma \
-  -e AUTH_PASSWORD=MotDePasseClient \
+  -e AUTH_EMAIL="$LOADTEST_EMAIL" \
+  -e AUTH_PASSWORD="$LOADTEST_PASSWORD" \
   infra/load-tests/scripts/scenario-2-reservations.js
 ```
 
