@@ -10,13 +10,16 @@ import ma.locavite.vehicle.domain.VehicleStatus;
 import ma.locavite.vehicle.dto.VehicleFilter;
 import ma.locavite.vehicle.dto.VehicleRequest;
 import ma.locavite.vehicle.dto.VehicleResponse;
+import ma.locavite.vehicle.event.VehiclePublishedEvent;
 import ma.locavite.vehicle.exception.MatriculeAlreadyExistsException;
 import ma.locavite.vehicle.exception.VehicleNotFoundException;
 import ma.locavite.vehicle.mapper.VehicleMapper;
 import ma.locavite.vehicle.repository.VehicleRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -35,6 +38,7 @@ public class VehicleService {
     private final CurrentUserService currentUser;
     private final BrandRepository brandRepository;
     private final CategoryRepository categoryRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public VehicleService(
             VehicleRepository repository,
@@ -42,11 +46,23 @@ public class VehicleService {
             CurrentUserService currentUser,
             BrandRepository brandRepository,
             CategoryRepository categoryRepository) {
+        this(repository, mapper, currentUser, brandRepository, categoryRepository, null);
+    }
+
+    @Autowired
+    public VehicleService(
+            VehicleRepository repository,
+            VehicleMapper mapper,
+            CurrentUserService currentUser,
+            BrandRepository brandRepository,
+            CategoryRepository categoryRepository,
+            @Autowired(required = false) ApplicationEventPublisher eventPublisher) {
         this.repository = repository;
         this.mapper = mapper;
         this.currentUser = currentUser;
         this.brandRepository = brandRepository;
         this.categoryRepository = categoryRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -71,7 +87,11 @@ public class VehicleService {
         vehicle.setAgenceId(agenceId);
         vehicle.setStatut(request.statut() != null ? request.statut() : VehicleStatus.DRAFT);
 
-        return mapper.toResponse(saveOrConflict(vehicle, matricule));
+        Vehicle saved = saveOrConflict(vehicle, matricule);
+        if (saved.getStatut() == VehicleStatus.PUBLISHED && eventPublisher != null) {
+            eventPublisher.publishEvent(new VehiclePublishedEvent(saved));
+        }
+        return mapper.toResponse(saved);
     }
 
     @Cacheable(value = "vehicles", keyGenerator = "md5KeyGenerator")
@@ -107,6 +127,7 @@ public class VehicleService {
             throw new MatriculeAlreadyExistsException(matricule);
         }
 
+        VehicleStatus previousStatus = vehicle.getStatut();
         mapper.updateEntity(request, vehicle);
         vehicle.setBrand(findBrand(request.brandId()));
         vehicle.setCategory(findCategory(request.categoryId()));
@@ -115,7 +136,13 @@ public class VehicleService {
             vehicle.setStatut(request.statut());
         }
 
-        return mapper.toResponse(saveOrConflict(vehicle, matricule));
+        Vehicle saved = saveOrConflict(vehicle, matricule);
+        if (previousStatus != VehicleStatus.PUBLISHED
+                && saved.getStatut() == VehicleStatus.PUBLISHED
+                && eventPublisher != null) {
+            eventPublisher.publishEvent(new VehiclePublishedEvent(saved));
+        }
+        return mapper.toResponse(saved);
     }
 
     /** Soft delete : le véhicule passe en ARCHIVED. */

@@ -148,6 +148,16 @@
     "RETRY": "إعادة المحاولة",
     "LOAD_ERROR_TOAST": "خطأ أثناء تحميل الملف الشخصي.",
     "UPDATE_SUCCESS": "تم تحديث الملف الشخصي بنجاح.",
+    "NOTIFICATION_CHANNEL": "قناة الإشعارات",
+    "CHANNEL_SMS": "رسائل نصية",
+    "CHANNEL_WHATSAPP": "واتساب",
+    "CHANNEL_EMAIL": "البريد الإلكتروني",
+    "CHANNEL_NONE": "بدون إشعارات",
+    "NOTIFICATION_LANGUAGE": "لغة الإشعارات",
+    "LANGUAGE_FR": "الفرنسية",
+    "LANGUAGE_AR": "العربية",
+    "LANGUAGE_EN": "الإنجليزية",
+    "NOTIFICATION_OPT_IN": "أوافق على تلقي الإشعارات عبر القناة المحددة.",
     "UPDATE_ERROR": "فشل التحديث.",
     "FORMAT_ERROR": "صيغة غير مدعومة. الصيغ المقبولة: PDF, JPG, PNG.",
     "SIZE_ERROR": "حجم الملف يتجاوز الحد الأقصى المسموح به وهو 5 ميغابايت.",
@@ -176,6 +186,11 @@
   "VEHICLES": {
     "TITLE": "المركبات المتوفرة",
     "SUBTITLE": "تصفح مجموعتنا من السيارات المعتمدة في جميع أنحاء المغرب",
+    "RECOMMENDATIONS": {
+      "TITLE": "موصى به لك",
+      "SUBTITLE": "مجموعة مختارة بناءً على حجوزاتك وتفضيلاتك.",
+      "ERROR": "التوصيات غير متاحة حالياً."
+    },
     "RESULTS_COUNT": "{{count}} مركبة متوفرة",
     "SEARCH_CITY_PLACEHOLDER": "تصفية حسب المدينة (مثال: الدار البيضاء، مراكش…)",
     "ALL_CITIES": "جميع المدن",

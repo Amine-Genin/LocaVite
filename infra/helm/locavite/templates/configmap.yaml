@@ -1,0 +1,13 @@
+{{- if .Values.backend.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "locavite.componentName" (dict "root" . "component" "backend") }}-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "locavite.componentLabels" (dict "root" . "component" "backend") | nindent 4 }}
+data:
+  {{- range $key, $val := .Values.backend.config }}
+  {{ $key }}: {{ $val | quote }}
+  {{- end }}
+{{- end }}

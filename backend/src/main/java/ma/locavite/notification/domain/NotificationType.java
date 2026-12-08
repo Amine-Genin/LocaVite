@@ -5,6 +5,7 @@ import java.util.Locale;
 public enum NotificationType {
     CONFIRMATION,
     REMINDER_J1,
+    REMINDER_END_J1,
     COMPLETION,
     CANCELLATION,
     REFUND,
@@ -18,6 +19,7 @@ public enum NotificationType {
     SALE_LISTING_PUBLISHED,
     SALE_LISTING_SOLD,
     SALE_MESSAGE_RECEIVED,
+    CHATBOT_ESCALATION,
     ADMIN_EVENT,
     MAINTENANCE_REMINDER_J30,
     MAINTENANCE_REMINDER_J7,

@@ -21,6 +21,8 @@ import { VehicleContactDialogComponent } from './contact-dialog/vehicle-contact-
 import { AuthHeaderComponent } from '../../../shared/components/auth-header/auth-header.component';
 import { AuthFooterComponent } from '../../../shared/components/auth-footer/auth-footer.component';
 import { setupFallbackTranslations } from '../vehicles.constants';
+import { RecommendationService } from '../services/recommendation.service';
+import { AuthService } from '../../../core/auth/auth.service';
 
 @Component({
   selector: 'app-vehicle-detail',
@@ -47,6 +49,8 @@ export class VehicleDetailComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly vehicleService = inject(VehicleService);
+  private readonly recommendationService = inject(RecommendationService);
+  private readonly authService = inject(AuthService);
   private readonly vehicleHistoryService = inject(VehicleHistoryService);
   private readonly dialog = inject(MatDialog);
   private readonly titleService = inject(Title);
@@ -63,6 +67,7 @@ export class VehicleDetailComponent implements OnInit, OnDestroy {
   historyAvailable = signal(false);
   historyLoading = signal(false);
   historyError = signal(false);
+  similarVehiclesError = signal(false);
 
   private routeSub?: Subscription;
   private historySub?: Subscription;
@@ -160,14 +165,16 @@ export class VehicleDetailComponent implements OnInit, OnDestroy {
         this.availability.set(res);
       });
 
-    // Fetch 3 similar vehicles in same category
-    this.vehicleService
-      .search({ categorie: veh.categorie, size: 4 })
-      .pipe(catchError(() => of({ content: [] })))
-      .subscribe((res) => {
-        const others = (res?.content ?? []).filter((v) => v.id !== veh.id).slice(0, 3);
-        this.similarVehicles.set(others);
-      });
+    this.similarVehiclesError.set(false);
+    this.recommendationService
+      .getSimilarVehicles(veh.id, 3)
+      .pipe(
+        catchError(() => {
+          this.similarVehiclesError.set(true);
+          return of([]);
+        }),
+      )
+      .subscribe((vehicles) => this.similarVehicles.set(vehicles));
   }
 
   onToggleFavorite(): void {
@@ -175,6 +182,7 @@ export class VehicleDetailComponent implements OnInit, OnDestroy {
     if (!current) return;
     const added = this.vehicleService.toggleFavorite(current.id);
     this.isFavorite.set(added);
+    this.syncFavorite(current.id, added);
   }
 
   onReserve(): void {
@@ -196,7 +204,15 @@ export class VehicleDetailComponent implements OnInit, OnDestroy {
   }
 
   onSimilarFavoriteToggle(item: Vehicle): void {
-    this.vehicleService.toggleFavorite(item.id);
+    const favorite = this.vehicleService.toggleFavorite(item.id);
+    this.syncFavorite(item.id, favorite);
+  }
+
+  private syncFavorite(vehicleId: number, favorite: boolean): void {
+    if (!this.authService.hasRole('CLIENT')) return;
+    this.recommendationService.setFavorite(vehicleId, favorite).subscribe({
+      error: () => this.similarVehiclesError.set(true),
+    });
   }
 
   private updateSeoMeta(veh: Vehicle): void {

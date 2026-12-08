@@ -34,23 +34,29 @@
       "name": "api-freshness",
       "urls": [
         "/api/vehicles/**",
-        "/api/reservations/**"
+        "/api/reservations/**",
+        "/api/users/me",
+        "/api/users/me/documents",
+        "/api/recommendations/**",
+        "/api/sale-listings/**"
       ],
       "cacheConfig": {
-        "maxSize": 100,
-        "maxAge": "1h",
+        "maxSize": 150,
+        "maxAge": "1d",
         "timeout": "5s",
         "strategy": "freshness"
       }
     },
     {
-      "name": "i18n-cache",
+      "name": "assets-performance",
       "urls": [
-        "/assets/i18n/**"
+        "/assets/i18n/**",
+        "/icons/**",
+        "/assets/images/**"
       ],
       "cacheConfig": {
-        "maxSize": 20,
-        "maxAge": "1d",
+        "maxSize": 100,
+        "maxAge": "7d",
         "strategy": "performance"
       }
     }

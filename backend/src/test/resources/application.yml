@@ -73,6 +73,13 @@ twilio:
   phone-number: +212522000000
   whatsapp-number: whatsapp:+14155238886
 
+webpush:
+  enabled: false
+  vapid:
+    public-key: BJabVm28c8Qc9sYLtFY21ljCWuiGsryPCPw2GMUpwI4FhDY9tWSJ0bsM-PhBPvQoQY9iUhHMwlKPpSVh_EsdehA
+    private-key: _4ZmjBvmp_0eycP3q9XtqoLh8cG3ODPcVv97BYarL04
+    subject: mailto:contact@locavite.ma
+
 
 cmi:
   merchant-id: test_merchant
@@ -150,3 +157,21 @@ resilience4j:
           - org.springframework.web.client.RestClientException
           - java.io.IOException
           - java.util.concurrent.TimeoutException
+      mlPricing:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 4
+        minimumNumberOfCalls: 2
+        failureRateThreshold: 50
+        waitDurationInOpenState: 5000ms
+        permittedNumberOfCallsInHalfOpenState: 1
+        recordExceptions:
+          - org.springframework.web.client.RestClientException
+          - java.io.IOException
+          - java.util.concurrent.TimeoutException
+
+ml:
+  pricing:
+    base-url: http://localhost:18999
+    enabled: false
+    connect-timeout-ms: 500
+    read-timeout-ms: 1000

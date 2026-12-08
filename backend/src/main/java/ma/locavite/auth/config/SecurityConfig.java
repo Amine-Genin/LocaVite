@@ -111,6 +111,15 @@ public class SecurityConfig {
                     .requireCsrfProtectionMatcher(buildCsrfRequestMatcher());
             })
             .cors(Customizer.withDefaults())
+            .headers(headers -> {
+                headers.frameOptions(frame -> frame.deny());
+                headers.contentTypeOptions(Customizer.withDefaults());
+                headers.referrerPolicy(referrer -> referrer.policy(
+                    ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN));
+                headers.permissionsPolicy(permissions -> permissions.policy("camera=(), microphone=(), geolocation=()"));
+                headers.contentSecurityPolicy(csp -> csp.policyDirectives(
+                    "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"));
+            })
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authenticationProvider(authenticationProvider())
             .headers(headers -> {
@@ -130,6 +139,9 @@ public class SecurityConfig {
             .requiresChannel(channel -> {
                 if (hardeningProperties.isRequireHttps()) {
                     channel.requestMatchers("/api/payments/**").requiresSecure();
+                    channel.requestMatchers("/api/public/invoices/**").requiresSecure();
+                    channel.requestMatchers("/api/notifications/twilio/whatsapp/**").requiresSecure();
+                    channel.requestMatchers("/api/iot/**").requiresSecure();
                 }
             })
             .authorizeHttpRequests(auth -> {

@@ -2,6 +2,7 @@ package ma.locavite.auth.domain;
 
 import jakarta.persistence.*;
 import ma.locavite.notification.domain.NotificationPreference;
+import ma.locavite.reservation.domain.ContractLanguage;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -44,6 +45,16 @@ public class User implements UserDetails {
 
     @Column(name = "notification_opt_in")
     private Boolean notificationOptIn = Boolean.TRUE;
+
+    @Column(name = "push_opt_out", nullable = false)
+    private Boolean pushOptOut = Boolean.FALSE;
+
+    @Column(name = "push_unread_count", nullable = false)
+    private Integer pushUnreadCount = 0;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "preferred_language", nullable = false, length = 2)
+    private ContractLanguage preferredLanguage = ContractLanguage.FR;
 
     @Column(nullable = false)
     private Boolean active = Boolean.TRUE;
@@ -188,6 +199,30 @@ public class User implements UserDetails {
         this.notificationOptIn = notificationOptIn != null ? notificationOptIn : Boolean.TRUE;
     }
 
+    public Boolean getPushOptOut() {
+        return pushOptOut != null ? pushOptOut : Boolean.FALSE;
+    }
+
+    public void setPushOptOut(Boolean pushOptOut) {
+        this.pushOptOut = pushOptOut != null ? pushOptOut : Boolean.FALSE;
+    }
+
+    public Integer getPushUnreadCount() {
+        return pushUnreadCount != null ? pushUnreadCount : 0;
+    }
+
+    public void setPushUnreadCount(Integer pushUnreadCount) {
+        this.pushUnreadCount = pushUnreadCount != null && pushUnreadCount >= 0 ? pushUnreadCount : 0;
+    }
+
+    public ContractLanguage getPreferredLanguage() {
+        return preferredLanguage != null ? preferredLanguage : ContractLanguage.FR;
+    }
+
+    public void setPreferredLanguage(ContractLanguage preferredLanguage) {
+        this.preferredLanguage = preferredLanguage != null ? preferredLanguage : ContractLanguage.FR;
+    }
+
     public Boolean getActive() {
         return active != null ? active : Boolean.TRUE;
     }
@@ -251,6 +286,7 @@ public class User implements UserDetails {
         private Set<Role> roles = new HashSet<>();
         private NotificationPreference preferenceNotification = NotificationPreference.SMS;
         private Boolean notificationOptIn = Boolean.TRUE;
+        private ContractLanguage preferredLanguage = ContractLanguage.FR;
         private Boolean active = Boolean.TRUE;
         private Boolean deleted = Boolean.FALSE;
         private LocalDateTime deletedAt;
@@ -307,6 +343,11 @@ public class User implements UserDetails {
             return this;
         }
 
+        public UserBuilder preferredLanguage(ContractLanguage preferredLanguage) {
+            this.preferredLanguage = preferredLanguage;
+            return this;
+        }
+
         public UserBuilder active(Boolean active) {
             this.active = active;
             return this;
@@ -337,6 +378,7 @@ public class User implements UserDetails {
             user.setActive(active);
             user.setDeleted(deleted);
             user.setDeletedAt(deletedAt);
+            user.setPreferredLanguage(preferredLanguage);
             return user;
         }
     }

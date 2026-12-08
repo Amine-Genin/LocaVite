@@ -8,15 +8,11 @@ import ma.locavite.notification.domain.NotificationType;
 import ma.locavite.notification.repository.NotificationLogRepository;
 import ma.locavite.reservation.domain.ContractLanguage;
 import ma.locavite.reservation.domain.Reservation;
-import ma.locavite.reservation.domain.ReservationContract;
-import ma.locavite.reservation.repository.ReservationContractRepository;
 import ma.locavite.vehicle.domain.Vehicle;
 import ma.locavite.vehicle.repository.VehicleRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @Service
 public class NotificationService {
@@ -29,7 +25,6 @@ public class NotificationService {
     private final NotificationLogRepository logRepository;
     private final UserRepository userRepository;
     private final VehicleRepository vehicleRepository;
-    private final ReservationContractRepository contractRepository;
 
     public NotificationService(
             SmsService smsService,
@@ -37,15 +32,13 @@ public class NotificationService {
             NotificationTemplateService templateService,
             NotificationLogRepository logRepository,
             UserRepository userRepository,
-            VehicleRepository vehicleRepository,
-            ReservationContractRepository contractRepository) {
+            VehicleRepository vehicleRepository) {
         this.smsService = smsService;
         this.whatsAppService = whatsAppService;
         this.templateService = templateService;
         this.logRepository = logRepository;
         this.userRepository = userRepository;
         this.vehicleRepository = vehicleRepository;
-        this.contractRepository = contractRepository;
     }
 
     public boolean sendConfirmation(Reservation reservation) {
@@ -60,6 +53,10 @@ public class NotificationService {
         return sendNotification(reservation, NotificationType.COMPLETION);
     }
 
+    public boolean sendRentalEndReminderJ1(Reservation reservation) {
+        return sendNotification(reservation, NotificationType.REMINDER_END_J1);
+    }
+
     public boolean sendCancellation(Reservation reservation) {
         return sendNotification(reservation, NotificationType.CANCELLATION);
     }
@@ -69,6 +66,10 @@ public class NotificationService {
     }
 
     public boolean sendNotification(Reservation reservation, NotificationType type) {
+        return sendNotification(reservation, type, null);
+    }
+
+    public boolean sendNotification(Reservation reservation, NotificationType type, String invoiceUrl) {
         if (reservation == null) {
             log.warn("Réservation nulle fournie pour la notification");
             return false;
@@ -89,16 +90,23 @@ public class NotificationService {
         }
 
         Vehicle vehicle = resolveVehicle(reservation);
-        ContractLanguage language = resolveLanguage(reservation);
+        ContractLanguage language = client.getPreferredLanguage();
 
         String message = templateService.buildMessage(type, language, reservation, vehicle, client);
+        if (invoiceUrl != null && !invoiceUrl.isBlank()) {
+            message += "\n" + templateService.invoiceLinkLabel(language) + " " + invoiceUrl;
+        }
         NotificationPreference preference = client.getPreferenceNotification();
 
         if (preference == NotificationPreference.WHATSAPP) {
-            return whatsAppService.sendWhatsApp(reservation.getId(), client.getId(), client.getTelephone(), message, type);
-        } else {
+            return whatsAppService.sendWhatsApp(
+                    reservation.getId(), client.getId(), client.getTelephone(), message, type, language);
+        }
+        if (preference == NotificationPreference.SMS) {
             return smsService.sendSms(reservation.getId(), client.getId(), client.getTelephone(), message, type);
         }
+        saveSkippedLog(reservation.getId(), client.getId(), client.getTelephone(), type, preference.name());
+        return false;
     }
 
     private User resolveClient(Reservation reservation) {
@@ -115,32 +123,24 @@ public class NotificationService {
         return vehicleRepository.findById(reservation.getVehicleId()).orElse(null);
     }
 
-    private ContractLanguage resolveLanguage(Reservation reservation) {
-        if (contractRepository == null || reservation.getId() == null) {
-            return ContractLanguage.FR;
-        }
-        try {
-            java.util.List<ReservationContract> contracts = contractRepository.findByReservationId(reservation.getId());
-            if (contracts != null && !contracts.isEmpty() && contracts.get(0).getLanguage() != null) {
-                return contracts.get(0).getLanguage();
-            }
-        } catch (Exception e) {
-            log.debug("Impossible de récupérer la langue du contrat : {}", e.getMessage());
-        }
-        return ContractLanguage.FR;
-    }
-
     private void saveOptOutLog(Long reservationId, Long userId, String recipient, NotificationType type) {
         if (logRepository == null) {
             return;
         }
         try {
             String formatted = templateService.formatMoroccanPhoneNumber(recipient);
+            String channel = "SMS";
+            if (userId != null) {
+                NotificationPreference preference = userRepository.findById(userId)
+                        .map(User::getPreferenceNotification)
+                        .orElse(NotificationPreference.SMS);
+                channel = preference.name();
+            }
             NotificationLog logEntry = new NotificationLog(
                     reservationId,
                     userId,
                     formatted,
-                    "SMS",
+                    channel,
                     type.name(),
                     "Notification ignorée (client opt-out)",
                     "OPTED_OUT",
@@ -152,4 +152,17 @@ public class NotificationService {
             log.error("Erreur lors de l'enregistrement du log opt-out : {}", e.getMessage());
         }
     }
+
+    private void saveSkippedLog(Long reservationId, Long userId, String recipient,
+                                NotificationType type, String preference) {
+        if (logRepository == null) {
+            return;
+        }
+        NotificationLog logEntry = new NotificationLog(
+                reservationId, userId, templateService.formatMoroccanPhoneNumber(recipient),
+                preference, type.name(), "Aucun fournisseur configuré pour le canal choisi",
+                "SKIPPED", null, 0);
+        logRepository.save(logEntry);
+    }
+
 }

@@ -51,6 +51,9 @@
     "name" : "Seasons",
     "description" : "Consultation publique des tarifs et saisons de location"
   }, {
+    "name" : "Chatbot FAQ",
+    "description" : "Multilingual visitor FAQ chatbot and conversation analytics"
+  }, {
     "name" : "Auth",
     "description" : "Endpoints d'authentification, inscription, rafraîchissement de token et déconnexion"
   }, {
@@ -591,6 +594,61 @@
         } ]
       }
     },
+    "/api/recommendations/favorites/{vehicleId}" : {
+      "put" : {
+        "tags" : [ "recommendation-controller" ],
+        "operationId" : "setFavorite",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "favorite",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/push/opt-out" : {
+      "put" : {
+        "tags" : [ "push-subscription-controller" ],
+        "operationId" : "updateOptOut",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PushOptOutRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PushStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/visit-requests/{id}/reschedule" : {
       "put" : {
         "tags" : [ "visit-request-controller" ],
@@ -787,7 +845,7 @@
       "patch" : {
         "tags" : [ "Users" ],
         "summary" : "Activer ou désactiver un utilisateur (ADMIN)",
-        "operationId" : "updateStatus_1",
+        "operationId" : "updateStatus_2",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -1321,6 +1379,43 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/MaintenanceResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/fleet/{vehicleId}/geofence" : {
+      "put" : {
+        "tags" : [ "iot-controller" ],
+        "operationId" : "saveGeofence",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GeofenceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IotGeofence"
                 }
               }
             }
@@ -2238,6 +2333,94 @@
         }
       }
     },
+    "/api/recommendations/searches" : {
+      "post" : {
+        "tags" : [ "recommendation-controller" ],
+        "operationId" : "recordSearch",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VehicleSearchInteractionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/push/subscribe" : {
+      "post" : {
+        "tags" : [ "push-subscription-controller" ],
+        "operationId" : "subscribe",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PushSubscribeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PushSubscriptionResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "push-subscription-controller" ],
+        "operationId" : "unsubscribe",
+        "parameters" : [ {
+          "name" : "endpoint",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/push/badge/reset" : {
+      "post" : {
+        "tags" : [ "push-subscription-controller" ],
+        "operationId" : "resetBadge",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "integer",
+                    "format" : "int32"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/payments" : {
       "get" : {
         "tags" : [ "Payments" ],
@@ -2856,11 +3039,165 @@
           },
           "401" : {
             "description" : "Non authentifié"
+          },
+          "400" : {
+            "description" : "Requête invalide (fichier ou documentId manquant)"
           }
         },
         "security" : [ {
           "BearerAuth" : [ ]
         } ]
+      }
+    },
+    "/api/notifications/twilio/whatsapp/status" : {
+      "post" : {
+        "tags" : [ "twilio-whats-app-status-controller" ],
+        "operationId" : "updateStatus_1",
+        "parameters" : [ {
+          "name" : "parameters",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "X-Twilio-Signature",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
+    "/api/iot/simulate" : {
+      "post" : {
+        "tags" : [ "iot-controller" ],
+        "operationId" : "simulate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SimulateLocationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IotLocationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/iot/location" : {
+      "post" : {
+        "tags" : [ "iot-controller" ],
+        "operationId" : "recordLocation",
+        "parameters" : [ {
+          "name" : "X-Device-Token",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecordLocationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IotLocationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/chatbot/message" : {
+      "post" : {
+        "tags" : [ "Chatbot FAQ" ],
+        "summary" : "Ask a question to the multilingual FAQ chatbot",
+        "operationId" : "sendMessage",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChatbotMessageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChatbotMessageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/chatbot/escalate" : {
+      "post" : {
+        "tags" : [ "Chatbot FAQ" ],
+        "summary" : "Forward visitor question to human agency advisors via email",
+        "operationId" : "escalate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChatbotEscalateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChatbotMessageResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/auth/register" : {
@@ -2880,6 +3217,9 @@
           "required" : true
         },
         "responses" : {
+          "400" : {
+            "description" : "Données d'inscription invalides ou email déjà utilisé"
+          },
           "201" : {
             "description" : "Utilisateur créé avec succès",
             "content" : {
@@ -2889,9 +3229,6 @@
                 }
               }
             }
-          },
-          "400" : {
-            "description" : "Données d'inscription invalides ou email déjà utilisé"
           }
         }
       }
@@ -2913,9 +3250,6 @@
           "required" : true
         },
         "responses" : {
-          "400" : {
-            "description" : "Requête invalide"
-          },
           "200" : {
             "description" : "Tokens rafraîchis avec succès",
             "content" : {
@@ -2925,6 +3259,9 @@
                 }
               }
             }
+          },
+          "400" : {
+            "description" : "Requête invalide"
           },
           "401" : {
             "description" : "Refresh token invalide ou expiré"
@@ -2986,6 +3323,9 @@
           },
           "401" : {
             "description" : "Email ou mot de passe incorrect"
+          },
+          "400" : {
+            "description" : "Format de la requête invalide"
           }
         }
       }
@@ -3514,6 +3854,33 @@
         }
       }
     },
+    "/api/admin/fleet/{vehicleId}/device" : {
+      "post" : {
+        "tags" : [ "iot-controller" ],
+        "operationId" : "provisionDevice",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IotDeviceTokenResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/discounts" : {
       "get" : {
         "tags" : [ "Pricing Admin" ],
@@ -3880,8 +4247,8 @@
           }
         } ],
         "responses" : {
-          "403" : {
-            "description" : "Accès non autorisé à ce document"
+          "404" : {
+            "description" : "Document introuvable"
           },
           "200" : {
             "description" : "Document récupéré avec succès",
@@ -4262,6 +4629,191 @@
         } ]
       }
     },
+    "/api/recommendations/vehicles" : {
+      "get" : {
+        "tags" : [ "recommendation-controller" ],
+        "operationId" : "recommend",
+        "parameters" : [ {
+          "name" : "limit",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "maximum" : 20,
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 5
+          }
+        }, {
+          "name" : "city",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "departureCity",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "arrivalCity",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/VehicleResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recommendations/similar/{vehicleId}" : {
+      "get" : {
+        "tags" : [ "recommendation-controller" ],
+        "operationId" : "similar",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "limit",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "maximum" : 20,
+            "minimum" : 1,
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 3
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/VehicleResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/push/vapid-public-key" : {
+      "get" : {
+        "tags" : [ "push-subscription-controller" ],
+        "operationId" : "getVapidPublicKey",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/push/status" : {
+      "get" : {
+        "tags" : [ "push-subscription-controller" ],
+        "operationId" : "getStatus",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PushStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/invoices/{paymentId}" : {
+      "get" : {
+        "tags" : [ "public-invoice-controller" ],
+        "operationId" : "download",
+        "parameters" : [ {
+          "name" : "paymentId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "expires",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "token",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "language",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "FR"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/payments/{id}" : {
       "get" : {
         "tags" : [ "Payments" ],
@@ -4483,6 +5035,55 @@
         "security" : [ {
           "BearerAuth" : [ ]
         } ]
+      }
+    },
+    "/api/chatbot/stats" : {
+      "get" : {
+        "tags" : [ "Chatbot FAQ" ],
+        "summary" : "Get chatbot resolution rate, frequent intents, and language distribution",
+        "operationId" : "getStats",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChatbotStatsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/chatbot/faq" : {
+      "get" : {
+        "tags" : [ "Chatbot FAQ" ],
+        "summary" : "List active FAQ entries optionally filtered by language (fr, ar, en)",
+        "operationId" : "listFaq",
+        "parameters" : [ {
+          "name" : "lang",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FaqEntryResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/categories" : {
@@ -4782,7 +5383,7 @@
         "tags" : [ "Users" ],
         "summary" : "Statistiques utilisateurs (ADMIN)",
         "description" : "Retourne les compteurs globaux par rôle et documents en attente de vérification.",
-        "operationId" : "getStats",
+        "operationId" : "getStats_1",
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -5250,6 +5851,24 @@
         }
       }
     },
+    "/api/admin/notifications/whatsapp/stats" : {
+      "get" : {
+        "tags" : [ "admin-whats-app-stats-controller" ],
+        "operationId" : "getStatistics",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WhatsAppDeliveryStatisticsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/notifications/unread-count" : {
       "get" : {
         "tags" : [ "admin-notification-controller" ],
@@ -5342,6 +5961,139 @@
                   "type" : "array",
                   "items" : {
                     "$ref" : "#/components/schemas/FleetVehicleResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/fleet/{vehicleId}/track" : {
+      "get" : {
+        "tags" : [ "iot-controller" ],
+        "operationId" : "getTrack",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "name" : "limit",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1000
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/IotLocationResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/fleet/{vehicleId}/location" : {
+      "get" : {
+        "tags" : [ "iot-controller" ],
+        "operationId" : "getLatest",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IotLocationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/fleet/{vehicleId}/alerts" : {
+      "get" : {
+        "tags" : [ "iot-controller" ],
+        "operationId" : "getAlerts",
+        "parameters" : [ {
+          "name" : "vehicleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/IotAlertResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/fleet/map" : {
+      "get" : {
+        "tags" : [ "iot-controller" ],
+        "operationId" : "getFleetMap",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/IotLocationResponse"
                   }
                 }
               }
@@ -5563,8 +6315,8 @@
               }
             }
           },
-          "400" : {
-            "description" : "Type, format ou filtre invalide"
+          "403" : {
+            "description" : "Accès réservé aux administrateurs"
           },
           "202" : {
             "description" : "Export volumineux mis en file d'attente",
@@ -5576,8 +6328,8 @@
               }
             }
           },
-          "403" : {
-            "description" : "Accès réservé aux administrateurs"
+          "400" : {
+            "description" : "Type, format ou filtre invalide"
           }
         },
         "security" : [ {
@@ -5785,6 +6537,12 @@
           }
         } ],
         "responses" : {
+          "400" : {
+            "description" : "Période invalide"
+          },
+          "403" : {
+            "description" : "Accès réservé aux administrateurs"
+          },
           "401" : {
             "description" : "Authentification requise"
           },
@@ -6157,6 +6915,12 @@
             "type" : "boolean",
             "description" : "Consentement aux notifications (opt-in)",
             "example" : true
+          },
+          "preferredLanguage" : {
+            "pattern" : "(?i)^(FR|AR|EN)$",
+            "type" : "string",
+            "description" : "Langue préférée pour les notifications",
+            "example" : "FR"
           }
         },
         "description" : "Requête de mise à jour des informations de profil utilisateur"
@@ -6199,6 +6963,11 @@
             "type" : "boolean",
             "description" : "Consentement aux notifications (opt-in)",
             "example" : true
+          },
+          "preferredLanguage" : {
+            "type" : "string",
+            "description" : "Langue préférée pour les notifications",
+            "example" : "FR"
           },
           "roles" : {
             "uniqueItems" : true,
@@ -6569,6 +7338,36 @@
             "type" : "string",
             "description" : "Date et heure de dernière mise à jour",
             "format" : "date-time"
+          }
+        }
+      },
+      "PushOptOutRequest" : {
+        "type" : "object",
+        "properties" : {
+          "optOut" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "PushStatusResponse" : {
+        "type" : "object",
+        "properties" : {
+          "subscribed" : {
+            "type" : "boolean"
+          },
+          "subscriptionCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "optOut" : {
+            "type" : "boolean"
+          },
+          "unreadCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "vapidPublicKey" : {
+            "type" : "string"
           }
         }
       },
@@ -7314,6 +8113,59 @@
           }
         }
       },
+      "GeofenceRequest" : {
+        "required" : [ "centerLatitude", "centerLongitude", "radiusMeters" ],
+        "type" : "object",
+        "properties" : {
+          "centerLatitude" : {
+            "maximum" : 90.0,
+            "exclusiveMaximum" : false,
+            "minimum" : -90.0,
+            "exclusiveMinimum" : false,
+            "type" : "number"
+          },
+          "centerLongitude" : {
+            "maximum" : 180.0,
+            "exclusiveMaximum" : false,
+            "minimum" : -180.0,
+            "exclusiveMinimum" : false,
+            "type" : "number"
+          },
+          "radiusMeters" : {
+            "maximum" : 100000,
+            "minimum" : 50,
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "IotGeofence" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "vehicleId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "centerLatitude" : {
+            "type" : "number"
+          },
+          "centerLongitude" : {
+            "type" : "number"
+          },
+          "radiusMeters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "VerifyDocumentRequest" : {
         "required" : [ "status" ],
         "type" : "object",
@@ -7588,6 +8440,20 @@
           "comparableListings" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "confidence" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "featureImportance" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "number",
+              "format" : "double"
+            }
+          },
+          "source" : {
+            "type" : "string"
           }
         }
       },
@@ -7702,6 +8568,99 @@
           }
         },
         "description" : "Détail du devis de réservation, en MAD"
+      },
+      "VehicleSearchInteractionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "categoryId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "brandId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "brand" : {
+            "type" : "string"
+          },
+          "city" : {
+            "type" : "string"
+          },
+          "priceMin" : {
+            "type" : "number"
+          },
+          "priceMax" : {
+            "type" : "number"
+          }
+        }
+      },
+      "Keys" : {
+        "type" : "object",
+        "properties" : {
+          "p256dh" : {
+            "maxLength" : 512,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "auth" : {
+            "maxLength" : 512,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }
+      },
+      "PushSubscribeRequest" : {
+        "required" : [ "endpoint" ],
+        "type" : "object",
+        "properties" : {
+          "endpoint" : {
+            "maxLength" : 2048,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "p256dh" : {
+            "maxLength" : 512,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "auth" : {
+            "maxLength" : 512,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "keys" : {
+            "$ref" : "#/components/schemas/Keys"
+          }
+        }
+      },
+      "PushSubscriptionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "userId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "endpoint" : {
+            "type" : "string"
+          },
+          "subscribed" : {
+            "type" : "boolean"
+          },
+          "optOut" : {
+            "type" : "boolean"
+          },
+          "unreadCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
       },
       "PaymentRequest" : {
         "required" : [ "methode", "montant", "reservationId" ],
@@ -7925,6 +8884,193 @@
           },
           "numeroDocument" : {
             "type" : "string"
+          }
+        }
+      },
+      "SimulateLocationRequest" : {
+        "required" : [ "vehicleId" ],
+        "type" : "object",
+        "properties" : {
+          "vehicleId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "IotAlertResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "vehicleId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "GEOFENCE_EXIT", "SPEED_LIMIT", "STATIONARY" ]
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "detectedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "IotLocationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "vehicleId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "vehicleLabel" : {
+            "type" : "string"
+          },
+          "latitude" : {
+            "type" : "number"
+          },
+          "longitude" : {
+            "type" : "number"
+          },
+          "speedKmh" : {
+            "type" : "number"
+          },
+          "capturedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "alerts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IotAlertResponse"
+            }
+          }
+        }
+      },
+      "RecordLocationRequest" : {
+        "required" : [ "capturedAt", "latitude", "longitude", "speedKmh", "vehicleId" ],
+        "type" : "object",
+        "properties" : {
+          "vehicleId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "latitude" : {
+            "maximum" : 90.0,
+            "exclusiveMaximum" : false,
+            "minimum" : -90.0,
+            "exclusiveMinimum" : false,
+            "type" : "number"
+          },
+          "longitude" : {
+            "maximum" : 180.0,
+            "exclusiveMaximum" : false,
+            "minimum" : -180.0,
+            "exclusiveMinimum" : false,
+            "type" : "number"
+          },
+          "speedKmh" : {
+            "maximum" : 500.0,
+            "exclusiveMaximum" : false,
+            "minimum" : 0.0,
+            "exclusiveMinimum" : false,
+            "type" : "number"
+          },
+          "capturedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "ChatbotMessageRequest" : {
+        "required" : [ "message" ],
+        "type" : "object",
+        "properties" : {
+          "message" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "sessionId" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "language" : {
+            "maxLength" : 5,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }
+      },
+      "ChatbotMessageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "sessionId" : {
+            "type" : "string"
+          },
+          "reply" : {
+            "type" : "string"
+          },
+          "quickReplies" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "intent" : {
+            "type" : "string"
+          },
+          "confidence" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "escalated" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ChatbotEscalateRequest" : {
+        "required" : [ "visitorEmail" ],
+        "type" : "object",
+        "properties" : {
+          "visitorEmail" : {
+            "maxLength" : 180,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "message" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "sessionId" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "language" : {
+            "maxLength" : 5,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "visitorPhone" : {
+            "pattern" : "^(\\+212|0)[5-7]\\d{8}$",
+            "type" : "string"
+          },
+          "whatsappOptIn" : {
+            "type" : "boolean"
+          },
+          "whatsappConsentValid" : {
+            "type" : "boolean"
           }
         }
       },
@@ -8304,6 +9450,22 @@
           }
         }
       },
+      "IotDeviceTokenResponse" : {
+        "type" : "object",
+        "properties" : {
+          "vehicleId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "deviceToken" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "CatalogEntryRequest" : {
         "required" : [ "name" ],
         "type" : "object",
@@ -8485,19 +9647,13 @@
       "PageVehicleResponse" : {
         "type" : "object",
         "properties" : {
-          "totalElements" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
           "totalPages" : {
             "type" : "integer",
             "format" : "int32"
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
           },
           "size" : {
             "type" : "integer",
@@ -8557,6 +9713,12 @@
           "pageSize" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "unpaged" : {
+            "type" : "boolean"
+          },
+          "paged" : {
+            "type" : "boolean"
           }
         }
       },
@@ -8617,19 +9779,13 @@
       "PageSaleListingResponse" : {
         "type" : "object",
         "properties" : {
-          "totalElements" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
           "totalPages" : {
             "type" : "integer",
             "format" : "int32"
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
           },
           "size" : {
             "type" : "integer",
@@ -8700,19 +9856,13 @@
       "PageReservationResponse" : {
         "type" : "object",
         "properties" : {
-          "totalElements" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
           "totalPages" : {
             "type" : "integer",
             "format" : "int32"
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
           },
           "size" : {
             "type" : "integer",
@@ -8792,19 +9942,13 @@
       "PagePaymentResponse" : {
         "type" : "object",
         "properties" : {
-          "totalElements" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
           "totalPages" : {
             "type" : "integer",
             "format" : "int32"
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
           },
           "size" : {
             "type" : "integer",
@@ -8838,22 +9982,90 @@
           }
         }
       },
-      "PageAdminUserResponse" : {
+      "ChatbotStatsResponse" : {
         "type" : "object",
         "properties" : {
-          "totalElements" : {
+          "totalConversations" : {
             "type" : "integer",
             "format" : "int64"
           },
+          "resolvedCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "escalatedCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "resolutionRate" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "frequentQuestions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FrequentQuestionItem"
+            }
+          },
+          "byLanguage" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        }
+      },
+      "FrequentQuestionItem" : {
+        "type" : "object",
+        "properties" : {
+          "intent" : {
+            "type" : "string"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "FaqEntryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "intent" : {
+            "type" : "string"
+          },
+          "question" : {
+            "type" : "string"
+          },
+          "reponse" : {
+            "type" : "string"
+          },
+          "categorie" : {
+            "type" : "string"
+          },
+          "langue" : {
+            "type" : "string"
+          },
+          "ordre" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PageAdminUserResponse" : {
+        "type" : "object",
+        "properties" : {
           "totalPages" : {
             "type" : "integer",
             "format" : "int32"
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
           },
           "size" : {
             "type" : "integer",
@@ -9295,19 +10507,13 @@
       "PageAdminNotificationResponse" : {
         "type" : "object",
         "properties" : {
-          "totalElements" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
           "totalPages" : {
             "type" : "integer",
             "format" : "int32"
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
           },
           "size" : {
             "type" : "integer",
@@ -9341,6 +10547,35 @@
           }
         }
       },
+      "WhatsAppDeliveryStatisticsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "sent" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "failed" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "delivered" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "read" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "queued" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "UnreadNotificationCountResponse" : {
         "type" : "object",
         "properties" : {
@@ -9353,19 +10588,13 @@
       "PageMaintenanceResponse" : {
         "type" : "object",
         "properties" : {
-          "totalElements" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
           "totalPages" : {
             "type" : "integer",
             "format" : "int32"
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
           },
           "size" : {
             "type" : "integer",
@@ -9488,19 +10717,13 @@
       "PageAdminAuditLogResponse" : {
         "type" : "object",
         "properties" : {
-          "totalElements" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
           "totalPages" : {
             "type" : "integer",
             "format" : "int32"
           },
-          "first" : {
-            "type" : "boolean"
-          },
-          "last" : {
-            "type" : "boolean"
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
           },
           "size" : {
             "type" : "integer",

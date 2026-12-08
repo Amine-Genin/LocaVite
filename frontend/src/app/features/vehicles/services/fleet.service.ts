@@ -44,6 +44,38 @@ export interface FleetHistory {
   referenceId?: number;
 }
 
+export type IotAlertType = 'GEOFENCE_EXIT' | 'SPEED_LIMIT' | 'STATIONARY';
+
+export interface IotAlert {
+  id: number;
+  vehicleId: number;
+  type: IotAlertType;
+  message: string;
+  detectedAt: string;
+}
+
+export interface FleetLocation {
+  vehicleId: number;
+  vehicleLabel: string;
+  latitude: number;
+  longitude: number;
+  speedKmh: number;
+  capturedAt: string;
+  alerts: IotAlert[];
+}
+
+export interface IotGeofence {
+  centerLatitude: number;
+  centerLongitude: number;
+  radiusMeters: number;
+}
+
+export interface IotDeviceToken {
+  vehicleId: number;
+  deviceToken: string;
+  createdAt: string;
+}
+
 const FALLBACK_FLEET_PHOTOS = [
   'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=400&q=75',
   'https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=400&q=75',
@@ -66,9 +98,9 @@ export class FleetService {
         params = params.set(key, value);
       }
     });
-    return this.http.get<FleetVehicle[]>('/api/admin/fleet', { params }).pipe(
-      map((vehicles) => (vehicles ?? []).map((v) => this.normalizeVehicle(v))),
-    );
+    return this.http
+      .get<FleetVehicle[]>('/api/admin/fleet', { params })
+      .pipe(map((vehicles) => (vehicles ?? []).map((v) => this.normalizeVehicle(v))));
   }
 
   getFleet(filter: FleetFilter = {}): Observable<FleetVehicle[]> {
@@ -85,9 +117,42 @@ export class FleetService {
     return this.http.get<FleetHistory[]>(`/api/admin/vehicles/${id}/history`);
   }
 
+  getMapLocations(): Observable<FleetLocation[]> {
+    return this.http.get<FleetLocation[]>('/api/admin/fleet/map');
+  }
+
+  getLocation(id: number): Observable<FleetLocation> {
+    return this.http.get<FleetLocation>(`/api/admin/fleet/${id}/location`);
+  }
+
+  getTrack(id: number, from: string, to?: string, limit = 1000): Observable<FleetLocation[]> {
+    let params = new HttpParams().set('from', from).set('limit', limit);
+    if (to) {
+      params = params.set('to', to);
+    }
+    return this.http.get<FleetLocation[]>(`/api/admin/fleet/${id}/track`, { params });
+  }
+
+  provisionDevice(id: number): Observable<IotDeviceToken> {
+    return this.http.post<IotDeviceToken>(`/api/admin/fleet/${id}/device`, {});
+  }
+
+  setGeofence(id: number, geofence: IotGeofence): Observable<IotGeofence> {
+    return this.http.put<IotGeofence>(`/api/admin/fleet/${id}/geofence`, geofence);
+  }
+
+  simulateLocation(vehicleId: number): Observable<FleetLocation> {
+    return this.http.post<FleetLocation>('/api/iot/simulate', { vehicleId });
+  }
+
   addMaintenance(
     id: number,
-    payload: { date: string; description: string; kilometrage: number; prochaineMaintenance?: string },
+    payload: {
+      date: string;
+      description: string;
+      kilometrage: number;
+      prochaineMaintenance?: string;
+    },
   ): Observable<FleetHistory> {
     return this.http.post<FleetHistory>(`/api/admin/vehicles/${id}/maintenance`, payload);
   }

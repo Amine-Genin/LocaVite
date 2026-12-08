@@ -68,6 +68,9 @@ describe('UserService', () => {
       firstName: 'Ali',
       lastName: 'Alaoui',
       phone: '0612345678',
+      preferenceNotification: 'SMS',
+      notificationOptIn: true,
+      preferredLanguage: 'FR',
     }).subscribe();
 
     const reqPut = httpTesting.expectOne('/api/users/me');
@@ -76,6 +79,9 @@ describe('UserService', () => {
       nom: 'Alaoui',
       prenom: 'Ali',
       telephone: '0612345678',
+      preferenceNotification: 'SMS',
+      notificationOptIn: true,
+      preferredLanguage: 'FR',
     });
     reqPut.flush({ id: 1 });
 

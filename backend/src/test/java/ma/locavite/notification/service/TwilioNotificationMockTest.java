@@ -4,6 +4,7 @@ import ma.locavite.notification.config.TwilioProperties;
 import ma.locavite.notification.domain.NotificationLog;
 import ma.locavite.notification.domain.NotificationType;
 import ma.locavite.notification.repository.NotificationLogRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -11,6 +12,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
@@ -36,11 +39,11 @@ class TwilioNotificationMockTest {
         twilioProperties.setPhoneNumber("+212522000000");
         twilioProperties.setWhatsappNumber("whatsapp:+14155238886");
 
-        twilioGateway = new TwilioGateway(twilioProperties);
+        twilioGateway = new TwilioGateway(twilioProperties, new ObjectMapper());
         templateService = new NotificationTemplateService();
 
         smsService = new SmsServiceImpl(twilioGateway, logRepository, templateService);
-        whatsAppService = new WhatsAppServiceImpl(twilioGateway, logRepository, templateService);
+        whatsAppService = new WhatsAppServiceImpl(twilioGateway, logRepository, templateService, twilioProperties);
     }
 
     @Test
@@ -51,7 +54,7 @@ class TwilioNotificationMockTest {
         String sid = twilioGateway.sendSms("+212611223344", "Message test SMS");
         assertThat(sid).isNotNull().startsWith("MOCK_SMS_");
 
-        String waSid = twilioGateway.sendWhatsApp("+212611223344", "Message test WA");
+        String waSid = twilioGateway.sendWhatsApp("+212611223344", null, "Message test WA");
         assertThat(waSid).isNotNull().startsWith("MOCK_WA_");
     }
 
@@ -90,5 +93,20 @@ class TwilioNotificationMockTest {
         assertThat(logEntry.getRecipient()).isEqualTo("+212699887766");
         assertThat(logEntry.getChannel()).isEqualTo("WHATSAPP");
         assertThat(logEntry.getStatus()).isEqualTo("SENT");
+    }
+
+    @Test
+    @DisplayName("Résout le Content SID WhatsApp spécifique au type et à la langue")
+    void resolvesLocalizedApprovedTemplateSid() {
+        twilioProperties.setWhatsappTemplates(Map.of(
+                "payment-success", Map.of("fr", "HXFR"),
+                "default", Map.of("fr", "HXDEFAULT", "en", "HXEN")));
+
+        assertThat(twilioProperties.getWhatsappTemplateSid(
+                NotificationType.PAYMENT_SUCCESS, ma.locavite.reservation.domain.ContractLanguage.FR))
+                .isEqualTo("HXFR");
+        assertThat(twilioProperties.getWhatsappTemplateSid(
+                NotificationType.CHATBOT_ESCALATION, ma.locavite.reservation.domain.ContractLanguage.EN))
+                .isEqualTo("HXEN");
     }
 }

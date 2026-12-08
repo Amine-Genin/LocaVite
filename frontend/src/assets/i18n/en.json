@@ -148,6 +148,16 @@
     "RETRY": "Retry",
     "LOAD_ERROR_TOAST": "Error loading profile.",
     "UPDATE_SUCCESS": "Profile updated successfully.",
+    "NOTIFICATION_CHANNEL": "Notification channel",
+    "CHANNEL_SMS": "SMS",
+    "CHANNEL_WHATSAPP": "WhatsApp",
+    "CHANNEL_EMAIL": "Email",
+    "CHANNEL_NONE": "No notifications",
+    "NOTIFICATION_LANGUAGE": "Notification language",
+    "LANGUAGE_FR": "French",
+    "LANGUAGE_AR": "Arabic",
+    "LANGUAGE_EN": "English",
+    "NOTIFICATION_OPT_IN": "I agree to receive notifications through the selected channel.",
     "UPDATE_ERROR": "Update failed.",
     "FORMAT_ERROR": "Unauthorized format. Accepted formats: PDF, JPG, PNG.",
     "SIZE_ERROR": "File exceeds maximum size of 5 MB.",
@@ -176,6 +186,11 @@
   "VEHICLES": {
     "TITLE": "Available Vehicles",
     "SUBTITLE": "Browse our selection of verified vehicles across Morocco",
+    "RECOMMENDATIONS": {
+      "TITLE": "Recommended for you",
+      "SUBTITLE": "A selection based on your bookings and preferences.",
+      "ERROR": "Recommendations are currently unavailable."
+    },
     "RESULTS_COUNT": "{{count}} vehicle(s) available",
     "SEARCH_CITY_PLACEHOLDER": "Filter by city (e.g. Casablanca, Marrakech…)",
     "ALL_CITIES": "All cities",

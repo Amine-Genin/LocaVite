@@ -1,0 +1,12 @@
+<section class="fleet-map" data-testid="fleet-location-map">
+  @if (loading) {
+    <p class="map-status" role="status">Chargement des positions…</p>
+  } @else if (locations.length === 0) {
+    <p class="map-status">Aucune position IoT récente pour cette flotte.</p>
+  }
+  <div
+    #mapElement
+    class="map-canvas"
+    aria-label="Carte des positions actuelles des véhicules"
+  ></div>
+</section>

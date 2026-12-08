@@ -1,0 +1,42 @@
+{{- if and .Values.frontend.enabled .Values.frontend.ingress.enabled }}
+{{- $frontendName := include "locavite.componentName" (dict "root" . "component" "frontend") -}}
+{{- $backendName := include "locavite.componentName" (dict "root" . "component" "backend") -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $frontendName }}-ingress
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "locavite.componentLabels" (dict "root" . "component" "frontend") | nindent 4 }}
+  {{- with .Values.frontend.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- if .Values.frontend.ingress.className }}
+  ingressClassName: {{ .Values.frontend.ingress.className }}
+  {{- end }}
+  {{- with .Values.frontend.ingress.tls }}
+  tls:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  rules:
+    {{- range .Values.frontend.ingress.hosts }}
+    - host: {{ .host | quote }}
+      http:
+        paths:
+          {{- range .paths }}
+          {{- $targetSvc := $frontendName }}
+          {{- if eq (default "frontend" .backendComponent) "backend" }}
+          {{- $targetSvc = $backendName }}
+          {{- end }}
+          - path: {{ .path }}
+            pathType: {{ .pathType | default "Prefix" }}
+            backend:
+              service:
+                name: {{ $targetSvc }}
+                port:
+                  name: http
+          {{- end }}
+    {{- end }}
+{{- end }}

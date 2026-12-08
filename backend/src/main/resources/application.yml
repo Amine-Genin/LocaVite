@@ -28,6 +28,11 @@ spring:
     username: ${DB_USER:postgres}
     password: ${DB_PASSWORD:postgresql}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:30}
+      minimum-idle: ${DB_POOL_MIN:10}
+      connection-timeout: 5000
+      idle-timeout: 300000
 
   jpa:
     hibernate:
@@ -35,6 +40,10 @@ spring:
     properties:
       hibernate:
         format_sql: true
+        jdbc:
+          batch_size: 25
+        order_inserts: true
+        order_updates: true
     open-in-view: false
 
   flyway:
@@ -57,6 +66,8 @@ spring:
       port: ${REDIS_PORT:6379}
 
 locavite:
+  api:
+    public-base-url: ${LOCA_VITE_API_PUBLIC_URL:http://localhost:8082}
   audit:
     mass-delete-threshold: ${AUDIT_MASS_DELETE_THRESHOLD:10}
     cleanup-cron: ${AUDIT_CLEANUP_CRON:0 15 3 * * *}
@@ -67,6 +78,9 @@ locavite:
   contract:
     public-base-url: ${LOCA_VITE_PUBLIC_BASE_URL:http://localhost:8081}
     font-path: ${CONTRACT_FONT_PATH:}
+  iot:
+    speed-limit-kmh: ${IOT_SPEED_LIMIT_KMH:120}
+    retention-cron: ${IOT_RETENTION_CRON:0 30 3 * * *}
 
 ocr:
   engine: ${OCR_ENGINE:TESSERACT}
@@ -151,6 +165,19 @@ twilio:
   auth-token: ${TWILIO_AUTH_TOKEN:mock-token}
   phone-number: ${TWILIO_PHONE_NUMBER:+212522000000}
   whatsapp-number: ${TWILIO_WHATSAPP_NUMBER:whatsapp:+14155238886}
+  whatsapp-status-callback-url: ${TWILIO_WHATSAPP_STATUS_CALLBACK_URL:}
+  whatsapp-templates:
+    default:
+      fr: ${TWILIO_WHATSAPP_TEMPLATE_FR:}
+      ar: ${TWILIO_WHATSAPP_TEMPLATE_AR:}
+      en: ${TWILIO_WHATSAPP_TEMPLATE_EN:}
+
+webpush:
+  enabled: ${WEBPUSH_ENABLED:true}
+  vapid:
+    public-key: ${VAPID_PUBLIC_KEY:BJabVm28c8Qc9sYLtFY21ljCWuiGsryPCPw2GMUpwI4FhDY9tWSJ0bsM-PhBPvQoQY9iUhHMwlKPpSVh_EsdehA}
+    private-key: ${VAPID_PRIVATE_KEY:_4ZmjBvmp_0eycP3q9XtqoLh8cG3ODPcVv97BYarL04}
+    subject: ${VAPID_SUBJECT:mailto:contact@locavite.ma}
 
 springdoc:
   api-docs:
@@ -202,3 +229,22 @@ resilience4j:
           - org.springframework.web.client.RestClientException
           - java.io.IOException
           - java.util.concurrent.TimeoutException
+      mlPricing:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 3
+        failureRateThreshold: 50
+        waitDurationInOpenState: 15000ms
+        permittedNumberOfCallsInHalfOpenState: 2
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        recordExceptions:
+          - org.springframework.web.client.RestClientException
+          - java.io.IOException
+          - java.util.concurrent.TimeoutException
+
+ml:
+  pricing:
+    base-url: ${ML_PRICING_URL:http://localhost:8000}
+    enabled: ${ML_PRICING_ENABLED:true}
+    connect-timeout-ms: 1500
+    read-timeout-ms: 3000

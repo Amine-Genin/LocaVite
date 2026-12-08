@@ -1,0 +1,51 @@
+{
+  "recommended": [
+    {
+      "id": 901,
+      "marque": "Dacia",
+      "modele": "Duster",
+      "categorie": "SUV",
+      "annee": 2024,
+      "carburant": "DIESEL",
+      "boiteVitesse": "MANUELLE",
+      "nombrePlaces": 5,
+      "ville": "Casablanca",
+      "prixLocationJour": 420,
+      "disponible": true,
+      "statut": "PUBLISHED",
+      "photos": []
+    },
+    {
+      "id": 902,
+      "marque": "Renault",
+      "modele": "Clio 5",
+      "categorie": "Citadine",
+      "annee": 2025,
+      "carburant": "ESSENCE",
+      "boiteVitesse": "AUTOMATIQUE",
+      "nombrePlaces": 5,
+      "ville": "Rabat",
+      "prixLocationJour": 320,
+      "disponible": true,
+      "statut": "PUBLISHED",
+      "photos": []
+    }
+  ],
+  "similar": [
+    {
+      "id": 903,
+      "marque": "Peugeot",
+      "modele": "208",
+      "categorie": "Citadine",
+      "annee": 2024,
+      "carburant": "ESSENCE",
+      "boiteVitesse": "MANUELLE",
+      "nombrePlaces": 5,
+      "ville": "Casablanca",
+      "prixLocationJour": 310,
+      "disponible": true,
+      "statut": "PUBLISHED",
+      "photos": []
+    }
+  ]
+}

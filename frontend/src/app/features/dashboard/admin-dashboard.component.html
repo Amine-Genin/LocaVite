@@ -15,6 +15,17 @@
       <article class="kpi"><div class="kpi-icon rose"><mat-icon>group</mat-icon></div><span>Clients</span><strong>{{ kpis().clients }}</strong><em>Clients ayant réservé</em></article>
       <article class="kpi"><div class="kpi-icon teal"><mat-icon>sell</mat-icon></div><span>Ventes en cours</span><strong>{{ kpis().sales }}</strong><em>Annonces actives</em></article>
     </section>
+    <section class="panel whatsapp-panel" *ngIf="whatsappStats() as stats">
+      <div class="panel-title"><div><h2>Notifications WhatsApp</h2><p>Suivi des envois et confirmations Twilio</p></div><mat-icon>chat</mat-icon></div>
+      <div class="whatsapp-metrics">
+        <div><span>Envoyés</span><strong>{{ stats.sent }}</strong></div>
+        <div><span>Livrés</span><strong>{{ stats.delivered }}</strong></div>
+        <div><span>Lus</span><strong>{{ stats.read }}</strong></div>
+        <div><span>Échecs</span><strong>{{ stats.failed }}</strong></div>
+        <div><span>Total journalisé</span><strong>{{ stats.total }}</strong></div>
+      </div>
+    </section>
+    <p class="error" *ngIf="whatsappStatsError()">Impossible de charger les statistiques WhatsApp.</p>
     <section class="charts">
       <article class="panel wide"><div class="panel-title"><div><h2>Évolution des revenus</h2><p>12 derniers mois · MAD</p></div><mat-icon>trending_up</mat-icon></div><div class="chart"><canvas id="revenue-chart"></canvas></div></article>
       <article class="panel"><div class="panel-title"><div><h2>Réservations par statut</h2><p>Vue d’ensemble</p></div></div><div class="chart"><canvas id="status-chart"></canvas></div></article>

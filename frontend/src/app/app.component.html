@@ -1,9 +1,27 @@
 <div [dir]="langService.direction()">
   @if (!networkService.isOnline()) {
-    <div class="offline-top-bar" role="alert">
+    <div class="offline-top-bar" role="alert" data-cy="offline-banner">
       <span class="offline-bar-icon">⚠️</span>
       <span>{{ 'OFFLINE.BANNER_MSG' | translate }}</span>
-      <a routerLink="/offline" class="offline-bar-link">{{ 'OFFLINE.LEARN_MORE' | translate }}</a>
+      @if (offlineSync.pendingCount() > 0) {
+        <span class="offline-pending-pill" data-cy="offline-pending-count">
+          ({{ offlineSync.pendingCount() }} {{ 'OFFLINE.PENDING_SHORT' | translate }})
+        </span>
+      }
+      <a routerLink="/offline" class="offline-bar-link" data-cy="offline-banner-link">
+        {{ 'OFFLINE.LEARN_MORE' | translate }}
+      </a>
+    </div>
+  } @else if (offlineSync.isSyncing()) {
+    <div class="offline-top-bar syncing" role="status" data-cy="offline-syncing-banner">
+      <span>🔄 {{ 'OFFLINE.SYNCING_MSG' | translate }}</span>
+    </div>
+  } @else if (offlineSync.updateAvailable()) {
+    <div class="offline-top-bar update" role="status" data-cy="sw-update-banner">
+      <span>{{ 'OFFLINE.UPDATE_AVAILABLE' | translate }}</span>
+      <button type="button" class="offline-bar-link" (click)="offlineSync.applyAppUpdate()">
+        {{ 'OFFLINE.RELOAD_NOW' | translate }}
+      </button>
     </div>
   }
   @if (showNavbar()) {
@@ -11,4 +29,7 @@
   }
   <router-outlet />
   <app-pwa-install-prompt />
+  <app-push-permission-prompt />
+  <app-offline-conflict-banner />
+  <app-chatbot-widget />
 </div>

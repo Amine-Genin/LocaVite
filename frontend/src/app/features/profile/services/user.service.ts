@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Observable, catchError, forkJoin, from, map, of, switchMap, tap, throwError } from 'rxjs';
 
 import {
   DocumentStatus,
@@ -8,7 +8,14 @@ import {
   UpdateProfileRequest,
   User,
   UserDocument,
+  NotificationPreference,
+  PreferredLanguage,
 } from '../models/user.model';
+import { NetworkService } from '../../../core/services/network.service';
+import { OfflineStorageService } from '../../../core/services/offline-storage.service';
+import { OfflineSyncService } from '../../../core/services/offline-sync.service';
+
+export const OFFLINE_PROFILE_KEY = 'profile:me';
 
 const API_URL = '/api/users/me';
 
@@ -21,6 +28,9 @@ interface UserApi {
   telephone: string;
   roles: string[];
   createdAt: string;
+  preferenceNotification?: NotificationPreference;
+  notificationOptIn?: boolean;
+  preferredLanguage?: PreferredLanguage;
 }
 
 /** Contrat du backend (DocumentResponse). */
@@ -56,24 +66,94 @@ const toUser = (u: UserApi, docs: DocumentApi[]): User => {
     role: Array.isArray(u.roles) ? u.roles.join(', ') : (u.roles || ''),
     createdAt: u.createdAt,
     documents: [...latest.values()],
+    preferenceNotification: u.preferenceNotification || 'SMS',
+    notificationOptIn: u.notificationOptIn ?? true,
+    preferredLanguage: u.preferredLanguage || 'FR',
   };
 };
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
   private http = inject(HttpClient);
+  private networkService = inject(NetworkService);
+  private offlineStorage = inject(OfflineStorageService);
+  private offlineSync = inject(OfflineSyncService);
 
   getProfile(): Observable<User> {
+    if (!this.networkService.isOnline()) {
+      return from(this.offlineStorage.getCache<User>(OFFLINE_PROFILE_KEY)).pipe(
+        switchMap((entry) =>
+          entry?.data
+            ? of(entry.data)
+            : throwError(() => new HttpErrorResponse({ status: 0, statusText: 'Offline' }))
+        )
+      );
+    }
+
     return forkJoin({
       user: this.http.get<UserApi>(API_URL),
       docs: this.http.get<DocumentApi[]>(`${API_URL}/documents`).pipe(
         catchError(() => of([] as DocumentApi[]))
       ),
-    }).pipe(map(({ user, docs }) => toUser(user, docs)));
+    }).pipe(
+      map(({ user, docs }) => toUser(user, docs)),
+      tap((profile) => {
+        void this.offlineStorage.setCache(OFFLINE_PROFILE_KEY, profile);
+      }),
+      catchError((err: HttpErrorResponse) => {
+        if (err?.status === 0) {
+          return from(this.offlineStorage.getCache<User>(OFFLINE_PROFILE_KEY)).pipe(
+            switchMap((entry) => (entry?.data ? of(entry.data) : throwError(() => err)))
+          );
+        }
+        return throwError(() => err);
+      })
+    );
   }
 
   updateProfile(data: UpdateProfileRequest): Observable<User> {
-    const body = { nom: data.lastName, prenom: data.firstName, telephone: data.phone };
+    const body = {
+      nom: data.lastName,
+      prenom: data.firstName,
+      telephone: data.phone,
+      preferenceNotification: data.preferenceNotification,
+      notificationOptIn: data.notificationOptIn,
+      preferredLanguage: data.preferredLanguage,
+    };
+
+    if (!this.networkService.isOnline()) {
+      return from(
+        this.offlineSync
+          .enqueueAction({
+            type: 'UPDATE_PROFILE',
+            method: 'PUT',
+            url: API_URL,
+            body,
+            label: 'Mise à jour du profil',
+          })
+          .then(async () => {
+            const existing = await this.offlineStorage.getCache<User>(OFFLINE_PROFILE_KEY);
+            const updated: User = {
+              ...(existing?.data ?? {
+                id: 0,
+                email: '',
+                role: 'CLIENT',
+                createdAt: new Date().toISOString(),
+                documents: [],
+              }),
+              firstName: data.firstName,
+              lastName: data.lastName,
+              phone: data.phone,
+              preferenceNotification: data.preferenceNotification ?? existing?.data?.preferenceNotification ?? 'SMS',
+              notificationOptIn: data.notificationOptIn ?? existing?.data?.notificationOptIn ?? true,
+              preferredLanguage: data.preferredLanguage ?? existing?.data?.preferredLanguage ?? 'FR',
+            };
+            await this.offlineStorage.setCache(OFFLINE_PROFILE_KEY, updated);
+            return updated;
+          })
+      );
+    }
+
     return this.http.put<UserApi>(API_URL, body).pipe(switchMap(() => this.getProfile()));
   }
 

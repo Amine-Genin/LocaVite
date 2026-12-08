@@ -54,8 +54,8 @@ describe('PaymentComponent', () => {
         companyRib: {
           banque: 'Attijariwafa Bank',
           titulaire: 'LOCAVITE MAROC SARL',
-          rib: '007 780 0001234567890123 45',
-          iban: 'MA64 0077 8000 0123 4567 8901 2345',
+          rib: '007 780 0000000000000000 01',
+          iban: 'MA64 0077 8000 0000 0000 0000 0001',
           swift: 'BCMAMAMC',
           agence: 'Casablanca Maarif',
         },
@@ -114,7 +114,7 @@ describe('PaymentComponent', () => {
     const ribCard = el.querySelector('[data-cy="bank-rib-card"]');
     expect(ribCard).toBeTruthy();
     expect(el.querySelector('[data-cy="rib-number"]')?.textContent).toContain(
-      '007 780 0001234567890123 45',
+      '007 780 0000000000000000 01',
     );
   });
 

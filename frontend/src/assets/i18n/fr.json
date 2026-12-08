@@ -148,6 +148,16 @@
     "RETRY": "Réessayer",
     "LOAD_ERROR_TOAST": "Erreur de chargement du profil.",
     "UPDATE_SUCCESS": "Profil mis à jour.",
+    "NOTIFICATION_CHANNEL": "Canal de notification",
+    "CHANNEL_SMS": "SMS",
+    "CHANNEL_WHATSAPP": "WhatsApp",
+    "CHANNEL_EMAIL": "E-mail",
+    "CHANNEL_NONE": "Aucune notification",
+    "NOTIFICATION_LANGUAGE": "Langue des notifications",
+    "LANGUAGE_FR": "Français",
+    "LANGUAGE_AR": "Arabe",
+    "LANGUAGE_EN": "Anglais",
+    "NOTIFICATION_OPT_IN": "J’accepte de recevoir les notifications sur le canal choisi.",
     "UPDATE_ERROR": "Échec de la mise à jour.",
     "FORMAT_ERROR": "Format non autorisé. Formats acceptés : PDF, JPG, PNG.",
     "SIZE_ERROR": "Le fichier dépasse la taille maximale de 5 Mo.",
@@ -176,6 +186,11 @@
   "VEHICLES": {
     "TITLE": "Véhicules disponibles",
     "SUBTITLE": "Parcourez notre sélection de véhicules vérifiés partout au Maroc",
+    "RECOMMENDATIONS": {
+      "TITLE": "Recommandé pour vous",
+      "SUBTITLE": "Une sélection basée sur vos réservations et vos préférences.",
+      "ERROR": "Les recommandations ne sont pas disponibles pour le moment."
+    },
     "RESULTS_COUNT": "{{count}} véhicule(s) disponible(s)",
     "SEARCH_CITY_PLACEHOLDER": "Filtrer par ville (ex. Casablanca, Marrakech…)",
     "ALL_CITIES": "Toutes les villes",

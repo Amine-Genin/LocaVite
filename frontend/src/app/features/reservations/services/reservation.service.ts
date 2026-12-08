@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { Observable, catchError, from, of, switchMap, tap, throwError } from 'rxjs';
 
 import {
   PriceQuote,
@@ -11,10 +11,19 @@ import {
   QuoteRequest,
 } from '../models/reservation.model';
 import { AvailabilityResponse } from '../../vehicles/models/vehicle.model';
+import { NetworkService } from '../../../core/services/network.service';
+import { OfflineStorageService } from '../../../core/services/offline-storage.service';
+import { OfflineSyncService } from '../../../core/services/offline-sync.service';
+
+export const OFFLINE_RESERVATIONS_LIST_KEY = 'reservations:me';
+export const OFFLINE_RESERVATION_DETAIL_PREFIX = 'reservation:';
 
 @Injectable({ providedIn: 'root' })
 export class ReservationService {
   private readonly http = inject(HttpClient);
+  private readonly networkService = inject(NetworkService);
+  private readonly offlineStorage = inject(OfflineStorageService);
+  private readonly offlineSync = inject(OfflineSyncService);
   private readonly apiUrl = '/api/reservations';
 
   getQuote(request: QuoteRequest): Observable<PriceQuote> {
@@ -36,11 +45,41 @@ export class ReservationService {
   }
 
   getMyReservations(page = 0, size = 20): Observable<ReservationPageResponse> {
+    const cacheKey = `${OFFLINE_RESERVATIONS_LIST_KEY}:${page}:${size}`;
+
+    if (!this.networkService.isOnline()) {
+      return from(this.loadCachedReservationPage(cacheKey)).pipe(
+        switchMap((cached) =>
+          cached
+            ? of(cached)
+            : throwError(() => new HttpErrorResponse({ status: 0, statusText: 'Offline' }))
+        )
+      );
+    }
+
     const params = new HttpParams()
       .set('page', page.toString())
       .set('size', size.toString())
       .set('sort', 'createdAt,desc');
-    return this.http.get<ReservationPageResponse>(`${this.apiUrl}/me`, { params });
+    return this.http.get<ReservationPageResponse>(`${this.apiUrl}/me`, { params }).pipe(
+      tap((res) => {
+        void this.offlineStorage.setCache(cacheKey, res);
+        void this.offlineStorage.setCache(OFFLINE_RESERVATIONS_LIST_KEY, res);
+        for (const item of res?.content ?? []) {
+          if (item?.id != null) {
+            void this.offlineStorage.setCache(`${OFFLINE_RESERVATION_DETAIL_PREFIX}${item.id}`, item);
+          }
+        }
+      }),
+      catchError((err: HttpErrorResponse) => {
+        if (err?.status === 0) {
+          return from(this.loadCachedReservationPage(cacheKey)).pipe(
+            switchMap((cached) => (cached ? of(cached) : throwError(() => err)))
+          );
+        }
+        return throwError(() => err);
+      })
+    );
   }
 
   getAll(filterParams: ReservationFilterParams = {}): Observable<ReservationPageResponse> {
@@ -59,7 +98,33 @@ export class ReservationService {
   }
 
   getById(id: number): Observable<Reservation> {
-    return this.http.get<Reservation>(`${this.apiUrl}/${id}`);
+    const cacheKey = `${OFFLINE_RESERVATION_DETAIL_PREFIX}${id}`;
+
+    if (!this.networkService.isOnline()) {
+      return from(this.offlineStorage.getCache<Reservation>(cacheKey)).pipe(
+        switchMap((entry) =>
+          entry?.data
+            ? of(entry.data)
+            : throwError(() => new HttpErrorResponse({ status: 0, statusText: 'Offline' }))
+        )
+      );
+    }
+
+    return this.http.get<Reservation>(`${this.apiUrl}/${id}`).pipe(
+      tap((res) => {
+        if (res?.id != null) {
+          void this.offlineStorage.setCache(cacheKey, res);
+        }
+      }),
+      catchError((err: HttpErrorResponse) => {
+        if (err?.status === 0) {
+          return from(this.offlineStorage.getCache<Reservation>(cacheKey)).pipe(
+            switchMap((entry) => (entry?.data ? of(entry.data) : throwError(() => err)))
+          );
+        }
+        return throwError(() => err);
+      })
+    );
   }
 
   confirm(id: number): Observable<Reservation> {
@@ -71,11 +136,45 @@ export class ReservationService {
   }
 
   cancel(id: number): Observable<void> {
+    if (!this.networkService.isOnline()) {
+      return from(
+        this.offlineSync.enqueueAction({
+          type: 'CANCEL_RESERVATION',
+          method: 'DELETE',
+          url: `${this.apiUrl}/${id}`,
+          label: `Annulation réservation #${id}`,
+          resourceId: id,
+        })
+      ).pipe(switchMap(() => of(undefined)));
+    }
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
   cancelWithRefund(id: number): Observable<unknown> {
+    if (!this.networkService.isOnline()) {
+      return from(
+        this.offlineSync.enqueueAction({
+          type: 'CANCEL_RESERVATION_REFUND',
+          method: 'POST',
+          url: `${this.apiUrl}/${id}/cancel`,
+          body: {},
+          label: `Annulation réservation #${id}`,
+          resourceId: id,
+        })
+      ).pipe(switchMap(() => of({ queued: true, reservationId: id })));
+    }
     return this.http.post<unknown>(`${this.apiUrl}/${id}/cancel`, {});
+  }
+
+  private async loadCachedReservationPage(key: string): Promise<ReservationPageResponse | null> {
+    const exact = await this.offlineStorage.getCache<ReservationPageResponse>(key);
+    if (exact?.data) {
+      return exact.data;
+    }
+    const latest = await this.offlineStorage.getCache<ReservationPageResponse>(
+      OFFLINE_RESERVATIONS_LIST_KEY
+    );
+    return latest?.data ?? null;
   }
 
   downloadContract(id: number): Observable<Blob> {

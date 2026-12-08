@@ -4,6 +4,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../../core/auth/auth.service';
+import { NetworkService } from '../../../core/services/network.service';
+import { OfflineSyncService } from '../../../core/services/offline-sync.service';
+import {
+  PushNotificationItem,
+  PushNotificationService,
+} from '../../../core/services/push-notification.service';
 import { LanguageSwitcherComponent } from '../language-switcher/language-switcher.component';
 
 interface NavLinkItem {
@@ -130,9 +136,104 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
         </nav>
 
         <div class="navbar-actions">
+          <a
+            routerLink="/offline"
+            class="network-pill"
+            [class.offline]="!networkService.isOnline()"
+            [attr.title]="
+              (networkService.isOnline() ? 'OFFLINE.STATUS_ONLINE' : 'OFFLINE.STATUS_OFFLINE')
+                | translate
+            "
+            data-cy="network-status-indicator"
+          >
+            <span class="network-dot"></span>
+            <span class="network-label">
+              {{
+                (networkService.isOnline() ? 'OFFLINE.STATUS_ONLINE' : 'OFFLINE.STATUS_OFFLINE')
+                  | translate
+              }}
+            </span>
+            @if (offlineSync.pendingCount() > 0) {
+              <span class="network-pending">{{ offlineSync.pendingCount() }}</span>
+            }
+          </a>
+
           <app-language-switcher [variant]="'buttons'"></app-language-switcher>
 
           @if (auth.isLoggedIn()) {
+            <div class="push-bell-wrapper">
+              <button
+                type="button"
+                class="push-bell-btn"
+                (click)="toggleNotifPanel()"
+                [attr.aria-label]="'PUSH.NOTIFICATIONS_LABEL' | translate"
+                data-cy="nav-push-bell"
+              >
+                <mat-icon>{{ pushService.optOut() ? 'notifications_off' : 'notifications' }}</mat-icon>
+                @if (pushService.unreadCount() > 0) {
+                  <span class="push-badge" data-cy="nav-push-badge">
+                    {{ pushService.unreadCount() > 99 ? '99+' : pushService.unreadCount() }}
+                  </span>
+                }
+              </button>
+
+              @if (notifPanelOpen()) {
+                <div class="push-dropdown" role="menu" data-cy="nav-push-dropdown">
+                  <div class="push-dropdown-header">
+                    <strong>{{ 'PUSH.NOTIFICATIONS_LABEL' | translate }}</strong>
+                    @if (pushService.unreadCount() > 0) {
+                      <button
+                        type="button"
+                        class="push-clear-btn"
+                        (click)="onClearBadge()"
+                        data-cy="push-clear-badge-btn"
+                      >
+                        {{ 'PUSH.MARK_ALL_READ' | translate }}
+                      </button>
+                    }
+                  </div>
+
+                  @if (pushService.recentNotifications().length > 0) {
+                    <div class="push-list">
+                      @for (item of pushService.recentNotifications(); track item.id) {
+                        <button
+                          type="button"
+                          class="push-item"
+                          [class.unread]="!item.read"
+                          (click)="onOpenNotification(item)"
+                        >
+                          <span class="push-item-title">{{ item.title }}</span>
+                          <span class="push-item-body">{{ item.body }}</span>
+                        </button>
+                      }
+                    </div>
+                  } @else {
+                    <p class="push-empty">{{ 'PUSH.EMPTY' | translate }}</p>
+                  }
+
+                  <div class="push-dropdown-footer">
+                    @if (pushService.optOut() || !pushService.isSubscribed()) {
+                      <button
+                        type="button"
+                        class="push-toggle-link"
+                        (click)="onEnablePush()"
+                      >
+                        {{ 'PUSH.ENABLE_BTN' | translate }}
+                      </button>
+                    } @else {
+                      <button
+                        type="button"
+                        class="push-toggle-link opt-out"
+                        (click)="onOptOutPush()"
+                      >
+                        {{ 'PUSH.DISABLE_BTN' | translate }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+
             <a
               routerLink="/profile"
               routerLinkActive="active"
@@ -291,6 +392,177 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
         flex-shrink: 0;
       }
 
+      .network-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        color: #166534;
+        background: #dcfce7;
+        border: 1px solid #bbf7d0;
+      }
+
+      .network-pill.offline {
+        color: #991b1b;
+        background: #fee2e2;
+        border-color: #fecaca;
+      }
+
+      .network-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: #16a34a;
+      }
+
+      .network-pill.offline .network-dot {
+        background: #dc2626;
+      }
+
+      .network-pending {
+        padding: 0 6px;
+        border-radius: 999px;
+        background: #f59e0b;
+        color: #ffffff;
+        font-size: 11px;
+      }
+
+      .push-bell-wrapper {
+        position: relative;
+      }
+
+      .push-bell-btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 999px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #334155;
+        cursor: pointer;
+      }
+
+      .push-bell-btn:hover {
+        background: #f8fafc;
+      }
+
+      .push-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: #ef4444;
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .push-dropdown {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        width: 320px;
+        max-height: 400px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+        z-index: 200;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .push-dropdown-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 0.9rem;
+      }
+
+      .push-clear-btn,
+      .push-toggle-link {
+        background: transparent;
+        border: none;
+        color: var(--c-primary, #3f51b5);
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 0;
+      }
+
+      .push-toggle-link.opt-out {
+        color: #dc2626;
+      }
+
+      .push-list {
+        max-height: 260px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .push-item {
+        text-align: left;
+        background: #ffffff;
+        border: none;
+        border-bottom: 1px solid #f1f5f9;
+        padding: 10px 14px;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .push-item.unread {
+        background: #eff6ff;
+      }
+
+      .push-item:hover {
+        background: #f8fafc;
+      }
+
+      .push-item-title {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #0f172a;
+      }
+
+      .push-item-body {
+        font-size: 0.78rem;
+        color: #475569;
+      }
+
+      .push-empty {
+        margin: 0;
+        padding: 20px 14px;
+        text-align: center;
+        color: #64748b;
+        font-size: 0.84rem;
+      }
+
+      .push-dropdown-footer {
+        padding: 10px 14px;
+        border-top: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: flex-end;
+      }
+
       .profile-pill {
         display: inline-flex;
         align-items: center;
@@ -416,6 +688,10 @@ const NAV_FALLBACKS: Record<string, { NAV: Record<string, string> }> = {
 })
 export class NavbarComponent {
   readonly auth = inject(AuthService);
+  readonly networkService = inject(NetworkService);
+  readonly offlineSync = inject(OfflineSyncService);
+  readonly pushService = inject(PushNotificationService);
+  readonly notifPanelOpen = signal(false);
   private readonly translate = inject(TranslateService, { optional: true });
   readonly menuOpen = signal(false);
 
@@ -504,7 +780,31 @@ export class NavbarComponent {
     this.menuOpen.set(false);
   }
 
+  toggleNotifPanel(): void {
+    this.notifPanelOpen.update((open) => !open);
+  }
+
+  onOpenNotification(item: PushNotificationItem): void {
+    this.notifPanelOpen.set(false);
+    this.pushService.openNotificationItem(item);
+  }
+
+  onClearBadge(): void {
+    void this.pushService.clearBadge();
+  }
+
+  onEnablePush(): void {
+    this.notifPanelOpen.set(false);
+    void this.pushService.optInNotifications();
+  }
+
+  onOptOutPush(): void {
+    this.notifPanelOpen.set(false);
+    void this.pushService.optOutNotifications();
+  }
+
   onLogout(): void {
+    this.notifPanelOpen.set(false);
     this.closeMenu();
     this.auth.logout();
   }
