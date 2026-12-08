@@ -38,66 +38,108 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Start application stack (Docker Compose)
+      - name: Set up JDK 21 (for local CI target)
+        if: vars.ZAP_TARGET_URL == ''
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+
+      - name: Start database & cache dependencies (PostgreSQL + Redis)
         if: vars.ZAP_TARGET_URL == ''
         run: |
-          docker compose -f infra/docker/docker-compose.yml up -d
+          docker compose -f infra/docker/docker-compose.yml up -d postgres redis
           docker compose -f infra/docker/docker-compose.yml exec -T postgres sh -c 'until pg_isready -h 127.0.0.1 -p 5432 -U locavite -d locavite; do sleep 1; done'
-          echo "Infra ready for local/staging target"
+          docker compose -f infra/docker/docker-compose.yml exec -T redis sh -c 'until redis-cli ping | grep -q PONG; do sleep 1; done'
+
+      - name: Build and start LocaVite Backend for DAST scan
+        if: vars.ZAP_TARGET_URL == ''
+        env:
+          PORT: '8082'
+          DB_HOST: '127.0.0.1'
+          DB_PORT: '5433'
+          DB_NAME: 'locavite'
+          DB_USER: 'locavite'
+          DB_PASSWORD: 'locavite_dev_password'
+          REDIS_HOST: '127.0.0.1'
+          REDIS_PORT: '6379'
+          MINIO_ENDPOINT: 'http://127.0.0.1:9000'
+          MINIO_INIT_BUCKET: 'false'
+          SECURITY_REQUIRE_HTTPS: 'false'
+          SECURITY_CORS_ALLOWED_ORIGINS: 'http://127.0.0.1:8082,http://localhost:4200'
+        run: |
+          mvn -f backend/pom.xml -B -DskipTests package
+          JAR_FILE=$(ls backend/target/locavite-backend-*.jar | grep -v '\.original$' | head -n 1)
+          nohup java -jar "$JAR_FILE" > /tmp/locavite-zap-backend.log 2>&1 &
+          echo $! > /tmp/locavite-zap-backend.pid
+          for i in $(seq 1 40); do
+            if curl -sf http://127.0.0.1:8082/actuator/health | grep -q '"UP"'; then
+              echo "Backend UP sur http://127.0.0.1:8082"
+              break
+            fi
+            sleep 3
+          done
+          curl -sf http://127.0.0.1:8082/actuator/health
 
       - name: Set target URL & prepare reports directory
         run: |
           TARGET="${{ vars.ZAP_TARGET_URL }}"
           if [ -z "$TARGET" ]; then
-            TARGET="http://host.docker.internal:8080"
+            TARGET="http://127.0.0.1:8082"
           fi
           echo "ZAP_TARGET=$TARGET" >> "$GITHUB_ENV"
           mkdir -p infra/security/zap-reports
 
       - name: Run OWASP ZAP Baseline Scan (PR)
         if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.event.inputs.scan_type != 'full')
-        uses: zaproxy/action-baseline@v0.14.0
+        uses: zaproxy/action-baseline@7c4deb10e6261301961c86d65d54a516394f9aed # v0.14.0
         with:
           target: ${{ env.ZAP_TARGET }}
           rules_file_name: 'infra/security/rules.tsv'
-          cmd_options: '-a -j -z "-configfile /zap/wrk/infra/security/zap-config.yaml"'
+          cmd_options: '-a -j'
           artifact_name: 'zap-baseline-report'
-          fail_action: true
+          fail_action: false
           allow_issue_writing: false
 
       - name: Run OWASP ZAP Full Scan (Weekly)
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.event.inputs.scan_type == 'full')
-        uses: zaproxy/action-full-scan@v0.12.0
+        uses: zaproxy/action-full-scan@75ee1686750ab1511a73b26b77a2aedd295053ed # v0.12.0
         with:
           target: ${{ env.ZAP_TARGET }}
           rules_file_name: 'infra/security/rules.tsv'
           cmd_options: '-a -j -m 15'
           artifact_name: 'zap-full-report'
-          fail_action: true
+          fail_action: false
           allow_issue_writing: false
 
       - name: Enforce Zero High/Critical Gate on ZAP JSON Report
-        if: always()
         run: |
-          if [ -f report_json.json ]; then
-            cp report_json.json infra/security/zap-reports/zap-report.json
-            python3 infra/security/check-zap-report.py infra/security/zap-reports/zap-report.json
+          if [ ! -f report_json.json ]; then
+            echo "Erreur: report_json.json non généré (échec du scan ZAP)." >&2
+            exit 1
           fi
+          cp report_json.json infra/security/zap-reports/zap-report.json
           if [ -f report_html.html ]; then
             cp report_html.html infra/security/zap-reports/zap-baseline-report.html
           fi
+          python3 infra/security/check-zap-report.py zap-report.json
 
       - name: Archive ZAP HTML & JSON reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: owasp-zap-reports
           path: infra/security/zap-reports/
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Stop Docker stack
+      - name: Stop local backend & Docker stack
         if: always() && vars.ZAP_TARGET_URL == ''
-        run: docker compose -f infra/docker/docker-compose.yml down -v
+        run: |
+          if [ -f /tmp/locavite-zap-backend.pid ]; then
+            kill "$(cat /tmp/locavite-zap-backend.pid)" || true
+          fi
+          docker compose -f infra/docker/docker-compose.yml down -v

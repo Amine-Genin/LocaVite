@@ -73,16 +73,16 @@ Les rapports générés (HTML et JSON) sont archivés dans `infra/security/zap-r
 ## 🚀 Exécution Locale via Docker (`ghcr.io/zaproxy/zaproxy:stable`)
 
 ```bash
-# Baseline scan contre l'environnement local ou staging
-docker run --rm -v "$(pwd):/zap/wrk/:rw" -t ghcr.io/zaproxy/zaproxy:stable \
+# Baseline scan contre l'environnement local ou staging (Linux --network host)
+docker run --rm --network host -v "$(pwd):/zap/wrk/:rw" -t ghcr.io/zaproxy/zaproxy:stable \
   zap-baseline.py \
-  -t http://host.docker.internal:8080 \
+  -t http://127.0.0.1:8082 \
   -c infra/security/rules.tsv \
   -r infra/security/zap-reports/zap-baseline-report.html \
   -J infra/security/zap-reports/zap-report.json
 
 # Vérifier le seuil Zéro High / Critical
-python3 infra/security/check-zap-report.py infra/security/zap-reports/zap-report.json
+python3 infra/security/check-zap-report.py zap-report.json
 
 # Full scan via Automation Framework
 docker run --rm -v "$(pwd):/zap/wrk/:rw" -t ghcr.io/zaproxy/zaproxy:stable \

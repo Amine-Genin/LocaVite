@@ -1,18 +1,38 @@
 #!/usr/bin/env python3
-"""Valide un rapport JSON OWASP ZAP et fait échouer la CI si une alerte High ou Critical est détectée."""
+"""Valide le rapport JSON OWASP ZAP et fait échouer la CI si une alerte High ou Critical est détectée."""
 
 import json
 import sys
 from pathlib import Path
 
+ALLOWED_REPORTS_DIR = (Path(__file__).resolve().parent / "zap-reports").resolve()
+DEFAULT_REPORT_NAME = "zap-report.json"
+ALLOWED_REPORT_FILES = {
+    "zap-report.json": ALLOWED_REPORTS_DIR / "zap-report.json",
+    "zap-baseline-report.json": ALLOWED_REPORTS_DIR / "zap-baseline-report.json",
+    "zap-full-report.json": ALLOWED_REPORTS_DIR / "zap-full-report.json",
+}
+
+
+def resolve_safe_report_path() -> Path:
+    requested = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_REPORT_NAME
+    filename = Path(requested).name
+    safe_path = ALLOWED_REPORT_FILES.get(filename)
+    if safe_path is None:
+        raise ValueError(
+            f"Nom de rapport non autorisé '{filename}'. Valeurs acceptées : {', '.join(ALLOWED_REPORT_FILES)}"
+        )
+    return safe_path
+
 
 def main() -> int:
-    if len(sys.argv) < 2:
-        print("Usage: check-zap-report.py <path-to-zap-report.json>", file=sys.stderr)
+    try:
+        report_path = resolve_safe_report_path()
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
         return 2
 
-    report_path = Path(sys.argv[1])
-    if not report_path.exists():
+    if not report_path.is_file():
         print(f"Rapport ZAP introuvable: {report_path}", file=sys.stderr)
         return 2
 
