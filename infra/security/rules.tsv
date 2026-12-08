@@ -29,6 +29,8 @@
 10027	WARN	(Information Disclosure - Suspicious Comments dans bundles JS tiers)
 10035	WARN	(Strict-Transport-Security Header Not Set en environnement HTTP local CI sans terminaison TLS)
 
-# --- Exclusions heuristiques (IGNORE) ---
+# --- Règles Informatives / Exclusions heuristiques (IGNORE / WARN) ---
+90005	IGNORE	(Sec-Fetch-* metadata headers sont des en-têtes requête navigateur hors contrôle serveur)
+90004	WARN	(Insufficient Site Isolation Against Spectre Vulnerability Header - informatif)
 100000	IGNORE	(A Client Error response code was returned by the server sur routes d'API REST protégées 401/403/404)
 10109	IGNORE	(Modern Web Application - alerte informative SPA Angular)

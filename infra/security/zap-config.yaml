@@ -6,22 +6,22 @@ env:
   contexts:
     - name: "locavite-app"
       urls:
-        - "${ZAP_TARGET_URL:-http://127.0.0.1:8082}"
+        - "${ZAP_TARGET_URL:-http://127.0.0.1:8080}"
       includePaths:
-        - "${ZAP_TARGET_URL:-http://127.0.0.1:8082}/.*"
+        - "${ZAP_TARGET_URL:-http://127.0.0.1:8080}/.*"
       excludePaths:
         # Exclusions : healthchecks, endpoints publics de documentation et ressources statiques
-        - "${ZAP_TARGET_URL:-http://127.0.0.1:8082}/actuator/health.*"
-        - "${ZAP_TARGET_URL:-http://127.0.0.1:8082}/actuator/info.*"
-        - "${ZAP_TARGET_URL:-http://127.0.0.1:8082}/healthz.*"
-        - "${ZAP_TARGET_URL:-http://127.0.0.1:8082}/swagger-ui.*"
-        - "${ZAP_TARGET_URL:-http://127.0.0.1:8082}/v3/api-docs.*"
-        - "${ZAP_TARGET_URL:-http://127.0.0.1:8082}/assets/.*"
-        - "${ZAP_TARGET_URL:-http://127.0.0.1:8082}/.*\\.(css|js|png|jpg|jpeg|svg|woff2?|ico)$"
+        - "${ZAP_TARGET_URL:-http://127.0.0.1:8080}/actuator/health.*"
+        - "${ZAP_TARGET_URL:-http://127.0.0.1:8080}/actuator/info.*"
+        - "${ZAP_TARGET_URL:-http://127.0.0.1:8080}/healthz.*"
+        - "${ZAP_TARGET_URL:-http://127.0.0.1:8080}/swagger-ui.*"
+        - "${ZAP_TARGET_URL:-http://127.0.0.1:8080}/v3/api-docs.*"
+        - "${ZAP_TARGET_URL:-http://127.0.0.1:8080}/assets/.*"
+        - "${ZAP_TARGET_URL:-http://127.0.0.1:8080}/.*\\.(css|js|png|jpg|jpeg|svg|woff2?|ico)$"
       authentication:
         method: "json"
         parameters:
-          loginUrl: "${ZAP_TARGET_URL:-http://127.0.0.1:8082}/api/auth/login"
+          loginUrl: "${ZAP_TARGET_URL:-http://127.0.0.1:8080}/api/auth/login"
           loginRequestData: '{"email":"{%username%}","password":"{%password%}"}'
         verification:
           method: "response"
@@ -35,7 +35,7 @@ env:
     failOnWarning: false
     progressToStdout: true
   vars:
-    ZAP_TARGET_URL: "http://127.0.0.1:8082"
+    ZAP_TARGET_URL: "http://127.0.0.1:8080"
 
 jobs:
   - type: passiveScan-config

@@ -44,14 +44,16 @@ def main() -> int:
         for alert in site.get("alerts", []):
             risk_code = int(alert.get("riskcode", 0))
             risk_desc = str(alert.get("riskdesc", ""))
+            # Format ZAP : "<RiskLevel> (<Confidence>)", ex: "Informational (High)" -> risk_level = "informational"
+            risk_level = risk_desc.split("(", 1)[0].strip().lower()
             name = str(alert.get("alert") or alert.get("name") or "Unknown")
 
-            if risk_code >= 3 or "Critical" in risk_desc or "High" in risk_desc:
+            if risk_code >= 3 or risk_level in {"high", "critical"}:
                 counts["High"] += 1
                 high_or_critical.append(f"- [{risk_desc}] {name} (pluginid={alert.get('pluginid')})")
-            elif risk_code == 2:
+            elif risk_code == 2 or risk_level == "medium":
                 counts["Medium"] += 1
-            elif risk_code == 1:
+            elif risk_code == 1 or risk_level == "low":
                 counts["Low"] += 1
             else:
                 counts["Informational"] += 1
