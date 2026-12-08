@@ -1,0 +1,36 @@
+[DEFAULT]
+bantime  = 1h
+findtime = 10m
+maxretry = 5
+banaction = ufw
+
+[sshd]
+enabled  = true
+port     = ssh
+filter   = sshd
+logpath  = /var/log/auth.log
+maxretry = 3
+bantime  = 24h
+
+[nginx-http-auth]
+enabled  = true
+port     = http,https
+logpath  = /var/log/nginx/error.log
+maxretry = 5
+
+[nginx-limit-req]
+enabled  = true
+port     = http,https
+logpath  = /var/log/nginx/error.log
+maxretry = 10
+findtime = 2m
+bantime  = 1h
+
+[locavite-auth]
+enabled  = true
+port     = http,https
+filter   = locavite-auth
+logpath  = /var/log/locavite/backend.log
+maxretry = 5
+findtime = 5m
+bantime  = 2h

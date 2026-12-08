@@ -74,7 +74,7 @@ public class OcrController {
     @PostMapping(value = "/analyze", consumes = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Analyser un document déjà stocké par son ID (JSON)")
     public ResponseEntity<OcrAnalyzeResponse> analyzeByJson(
-            @RequestBody OcrAnalyzeRequest request,
+            @jakarta.validation.Valid @RequestBody OcrAnalyzeRequest request,
             @Parameter(hidden = true) @AuthenticationPrincipal User currentUser,
             @Parameter(hidden = true) Authentication authentication) {
         if (request == null || request.documentId() == null) {

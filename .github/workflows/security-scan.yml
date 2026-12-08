@@ -1,0 +1,104 @@
+name: Security Hardening Scans (Trivy & OWASP ZAP)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+      - 'infra/**'
+      - '.github/workflows/security-scan.yml'
+  pull_request:
+    branches:
+      - main
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+    inputs:
+      zap_target_url:
+        description: 'URL cible staging/production pour le scan DAST OWASP ZAP'
+        required: false
+        default: 'https://staging.locavite.ma'
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  trivy-container-scan:
+    name: Trivy Container Image Scan (Backend & Frontend)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build local Backend image (Alpine JRE 21)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          load: true
+          tags: locavite-backend:scan
+
+      - name: Build local Frontend image (Nginx Alpine)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          load: true
+          tags: locavite-frontend:scan
+
+      - name: Scan Backend image with Trivy (HIGH,CRITICAL report / 0 CRITICAL gate)
+        uses: aquasecurity/trivy-action@38b337fff0a2f984d5be173c99e3f633438167ec # master
+        with:
+          image-ref: locavite-backend:scan
+          format: table
+          severity: HIGH,CRITICAL
+          exit-code: '0'
+          ignore-unfixed: true
+
+      - name: Enforce 0 CRITICAL on Backend image
+        uses: aquasecurity/trivy-action@38b337fff0a2f984d5be173c99e3f633438167ec # master
+        with:
+          image-ref: locavite-backend:scan
+          severity: CRITICAL
+          exit-code: '1'
+          ignore-unfixed: true
+
+      - name: Scan Frontend image with Trivy (HIGH,CRITICAL report / 0 CRITICAL gate)
+        uses: aquasecurity/trivy-action@38b337fff0a2f984d5be173c99e3f633438167ec # master
+        with:
+          image-ref: locavite-frontend:scan
+          format: table
+          severity: HIGH,CRITICAL
+          exit-code: '0'
+          ignore-unfixed: true
+
+      - name: Enforce 0 CRITICAL on Frontend image
+        uses: aquasecurity/trivy-action@38b337fff0a2f984d5be173c99e3f633438167ec # master
+        with:
+          image-ref: locavite-frontend:scan
+          severity: CRITICAL
+          exit-code: '1'
+          ignore-unfixed: true
+
+  owasp-zap-baseline:
+    name: OWASP ZAP Baseline Scan (0 High)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && vars.STAGING_PUBLIC_URL != '')
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run OWASP ZAP Baseline Scan
+        uses: zaproxy/action-baseline@v0.12.0
+        with:
+          target: ${{ github.event.inputs.zap_target_url || vars.STAGING_PUBLIC_URL }}
+          cmd_options: '-a -j -l WARN'
+          fail_action: true

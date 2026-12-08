@@ -34,3 +34,8 @@ logging:
     ma.locavite: INFO
     org.springframework.security: WARN
     org.hibernate.SQL: WARN
+
+security:
+  require-https: ${SECURITY_REQUIRE_HTTPS:true}
+  actuator-require-admin: ${SECURITY_ACTUATOR_REQUIRE_ADMIN:true}
+  swagger-public: ${SECURITY_SWAGGER_PUBLIC:false}

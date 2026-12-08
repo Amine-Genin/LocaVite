@@ -15,7 +15,10 @@ import ma.locavite.auth.dto.UserResponse;
 import ma.locavite.auth.service.AuthService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -80,5 +83,15 @@ public class AuthController {
     public ResponseEntity<Void> logout(@RequestBody(required = false) RefreshTokenRequest request) {
         authService.logout(request);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/csrf")
+    @Operation(summary = "Obtenir un jeton CSRF", description = "Émet le cookie XSRF-TOKEN (SameSite=Strict) et retourne le jeton CSRF pour la protection double-submit.")
+    public ResponseEntity<Map<String, String>> csrf(CsrfToken csrfToken) {
+        return ResponseEntity.ok(Map.of(
+                "token", csrfToken.getToken(),
+                "headerName", csrfToken.getHeaderName(),
+                "parameterName", csrfToken.getParameterName()
+        ));
     }
 }

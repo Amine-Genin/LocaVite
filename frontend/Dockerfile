@@ -29,14 +29,15 @@ FROM nginx:1.27-alpine
 LABEL org.opencontainers.image.source="https://github.com/amine-genin/LocaVite"
 LABEL org.opencontainers.image.description="LocaVite Frontend Angular application"
 
-# Configuration Nginx SPA + Reverse Proxy API
+# Configuration Nginx SPA + Reverse Proxy API + Headers de sécurité
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 
 # Déploiement des artefacts compilés
 COPY --from=builder /public /usr/share/nginx/html
 
 # Permissions pour l'exécution avec l'utilisateur non-root nginx
-RUN chown -R nginx:nginx /usr/share/nginx/html /var/cache/nginx /var/log/nginx /etc/nginx/conf.d && \
+RUN chown -R nginx:nginx /usr/share/nginx/html /var/cache/nginx /var/log/nginx /etc/nginx/conf.d /etc/nginx/snippets && \
     touch /var/run/nginx.pid && \
     chown -R nginx:nginx /var/run/nginx.pid
 
