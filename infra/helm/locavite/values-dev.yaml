@@ -1,0 +1,86 @@
+# Configuration Helm pour l'environnement de Développement (dev)
+global:
+  environment: dev
+
+backend:
+  replicaCount: 1
+  image:
+    tag: "dev"
+    pullPolicy: Always
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+  config:
+    SPRING_PROFILES_ACTIVE: "dev"
+    DB_HOST: "postgres-dev.locavite-dev.svc.cluster.local"
+    DB_NAME: "locavite_dev"
+    REDIS_HOST: "redis-dev.locavite-dev.svc.cluster.local"
+    MINIO_ENDPOINT: "http://minio-dev.locavite-dev.svc.cluster.local:9000"
+    ML_PRICING_BASE_URL: "http://ml-service-dev.locavite-dev.svc.cluster.local:8000"
+    SECURITY_REQUIRE_HTTPS: "false"
+  autoscaling:
+    enabled: false
+  pdb:
+    enabled: false
+  networkPolicy:
+    enabled: false
+  ingress:
+    enabled: true
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "false"
+      nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    hosts:
+      - host: api.dev.locavite.local
+        paths:
+          - path: /
+            pathType: Prefix
+    tls: []
+
+frontend:
+  replicaCount: 1
+  image:
+    tag: "dev"
+    pullPolicy: Always
+  resources:
+    requests:
+      memory: "64Mi"
+      cpu: "50m"
+    limits:
+      memory: "128Mi"
+      cpu: "250m"
+  autoscaling:
+    enabled: false
+  pdb:
+    enabled: false
+  ingress:
+    enabled: true
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    hosts:
+      - host: dev.locavite.local
+        paths:
+          - path: /api
+            pathType: Prefix
+            backendComponent: backend
+          - path: /
+            pathType: Prefix
+            backendComponent: frontend
+    tls: []
+
+secrets:
+  sealedSecrets:
+    enabled: true
+    scope: namespace-wide
+    encryptedData:
+      JWT_SECRET: "AgDevEncryptedJwtSecretPlaceholderForKubesealDevCluster=="
+      DB_PASSWORD: "AgDevEncryptedDbPasswordPlaceholderForKubesealDev=="
+      REDIS_PASSWORD: "AgDevEncryptedRedisPasswordPlaceholderForKubeseal=="
+      CMI_CLIENT_ID: "AgDevEncryptedCmiClientIdPlaceholderForKubesealDev=="
+      CMI_STORE_KEY: "AgDevEncryptedCmiStoreKeyPlaceholderForKubesealDev=="
+      MAIL_PASSWORD: "AgDevEncryptedMailPasswordPlaceholderForKubeseal=="
+  fallbackSecret:
+    enabled: false

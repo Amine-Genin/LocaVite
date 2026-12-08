@@ -1,0 +1,23 @@
+LocaVite ({{ .Values.global.environment }}) a été déployé via Helm !
+
+Release   : {{ .Release.Name }}
+Namespace : {{ .Release.Namespace }}
+Version   : {{ .Chart.Version }} (app {{ .Chart.AppVersion }})
+
+URLs configurées :
+{{- if and .Values.frontend.enabled .Values.frontend.ingress.enabled }}
+{{- range .Values.frontend.ingress.hosts }}
+  - Frontend : http{{ if $.Values.frontend.ingress.tls }}s{{ end }}://{{ .host }}
+{{- end }}
+{{- end }}
+{{- if and .Values.backend.enabled .Values.backend.ingress.enabled }}
+{{- range .Values.backend.ingress.hosts }}
+  - API      : http{{ if $.Values.backend.ingress.tls }}s{{ end }}://{{ .host }}
+{{- end }}
+{{- end }}
+
+Vérifier l'état du déploiement :
+  kubectl get pods,svc,hpa,pdb,ingress -n {{ .Release.Namespace }}
+{{- if .Values.secrets.sealedSecrets.enabled }}
+  kubectl get sealedsecret -n {{ .Release.Namespace }}
+{{- end }}
