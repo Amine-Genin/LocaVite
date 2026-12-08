@@ -1,0 +1,50 @@
+name: Helm Chart CI
+
+on:
+  push:
+    paths:
+      - 'infra/helm/**'
+      - '.github/workflows/helm-ci.yml'
+  pull_request:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'infra/helm/**'
+      - '.github/workflows/helm-ci.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  helm-lint-and-template:
+    name: Helm Lint & Template (dev / staging / prod)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify Helm CLI
+        run: helm version
+
+      - name: Lint default & environment values
+        run: |
+          helm lint ./infra/helm/locavite
+          helm lint ./infra/helm/locavite -f ./infra/helm/locavite/values-dev.yaml
+          helm lint ./infra/helm/locavite -f ./infra/helm/locavite/values-staging.yaml
+          helm lint ./infra/helm/locavite -f ./infra/helm/locavite/values-prod.yaml
+
+      - name: Render Helm templates for all environments
+        run: |
+          helm template locavite ./infra/helm/locavite -n locavite-dev -f ./infra/helm/locavite/values-dev.yaml > /tmp/rendered-dev.yaml
+          helm template locavite ./infra/helm/locavite -n locavite-staging -f ./infra/helm/locavite/values-staging.yaml > /tmp/rendered-staging.yaml
+          helm template locavite ./infra/helm/locavite -n locavite -f ./infra/helm/locavite/values-prod.yaml > /tmp/rendered-prod.yaml
+          echo "Generated manifests:"
+          wc -l /tmp/rendered-dev.yaml /tmp/rendered-staging.yaml /tmp/rendered-prod.yaml

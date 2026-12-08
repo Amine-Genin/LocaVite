@@ -1,0 +1,44 @@
+{{- if and .Values.backend.enabled .Values.backend.networkPolicy.enabled }}
+{{- $fullName := include "locavite.componentName" (dict "root" . "component" "backend") -}}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullName }}-netpol
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "locavite.componentLabels" (dict "root" . "component" "backend") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "locavite.componentSelectorLabels" (dict "root" . "component" "backend") | nindent 6 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.backend.networkPolicy.ingressNamespace | default "ingress-nginx" }}
+        - podSelector: {}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.backend.service.targetPort }}
+  egress:
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 169.254.169.254/32
+      ports:
+        {{- range .Values.backend.networkPolicy.egressPorts }}
+        - protocol: TCP
+          port: {{ . }}
+        {{- end }}
+{{- end }}
