@@ -43,7 +43,7 @@ Sur les runners Linux GitHub Actions, `host.docker.internal` n'est pas résolu p
 ### 3. Configuration & Exclusions
 
 - [`infra/security/zap-config.yaml`](../../infra/security/zap-config.yaml) : contexte `LocaVite`, exclusion des healthchecks (`/healthz`, `/actuator/health`), des ressources statiques (`/assets/**`, images/polices) et de `/ngsw.json`.
-- [`infra/security/rules.tsv`](../../infra/security/rules.tsv) : `90005 IGNORE` (`Sec-Fetch-*`), `10062 IGNORE .*/ngsw\.json(\?.*)?$`, `10003 FAIL`.
+- [`infra/security/rules.tsv`](../../infra/security/rules.tsv) : `90005 IGNORE` (`Sec-Fetch-*`), `10062 OUTOFSCOPE .*/ngsw\.json(\?.*)?$` combiné à `10062 FAIL`, `10003 FAIL`.
 
 ---
 

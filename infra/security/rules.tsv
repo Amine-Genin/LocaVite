@@ -1,40 +1,39 @@
 # Règles OWASP ZAP (Baseline & Full Scan) — LocaVite
-# Format : <ID>\t<ACTION: FAIL|WARN|IGNORE>\t[url_regex_ou_commentaire]
+# Format strict zap_common.py : <ID>\t<ACTION: FAIL|WARN|IGNORE|OUTOFSCOPE>\t<Description_ou_Regex>
 # Politique CI : toute alerte High/Critical entraîne FAIL ; les Medium acceptées sont documentées dans docs/security/owasp-zap.md
 
 # --- Règles critiques / High (FAIL si détectées) ---
-40012	FAIL
-40014	FAIL
-40018	FAIL
-40019	FAIL
-40020	FAIL
-40021	FAIL
-40022	FAIL
-40024	FAIL
-40046	FAIL
-6	FAIL
-7	FAIL
-90019	FAIL
-90020	FAIL
-90022	FAIL
-10003	FAIL
-
-# Angular Service Worker manifest contains ~70 SHA-1 asset hashes that false-positive as Visa/card digits in PII Disclosure (10062)
-10062	IGNORE	.*/ngsw\.json(\?.*)?$
+40012	FAIL	(Cross Site Scripting (Reflected))
+40014	FAIL	(Cross Site Scripting (Persistent))
+40018	FAIL	(SQL Injection)
+40019	FAIL	(SQL Injection - MySQL)
+40020	FAIL	(SQL Injection - Hypersonic SQL)
+40021	FAIL	(SQL Injection - Oracle)
+40022	FAIL	(SQL Injection - PostgreSQL)
+40024	FAIL	(SQL Injection - SQLite)
+40046	FAIL	(Server Side Request Forgery)
+6	FAIL	(Path Traversal)
+7	FAIL	(Remote File Inclusion)
+90019	FAIL	(Server Side Code Injection)
+90020	FAIL	(Remote OS Command Injection)
+90022	FAIL	(Application Error Disclosure)
+10003	FAIL	(Vulnerable JS Library)
+10062	OUTOFSCOPE	.*/ngsw\.json(\?.*)?$
+10062	FAIL	(PII Disclosure - bloquant hors manifeste PWA /ngsw.json)
 
 # --- Règles Medium / Low documentées et acceptées (WARN — voir docs/security/owasp-zap.md) ---
-10015	WARN
-10017	WARN
-10027	WARN
-10035	WARN
-10038	WARN
-10049	WARN
-10055	WARN
-10096	WARN
-10098	WARN
-90004	WARN
+10015	WARN	(Re-examine Cache-control Directives)
+10017	WARN	(Cross-Domain JavaScript Source File Inclusion)
+10027	WARN	(Information Disclosure - Suspicious Comments)
+10035	WARN	(Strict-Transport-Security Header Not Set en CI HTTP)
+10038	WARN	(Content Security Policy (CSP) Header Not Set)
+10049	WARN	(Non-Storable Content)
+10055	WARN	(CSP: style-src unsafe-inline requis par Angular Material)
+10096	WARN	(Timestamp Disclosure)
+10098	WARN	(Cross-Domain Misconfiguration)
+90004	WARN	(Insufficient Site Isolation Against Spectre Vulnerability Header)
 
 # --- Règles Informatives / Exclusions heuristiques (IGNORE) ---
-90005	IGNORE
-100000	IGNORE
-10109	IGNORE
+90005	IGNORE	(Sec-Fetch-* metadata headers sont des en-têtes requête navigateur)
+100000	IGNORE	(A Client Error response code was returned by the server sur routes REST 401/403/404)
+10109	IGNORE	(Modern Web Application - alerte informative SPA Angular)
