@@ -23,7 +23,7 @@ public class OcrExceptionHandler {
 
     @ExceptionHandler(OcrProcessingException.class)
     public ResponseEntity<Map<String, Object>> handleProcessing(OcrProcessingException ex) {
-        return build(HttpStatus.SERVICE_UNAVAILABLE, "OCR Engine Error", ex.getMessage());
+        return build(HttpStatus.SERVICE_UNAVAILABLE, "OCR Engine Error", "Le service OCR est temporairement indisponible");
     }
 
     private ResponseEntity<Map<String, Object>> build(HttpStatus status, String error, String message) {

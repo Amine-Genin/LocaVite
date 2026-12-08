@@ -47,6 +47,8 @@ public class VehicleHistoryExceptionHandler {
 
     @ExceptionHandler(VehicleHistoryStorageException.class)
     public ProblemDetail handleStorageFailure(VehicleHistoryStorageException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "Erreur interne lors du traitement du document d'historique");
     }
 }

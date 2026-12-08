@@ -9,7 +9,6 @@ WORKDIR /build
 
 # Mise en cache des dépendances Maven
 COPY pom.xml ./
-COPY module-common ./module-common
 RUN mvn dependency:go-offline -B -Daether.remoteRepositoryFilter.prefixes=false -Dmaven.wagon.http.retryHandler.count=3 || true
 
 # Copie des sources et packaging de l'exécutable Spring Boot
@@ -22,8 +21,8 @@ FROM eclipse-temurin:21-jre-alpine
 LABEL org.opencontainers.image.source="https://github.com/amine-genin/LocaVite"
 LABEL org.opencontainers.image.description="LocaVite Backend Spring Boot application"
 
-# Outils système pour healthcheck
-RUN apk add --no-cache curl tzdata
+# Outils système pour healthcheck et correctifs sécurité OS
+RUN apk update && apk upgrade --no-cache && apk add --no-cache curl tzdata && rm -rf /var/cache/apk/*
 
 # Utilisateur non-root sécurisé
 RUN addgroup -S locavite && adduser -S locavite -G locavite

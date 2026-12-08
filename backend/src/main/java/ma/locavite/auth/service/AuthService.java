@@ -8,6 +8,7 @@ import ma.locavite.auth.exception.InvalidTokenException;
 import ma.locavite.auth.mapper.UserMapper;
 import ma.locavite.auth.repository.RoleRepository;
 import ma.locavite.auth.repository.UserRepository;
+import ma.locavite.common.logging.SensitiveDataMaskingConverter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -55,10 +56,10 @@ public class AuthService {
 
     @Transactional
     public UserResponse register(RegisterRequest request) {
-        log.info("Tentative d'inscription pour l'email : {}", request.getEmail());
+        log.info("Tentative d'inscription pour l'email : {}", SensitiveDataMaskingConverter.maskEmail(request.getEmail()));
 
         if (userRepository.existsByEmail(request.getEmail())) {
-            log.warn("L'email {} est déjà utilisé", request.getEmail());
+            log.warn("Email déjà utilisé : {}", SensitiveDataMaskingConverter.maskEmail(request.getEmail()));
             throw new EmailAlreadyExistsException("L'adresse email est déjà utilisée : " + request.getEmail());
         }
 
@@ -84,14 +85,14 @@ public class AuthService {
 
     @Transactional
     public AuthResponse login(LoginRequest request) {
-        log.info("Tentative de connexion pour l'email : {}", request.getEmail());
+        log.info("Tentative de connexion pour l'email : {}", SensitiveDataMaskingConverter.maskEmail(request.getEmail()));
 
         try {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
             );
         } catch (AuthenticationException e) {
-            log.warn("Échec d'authentification pour l'email : {}", request.getEmail());
+            log.warn("Échec d'authentification pour l'email : {}", SensitiveDataMaskingConverter.maskEmail(request.getEmail()));
             throw new BadCredentialsException("Email ou mot de passe incorrect");
         }
 
@@ -105,7 +106,8 @@ public class AuthService {
         String accessToken = jwtService.generateToken(user);
         String refreshToken = refreshTokenService.createRefreshToken(user.getEmail());
 
-        log.info("Connexion réussie pour l'utilisateur [id={}, email={}]", user.getId(), user.getEmail());
+        log.info("Connexion réussie pour l'utilisateur [id={}, email={}]",
+                user.getId(), SensitiveDataMaskingConverter.maskEmail(user.getEmail()));
 
         return AuthResponse.builder()
                 .accessToken(accessToken)
@@ -133,7 +135,7 @@ public class AuthService {
         String newRefreshToken = refreshTokenService.createRefreshToken(user.getEmail());
         String newAccessToken = jwtService.generateToken(user);
 
-        log.info("Token rafraîchi avec succès pour [{}]", email);
+        log.info("Token rafraîchi avec succès pour [{}]", SensitiveDataMaskingConverter.maskEmail(email));
 
         return AuthResponse.builder()
                 .accessToken(newAccessToken)

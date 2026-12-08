@@ -1,9 +1,14 @@
 server:
   port: ${PORT:8082}
   forward-headers-strategy: framework
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+    include-exception: false
   ssl:
     enabled: ${SERVER_SSL_ENABLED:false}
-    enabled-protocols: TLSv1.2,TLSv1.3
+    enabled-protocols: TLSv1.3
 
 spring:
   application:
@@ -114,6 +119,29 @@ cmi:
 
 security:
   require-https: ${SECURITY_REQUIRE_HTTPS:true}
+  actuator-require-admin: ${SECURITY_ACTUATOR_REQUIRE_ADMIN:true}
+  swagger-public: ${SECURITY_SWAGGER_PUBLIC:true}
+  cors:
+    allowed-origins:
+      - http://localhost:4200
+      - http://localhost:80
+      - http://localhost:8080
+      - http://127.0.0.1:8080
+      - https://locavite.ma
+      - https://www.locavite.ma
+      - https://staging.locavite.ma
+    max-age-seconds: 3600
+  rate-limit:
+    enabled: ${SECURITY_RATE_LIMIT_ENABLED:true}
+    auth-max-requests-per-minute: ${SECURITY_AUTH_RATE_LIMIT:20}
+    payment-max-requests-per-minute: ${SECURITY_PAYMENT_RATE_LIMIT:20}
+  csrf:
+    enabled: ${SECURITY_CSRF_ENABLED:true}
+    strict-double-submit: ${SECURITY_CSRF_STRICT:false}
+    origin-check-enabled: ${SECURITY_CSRF_ORIGIN_CHECK:true}
+  headers:
+    content-security-policy: "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    permissions-policy: "geolocation=(), microphone=(), camera=(), payment=(self)"
   jwt:
     secret: ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970337336763979244226452948404D6351655468576D5A7134743777217A25432A}
     expiration: ${JWT_EXPIRATION:86400000}

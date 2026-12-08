@@ -7,6 +7,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cache.CacheManager;
 import org.springframework.data.redis.cache.RedisCacheManager;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.Duration;
@@ -54,6 +55,7 @@ class RedisCacheActuatorIT {
 
     @Test
     @DisplayName("GET /actuator/metrics : expose les métriques applicatives")
+    @WithMockUser(roles = "ADMIN")
     void actuatorMetrics_isExposed() throws Exception {
         mockMvc.perform(get("/actuator/metrics"))
                 .andExpect(status().isOk())

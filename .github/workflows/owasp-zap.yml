@@ -148,7 +148,8 @@ jobs:
           docker run -d --name locavite-frontend --network host \
             -v "$GITHUB_WORKSPACE/frontend/dist/locavite/browser:/usr/share/nginx/html:ro" \
             -v "/tmp/nginx-ci.conf:/etc/nginx/conf.d/default.conf:ro" \
-            nginx:1.27-alpine
+            -v "$GITHUB_WORKSPACE/frontend/nginx/security-headers.conf:/etc/nginx/snippets/security-headers.conf:ro" \
+            nginx:stable-alpine3.24
 
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:8080/healthz > /dev/null 2>&1 && \

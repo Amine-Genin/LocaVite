@@ -4,19 +4,23 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 @Schema(description = "Requête d'inscription d'un nouvel utilisateur")
 public class RegisterRequest {
 
     @NotBlank(message = "Le nom est obligatoire")
+    @Size(max = 100, message = "Le nom ne doit pas dépasser 100 caractères")
     @Schema(description = "Nom de famille", example = "Alaoui", requiredMode = Schema.RequiredMode.REQUIRED)
     private String nom;
 
     @NotBlank(message = "Le prénom est obligatoire")
+    @Size(max = 100, message = "Le prénom ne doit pas dépasser 100 caractères")
     @Schema(description = "Prénom", example = "Fatima", requiredMode = Schema.RequiredMode.REQUIRED)
     private String prenom;
 
     @NotBlank(message = "L'adresse email est obligatoire")
+    @Size(max = 255, message = "L'adresse email ne doit pas dépasser 255 caractères")
     @Email(
         regexp = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$",
         message = "Format d'email invalide"
@@ -25,10 +29,12 @@ public class RegisterRequest {
     private String email;
 
     @NotBlank(message = "Le numéro de téléphone est obligatoire")
+    @Size(max = 32, message = "Le numéro de téléphone ne doit pas dépasser 32 caractères")
     @Schema(description = "Numéro de téléphone marocain", example = "+212611223344", requiredMode = Schema.RequiredMode.REQUIRED)
     private String telephone;
 
     @NotBlank(message = "Le mot de passe est obligatoire")
+    @Size(min = 8, max = 128, message = "Le mot de passe doit contenir entre 8 et 128 caractères")
     @Pattern(
         regexp = "^(?=.*[A-Z])(?=.*\\d).{8,}$",
         message = "Le mot de passe doit contenir au moins 8 caractères, une majuscule et un chiffre"

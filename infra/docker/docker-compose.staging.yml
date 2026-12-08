@@ -78,6 +78,8 @@ services:
     image: ${BACKEND_IMAGE:-ghcr.io/amine-genin/locavite-backend:staging-latest}
     container_name: locavite-staging-backend
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       postgres:
         condition: service_healthy
@@ -100,6 +102,8 @@ services:
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-locavite_staging_password}
       MAIL_HOST: mailhog
       MAIL_PORT: 1025
+      SECURITY_ACTUATOR_REQUIRE_ADMIN: ${SECURITY_ACTUATOR_REQUIRE_ADMIN:-true}
+      SECURITY_SWAGGER_PUBLIC: ${SECURITY_SWAGGER_PUBLIC:-false}
       JWT_SECRET: ${JWT_SECRET:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970337336763979244226452948404D6351655468576D5A7134743777217A25432A}
     ports:
       - "${BACKEND_PORT:-8081}:8081"
@@ -116,6 +120,8 @@ services:
     image: ${FRONTEND_IMAGE:-ghcr.io/amine-genin/locavite-frontend:staging-latest}
     container_name: locavite-staging-frontend
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       backend:
         condition: service_healthy
