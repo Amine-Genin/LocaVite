@@ -60,6 +60,9 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: '0'
           ignore-unfixed: true
+          # OWASP Dependency-Check dans backend-ci.yml scanne les dépendances Maven ;
+          # ici Trivy valide la couche OS Alpine et les secrets de l'image Docker.
+          skip-files: /app/app.jar,app/app.jar
 
       - name: Enforce 0 CRITICAL on Backend image
         uses: aquasecurity/trivy-action@38b337fff0a2f984d5be173c99e3f633438167ec # master
@@ -68,6 +71,7 @@ jobs:
           severity: CRITICAL
           exit-code: '1'
           ignore-unfixed: true
+          skip-files: /app/app.jar,app/app.jar
 
       - name: Scan Frontend image with Trivy (HIGH,CRITICAL report / 0 CRITICAL gate)
         uses: aquasecurity/trivy-action@38b337fff0a2f984d5be173c99e3f633438167ec # master
