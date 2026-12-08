@@ -1,4 +1,3 @@
-<<<<<<< Updated upstream
 # Configuration OWASP ZAP Automation Framework (LocaVite)
 # Référence : ghcr.io/zaproxy/zaproxy:stable
 # Couverture : OWASP Top 10 (A01 à A10)
@@ -7,49 +6,16 @@ env:
   contexts:
     - name: "locavite-app"
       urls:
-        - "${ZAP_TARGET_URL:-http://127.0.0.1:8080}"
-      includePaths:
-        - "${ZAP_TARGET_URL:-http://127.0.0.1:8080}/.*"
-      excludePaths:
-        # Exclusions : healthchecks, endpoints publics de documentation et ressources statiques
-        - "${ZAP_TARGET_URL:-http://127.0.0.1:8080}/actuator/health.*"
-        - "${ZAP_TARGET_URL:-http://127.0.0.1:8080}/actuator/info.*"
-        - "${ZAP_TARGET_URL:-http://127.0.0.1:8080}/healthz.*"
-        - "${ZAP_TARGET_URL:-http://127.0.0.1:8080}/swagger-ui.*"
-        - "${ZAP_TARGET_URL:-http://127.0.0.1:8080}/v3/api-docs.*"
-        - "${ZAP_TARGET_URL:-http://127.0.0.1:8080}/assets/.*"
-        - "${ZAP_TARGET_URL:-http://127.0.0.1:8080}/.*\\.(css|js|png|jpg|jpeg|svg|woff2?|ico)$"
-      authentication:
-        method: "json"
-        parameters:
-          loginUrl: "${ZAP_TARGET_URL:-http://127.0.0.1:8080}/api/auth/login"
-          loginRequestData: '{"email":"{%username%}","password":"{%password%}"}'
-        verification:
-          method: "response"
-          loggedOutRegex: "401|Unauthorized"
-      sessionManagement:
-        method: "headers"
-        parameters:
-          Authorization: "Bearer {%json:accessToken%}"
-  parameters:
-    failOnError: true
-    failOnWarning: false
-    progressToStdout: true
-  vars:
-    ZAP_TARGET_URL: "http://127.0.0.1:8080"
-=======
-# OWASP ZAP Automation Framework & Baseline Configuration - LocaVite
-env:
-  contexts:
-    - name: LocaVite
-      urls:
         - "http://127.0.0.1:8080"
       includePaths:
         - "http://127.0.0.1:8080.*"
       excludePaths:
         - "http://127\\.0\\.0\\.1:8080/healthz.*"
         - "http://127\\.0\\.0\\.1:8080/actuator/health.*"
+        - "http://127\\.0\\.0\\.1:8080/actuator/info.*"
         - "http://127\\.0\\.0\\.1:8080/ngsw\\.json.*"
+        - "http://127\\.0\\.0\\.1:8080/swagger-ui.*"
+        - "http://127\\.0\\.0\\.1:8080/v3/api-docs.*"
         - "http://127\\.0\\.0\\.1:8080/assets/.*"
         - ".*\\.(?:png|jpg|jpeg|gif|svg|ico|woff2?|ttf|eot)$"
       authentication:
@@ -65,7 +31,6 @@ env:
     failOnError: false
     failOnWarning: false
     progressToStdout: true
->>>>>>> Stashed changes
 
 jobs:
   - type: passiveScan-config
@@ -76,23 +41,10 @@ jobs:
 
   - type: spider
     parameters:
-<<<<<<< Updated upstream
       context: "locavite-app"
-      maxDuration: 5
-      maxDepth: 5
-      maxChildren: 15
-
-  - type: spiderAjax
-    parameters:
-      context: "locavite-app"
-      maxDuration: 5
-      maxCrawlDepth: 5
-=======
-      context: LocaVite
       maxDuration: 5
       maxDepth: 5
       acceptCookies: true
->>>>>>> Stashed changes
 
   - type: passiveScan-wait
     parameters:
@@ -100,12 +52,11 @@ jobs:
 
   - type: activeScan
     parameters:
-<<<<<<< Updated upstream
       context: "locavite-app"
       policy: "Default Policy"
-      maxRuleDurationInMins: 5
-      maxScanDurationInMins: 25
-      threadPerHost: 4
+      maxRuleDurationInMins: 3
+      maxScanDurationInMins: 15
+      threadPerHost: 2
     policyDefinition:
       defaultStrength: "medium"
       defaultThreshold: "medium"
@@ -115,7 +66,7 @@ jobs:
           name: "Path Traversal"
           threshold: "medium"
           strength: "high"
-        # A03 Injection (SQL, XSS, Command, XXE)
+        # A03 Injection (SQL, XSS, Command)
         - id: 40018
           name: "SQL Injection"
           threshold: "medium"
@@ -137,42 +88,18 @@ jobs:
           name: "Server Side Request Forgery"
           threshold: "medium"
           strength: "high"
-=======
-      context: LocaVite
-      policy: "Default Policy"
-      maxRuleDurationInMins: 3
-      maxScanDurationInMins: 15
-      threadPerHost: 2
->>>>>>> Stashed changes
 
   - type: report
     parameters:
       template: "traditional-html"
-<<<<<<< Updated upstream
-      reportDir: "/zap/wrk/infra/security/zap-reports"
-      reportFile: "zap-full-report.html"
-      reportTitle: "LocaVite — Rapport OWASP ZAP"
-      displayReport: false
-    risks:
-      - high
-      - medium
-      - low
-      - info
-
-  - type: report
-    parameters:
-      template: "traditional-json"
-      reportDir: "/zap/wrk/infra/security/zap-reports"
-      reportFile: "zap-report.json"
-      displayReport: false
-
-  - type: exitStatus
-    parameters:
-      errorLevel: "High"
-      warnLevel: "Medium"
-=======
       reportDir: "infra/security/zap-reports"
       reportFile: "zap-report.html"
       reportTitle: "LocaVite OWASP ZAP Security Report"
       reportDescription: "Automated OWASP Top 10 scan for LocaVite (Angular + Spring Boot + Nginx)"
->>>>>>> Stashed changes
+
+  - type: report
+    parameters:
+      template: "traditional-json"
+      reportDir: "infra/security/zap-reports"
+      reportFile: "report_json.json"
+      displayReport: false

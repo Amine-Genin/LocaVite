@@ -76,21 +76,6 @@ export class LanguageService {
     }
 
     if (this.dirService) {
-<<<<<<< Updated upstream
-      const dirMutable = this.dirService as unknown as {
-        valueSignal?: { set: (value: Direction) => void };
-        value?: Direction;
-      };
-      if (dirMutable.valueSignal && typeof dirMutable.valueSignal.set === 'function') {
-        dirMutable.valueSignal.set(dir);
-      } else {
-        const desc =
-          Object.getOwnPropertyDescriptor(Object.getPrototypeOf(this.dirService), 'value') ??
-          Object.getOwnPropertyDescriptor(this.dirService, 'value');
-        if (desc?.writable || desc?.set) {
-          dirMutable.value = dir;
-        }
-=======
       const dirWithSignal = this.dirService as unknown as {
         valueSignal?: { set: (value: Direction) => void };
         value?: Direction;
@@ -98,8 +83,12 @@ export class LanguageService {
       if (dirWithSignal.valueSignal && typeof dirWithSignal.valueSignal.set === 'function') {
         dirWithSignal.valueSignal.set(dir);
       } else {
-        dirWithSignal.value = dir;
->>>>>>> Stashed changes
+        const desc =
+          Object.getOwnPropertyDescriptor(Object.getPrototypeOf(this.dirService), 'value') ??
+          Object.getOwnPropertyDescriptor(this.dirService, 'value');
+        if (desc?.writable || desc?.set) {
+          dirWithSignal.value = dir;
+        }
       }
       this.dirService.change.emit(dir);
     }

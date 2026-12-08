@@ -21,13 +21,8 @@ export class PaymentService {
   readonly companyRib: BankRibInfo = {
     banque: 'Attijariwafa Bank',
     titulaire: 'LOCAVITE MAROC SARL',
-<<<<<<< Updated upstream
-    rib: '007 780 0000000000000001 01',
-    iban: 'MA64 007 780 0000000000000001 01',
-=======
     rib: '007 780 0000000000000000 01',
     iban: 'MA64 0077 8000 0000 0000 0000 0001',
->>>>>>> Stashed changes
     swift: 'BCMAMAMC',
     agence: 'Casablanca Maarif',
   };

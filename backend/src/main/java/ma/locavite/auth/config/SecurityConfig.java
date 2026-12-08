@@ -38,37 +38,24 @@ public class SecurityConfig {
 
     private final UserRepository userRepository;
     private final boolean requireHttps;
-<<<<<<< Updated upstream
     private final List<String> corsAllowedOrigins;
 
     public SecurityConfig(UserRepository userRepository,
                           @Value("${security.require-https:true}") boolean requireHttps) {
         this(userRepository, requireHttps,
-                "http://localhost:4200,http://localhost:4300,https://locavite.ma,https://staging.locavite.ma");
+                "http://localhost:4200,http://127.0.0.1:4200,http://localhost:4300,http://localhost:8080,http://127.0.0.1:8080,https://locavite.ma,https://staging.locavite.ma");
     }
 
     @Autowired
     public SecurityConfig(
             UserRepository userRepository,
             @Value("${security.require-https:true}") boolean requireHttps,
-            @Value("${security.cors.allowed-origins:http://localhost:4200,http://localhost:4300,https://locavite.ma,https://staging.locavite.ma}") String corsAllowedOrigins) {
+            @Value("${app.cors.allowed-origins:${security.cors.allowed-origins:http://localhost:4200,http://127.0.0.1:4200,http://localhost:4300,http://localhost:8080,http://127.0.0.1:8080,https://locavite.ma,https://staging.locavite.ma}}") String corsAllowedOrigins) {
         this.userRepository = userRepository;
         this.requireHttps = requireHttps;
         this.corsAllowedOrigins = Arrays.stream(corsAllowedOrigins.split(","))
                 .map(String::trim)
-                .filter(s -> !s.isEmpty())
-=======
-    private final java.util.List<String> allowedOrigins;
-
-    public SecurityConfig(UserRepository userRepository,
-                          @Value("${security.require-https:true}") boolean requireHttps,
-                          @Value("${app.cors.allowed-origins:http://localhost:4200,http://127.0.0.1:4200,http://localhost:8080,http://127.0.0.1:8080}") String allowedOriginsCsv) {
-        this.userRepository = userRepository;
-        this.requireHttps = requireHttps;
-        this.allowedOrigins = java.util.Arrays.stream(allowedOriginsCsv.split(","))
-                .map(String::trim)
                 .filter(origin -> !origin.isEmpty())
->>>>>>> Stashed changes
                 .toList();
     }
 
@@ -109,19 +96,12 @@ public class SecurityConfig {
                 headers.frameOptions(frame -> frame.deny());
                 headers.contentTypeOptions(Customizer.withDefaults());
                 headers.referrerPolicy(referrer -> referrer.policy(
-                    org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN));
+                    ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN));
                 headers.permissionsPolicy(permissions -> permissions.policy("camera=(), microphone=(), geolocation=()"));
                 headers.contentSecurityPolicy(csp -> csp.policyDirectives(
                     "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"));
             })
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .headers(headers -> headers
-                .frameOptions(frame -> frame.deny())
-                .contentTypeOptions(Customizer.withDefaults())
-                .referrerPolicy(referrer -> referrer.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
-                .contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'self'; frame-ancestors 'none'; object-src 'none'"))
-                .permissionsPolicy(permissions -> permissions.policy("geolocation=(), microphone=(), camera=()"))
-            )
             .authenticationProvider(authenticationProvider())
             .requiresChannel(channel -> {
                 if (requireHttps) {
@@ -147,16 +127,10 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/chatbot/message", "/api/chatbot/escalate").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/chatbot/faq").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/recommendations/similar/**").permitAll()
-<<<<<<< Updated upstream
                 .requestMatchers(HttpMethod.GET, "/api/vehicles", "/api/vehicles/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
                 .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**", "/actuator/info", "/actuator/metrics", "/actuator/metrics/**").permitAll()
-=======
-                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/vehicles", "/api/vehicles/**").permitAll()
-                .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
-                .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info", "/actuator/metrics", "/actuator/metrics/**").permitAll()
                 .requestMatchers("/actuator/**").authenticated()
->>>>>>> Stashed changes
                 .anyRequest().authenticated()
             )
             .exceptionHandling(ex -> ex
@@ -181,15 +155,9 @@ public class SecurityConfig {
     @Bean
     public org.springframework.web.cors.CorsConfigurationSource corsConfigurationSource() {
         org.springframework.web.cors.CorsConfiguration configuration = new org.springframework.web.cors.CorsConfiguration();
-<<<<<<< Updated upstream
-        configuration.setAllowedOriginPatterns(corsAllowedOrigins);
-        configuration.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
-        configuration.setAllowedHeaders(java.util.List.of("Authorization", "Content-Type", "Idempotency-Key", "Accept", "Origin"));
-=======
-        configuration.setAllowedOrigins(allowedOrigins);
-        configuration.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
-        configuration.setAllowedHeaders(java.util.List.of("Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With"));
->>>>>>> Stashed changes
+        configuration.setAllowedOrigins(corsAllowedOrigins);
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key", "Accept", "Origin", "X-Requested-With"));
         configuration.setAllowCredentials(true);
         org.springframework.web.cors.UrlBasedCorsConfigurationSource source = new org.springframework.web.cors.UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
