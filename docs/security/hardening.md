@@ -51,7 +51,7 @@ Exécuté via [`infra/security/vps-hardening.sh`](../../infra/security/vps-harde
 
 ### 2.3 Images Docker Alpine & Scan Trivy (0 Critical)
 - Backend : `eclipse-temurin:21-jre-alpine` avec utilisateur non-root `locavite` ([`backend/Dockerfile`](../../backend/Dockerfile)).
-- Frontend : `nginx:1.27-alpine` avec utilisateur non-root `nginx` ([`frontend/Dockerfile`](../../frontend/Dockerfile)).
+- Frontend : `nginx:stable-alpine3.24` avec utilisateur non-root `nginx` ([`frontend/Dockerfile`](../../frontend/Dockerfile)).
 - Staging Compose : `security_opt: ["no-new-privileges:true"]` ([`docker-compose.staging.yml`](../../infra/docker/docker-compose.staging.yml)).
 - CI/CD : [`security-scan.yml`](../../.github/workflows/security-scan.yml), [`backend-ci.yml`](../../.github/workflows/backend-ci.yml) et [`deploy-staging.yml`](../../.github/workflows/deploy-staging.yml) exécutent `trivy image --severity HIGH,CRITICAL` et bloquent le build sur toute vulnérabilité `CRITICAL` (`exit-code: '1'`), complétés par un scan DAST OWASP ZAP (`zaproxy/action-baseline`).
 

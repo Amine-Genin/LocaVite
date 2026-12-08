@@ -24,7 +24,9 @@ RUN mkdir -p /public && \
     fi
 
 # --- Stage 2 : Runtime léger avec Nginx Alpine ---
-FROM nginx:1.27-alpine
+FROM nginx:stable-alpine3.24
+
+RUN apk update && apk upgrade --no-cache && rm -rf /var/cache/apk/*
 
 LABEL org.opencontainers.image.source="https://github.com/amine-genin/LocaVite"
 LABEL org.opencontainers.image.description="LocaVite Frontend Angular application"
