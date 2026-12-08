@@ -1,0 +1,108 @@
+name: Backup & Restore Drill
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'infra/scripts/**'
+      - 'infra/cron/**'
+      - '.github/workflows/backup-drill.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'infra/scripts/**'
+      - 'infra/cron/**'
+      - '.github/workflows/backup-drill.yml'
+  schedule:
+    # Drill mensuel le 1er de chaque mois à 05h00 UTC
+    - cron: '0 5 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup-restore-drill:
+    name: PostgreSQL & MinIO Backup, Encryption, Retention & Restore Drill
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: locavite
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgresql
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d locavite"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+      minio:
+        image: 2821568820/minio:RELEASE.2024-10-13T13-34-11Z
+        env:
+          MINIO_ROOT_USER: locavite
+          MINIO_ROOT_PASSWORD: locavite_dev_password
+        ports:
+          - 9000:9000
+        options: >-
+          server /data
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install PostgreSQL client, GPG, and MinIO Client (mc)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client gnupg curl
+          curl -fsSL https://dl.min.io/client/mc/release/linux-amd64/mc -o /tmp/mc
+          chmod +x /tmp/mc
+          sudo mv /tmp/mc /usr/local/bin/mc
+
+      - name: Validate bash script syntax
+        run: |
+          for script in infra/scripts/*.sh infra/scripts/lib/*.sh; do
+            bash -n "$script"
+          done
+
+      - name: Seed PostgreSQL schema & MinIO test objects
+        env:
+          PGPASSWORD: postgresql
+        run: |
+          cat $(ls -v backend/src/main/resources/db/migration/V*.sql) | psql -h 127.0.0.1 -p 5432 -U postgres -d locavite -v ON_ERROR_STOP=1 >/dev/null
+          mc alias set locavite-local http://127.0.0.1:9000 locavite locavite_dev_password
+          mc alias set locavite-remote http://127.0.0.1:9000 locavite locavite_dev_password
+          mc mb --ignore-existing locavite-local/locavite-documents
+          printf 'test-contract-pdf-content' > /tmp/sample-doc.txt
+          mc cp /tmp/sample-doc.txt locavite-local/locavite-documents/sample-doc.txt
+
+      - name: Run full Backup, Retention, Alert & Restore drill (local + remote S3/MinIO)
+        env:
+          PGPASSWORD: postgresql
+          DB_HOST: 127.0.0.1
+          DB_PORT: '5432'
+          DB_USER: postgres
+          DB_NAME: locavite
+        run: |
+          chmod +x infra/scripts/*.sh infra/scripts/lib/*.sh
+          ./infra/scripts/test-backup-restore.sh
+
+          # Test backup-db.sh -> MinIO + restore-db.sh --latest-remote + mc mirror
+          KEY_FILE="$(mktemp)"
+          printf 'DrillRemoteKey2026!\n' > "$KEY_FILE"
+          BACKUP_PASSPHRASE_FILE="$KEY_FILE" BACKUP_DIR="/tmp/pg-remote-test" LOG_FILE="/tmp/pg-remote.log" \
+            UPLOAD_REMOTE="true" ./infra/scripts/backup-db.sh
+          LOG_FILE="/tmp/minio-mirror.log" MINIO_BUCKETS="locavite-documents" ./infra/scripts/backup-minio.sh
+          psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -c "DROP DATABASE IF EXISTS locavite_remote_restore;"
+          psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -c "CREATE DATABASE locavite_remote_restore;"
+          BACKUP_PASSPHRASE_FILE="$KEY_FILE" TARGET_DB="locavite_remote_restore" LOG_FILE="/tmp/restore-remote.log" \
+            ./infra/scripts/restore-db.sh --latest-remote
+          mc stat locavite-remote/locavite-backups/minio/locavite-documents/sample-doc.txt
+          rm -f "$KEY_FILE"

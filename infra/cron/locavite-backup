@@ -1,0 +1,25 @@
+# ==============================================================================
+# /etc/cron.d/locavite-backup
+# Planification des sauvegardes automatiques & test mensuel de restauration
+# Installer sur le VPS :
+#   sudo cp infra/cron/locavite-backup /etc/cron.d/locavite-backup
+#   sudo chmod 644 /etc/cron.d/locavite-backup
+# ==============================================================================
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+MAILTO=""
+
+# Charger les variables d'environnement de sauvegarde (PGPASSWORD, BACKUP_ALERT_WEBHOOK, etc.)
+# /etc/locavite/backup.env doit avoir les permissions 600 (root:root)
+
+# 03h00 quotidien : Backup PostgreSQL chiffré GPG -> S3/MinIO distant (rétention 30j)
+0 3 * * * root set -a && [ -f /etc/locavite/backup.env ] && . /etc/locavite/backup.env && set +a && /opt/locavite/infra/scripts/backup-db.sh >> /var/log/locavite/cron-backup-db.log 2>&1
+
+# 03h30 quotidien : Synchronisation MinIO (mc mirror) vers bucket S3/MinIO distant
+30 3 * * * root set -a && [ -f /etc/locavite/backup.env ] && . /etc/locavite/backup.env && set +a && /opt/locavite/infra/scripts/backup-minio.sh >> /var/log/locavite/cron-backup-minio.log 2>&1
+
+# 04h00 chaque dimanche : Export chiffré hebdomadaire des secrets HashiCorp Vault
+0 4 * * 0 root set -a && [ -f /etc/locavite/backup.env ] && . /etc/locavite/backup.env && set +a && /opt/locavite/infra/scripts/backup-vault.sh >> /var/log/locavite/cron-backup-vault.log 2>&1
+
+# 05h00 le 1er de chaque mois : Test automatique de restauration & intégrité
+0 5 1 * * root set -a && [ -f /etc/locavite/backup.env ] && . /etc/locavite/backup.env && set +a && /opt/locavite/infra/scripts/test-backup-restore.sh >> /var/log/locavite/cron-restore-drill.log 2>&1

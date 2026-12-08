@@ -1,0 +1,39 @@
+# ==============================================================================
+# Règles d'alerte Prometheus & Alertmanager - Sauvegardes & RPO (LocaVite)
+# ==============================================================================
+groups:
+  - name: locavite.backups.rpo
+    interval: 1m
+    rules:
+      - alert: LocaviteBackupFailed
+        expr: locavite_backup_last_status == 0
+        for: 0m
+        labels:
+          severity: critical
+          service: locavite-infra
+          component: backup
+        annotations:
+          summary: "Échec de sauvegarde LocaVite ({{ $labels.component }})"
+          description: "Le dernier job de sauvegarde pour {{ $labels.component }} s'est terminé en échec. Risque de dépassement du RPO (24h)."
+
+      - alert: LocaviteDailyBackupStale
+        expr: (time() - locavite_backup_last_run_timestamp_seconds{component=~"postgres|minio"}) > 93600
+        for: 5m
+        labels:
+          severity: critical
+          service: locavite-infra
+          component: backup
+        annotations:
+          summary: "Sauvegarde quotidienne obsolète (> 26h) : {{ $labels.component }}"
+          description: "Aucune sauvegarde réussie pour {{ $labels.component }} depuis plus de 26 heures (RPO cible : 24h)."
+
+      - alert: LocaviteVaultBackupStale
+        expr: (time() - locavite_backup_last_run_timestamp_seconds{component="vault"}) > 691200
+        for: 15m
+        labels:
+          severity: warning
+          service: locavite-infra
+          component: vault-backup
+        annotations:
+          summary: "Sauvegarde hebdomadaire Vault obsolète (> 8 jours)"
+          description: "Aucun export chiffré des secrets Vault n'a abouti au cours des 8 derniers jours."
