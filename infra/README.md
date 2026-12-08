@@ -7,6 +7,8 @@ Le dossier `infra/` regroupe l'ensemble des ressources nécessaires au développ
 | Dossier | Contenu |
 |---|---|
 | `docker/` | Configurations Docker Compose pour le développement local (`docker-compose.yml`), SonarQube (`docker-compose.sonar.yml`) et le staging (`docker-compose.staging.yml`) |
+| `kubernetes/` | Manifests Kubernetes / K3s (`staging-deployment.yaml`) : Namespace, Deployments, Services, Probes et Ingress |
+| `load-tests/` | Suite de tests de charge **k6** (`scripts/`, rapports HTML/JSON dans `results/` et analyse dans [`load-tests/README.md`](load-tests/README.md)) |
 | `helm/locavite/` | Chart Helm 3 complet (`Chart.yaml`, `values-*.yaml`, `templates/`, SealedSecrets) pour déploiement `dev`, `staging` et `prod` |
 | `kubernetes/` | Manifests Kubernetes bruts (`backend/`, `frontend/`) : Namespace, Deployments, Services, HPA, PDB, NetworkPolicy et Ingress |
 | `scripts/` | Scripts d'automatisation et de test du health check / rollback (`test-staging-rollback.sh`) |

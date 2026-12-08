@@ -23,6 +23,11 @@ spring:
     username: ${DB_USER:postgres}
     password: ${DB_PASSWORD:postgresql}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:30}
+      minimum-idle: ${DB_POOL_MIN:10}
+      connection-timeout: 5000
+      idle-timeout: 300000
 
   jpa:
     hibernate:
@@ -30,6 +35,10 @@ spring:
     properties:
       hibernate:
         format_sql: true
+        jdbc:
+          batch_size: 25
+        order_inserts: true
+        order_updates: true
     open-in-view: false
 
   flyway:
