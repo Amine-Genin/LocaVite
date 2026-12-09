@@ -67,8 +67,12 @@ fi
 
 log_backup "INFO" "Restauration de ${SOURCE_FILE##*/} vers PostgreSQL [db=${TARGET_DB}, host=${DB_HOST}:${DB_PORT}]"
 
+# PostgreSQL 17+ pg_dump includes this harmless reset in plain SQL dumps.
+# Older restore servers (for example PostgreSQL 16) do not know the setting;
+# drop only the zero/reset form so those servers can still restore the archive.
 gpg --batch --yes --pinentry-mode loopback --passphrase-file "$PASSPHRASE_FILE" --decrypt "$SOURCE_FILE" \
   | gunzip -c \
+  | awk 'tolower($0) !~ /^[[:space:]]*set[[:space:]]+transaction_timeout[[:space:]]*=[[:space:]]*0;[[:space:]]*$/' \
   | PGSSLMODE="${PGSSLMODE:-prefer}" psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$TARGET_DB" -v ON_ERROR_STOP=1 >/dev/null
 
 TABLE_COUNT="$(PGSSLMODE="${PGSSLMODE:-prefer}" psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$TARGET_DB" -tAc "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public';")"
