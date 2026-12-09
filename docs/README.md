@@ -12,6 +12,7 @@ Ce dossier centralise la documentation fonctionnelle, technique et architectural
 | **Environnement de développement** | Guide d'installation et de configuration des outils (Java, Node, Docker) | [Consulter le guide](environnement.md) |
 | **Durcissement Sécurité (Hardening)** | Guide applicatif, infra (TLS 1.3, Vault, VPS, Trivy), PostgreSQL et checklist OWASP ASVS Niveau 2 | [Consulter le guide](security/hardening.md) |
 | **Sauvegardes & Restauration (PRA/DRP)** | Automatisation backups (PostgreSQL, MinIO, Vault), rétention 30j, RTO 1h / RPO 24h et tests mensuels | [Consulter le guide](ops/restore.md) |
+| **Runbooks d’incident** | Procédures de diagnostic et remédiation pour les incidents courants | [Consulter les runbooks](ops/runbooks/README.md) |
 | **Maquettes UI/UX (Figma)** | Design haute fidélité des écrans web et mobile | [Consulter le PDF](../Design%20LocaVite.pdf) |
 
 Toute décision ayant un impact significatif sur l'architecture doit être documentée dans un ADR.
