@@ -13,6 +13,7 @@ Ce dossier centralise la documentation fonctionnelle, technique et architectural
 | **Guide développeur** | Installation, conventions, workflow Git et stratégie de tests | [Consulter les guides](dev/setup.md) |
 | **Déploiement et monitoring** | Procédures de livraison, dashboards et alertes | [Consulter les opérations](ops/deployment.md) |
 | **Manuels utilisateurs** | Guides client, agence et administrateur en français et arabe | [Consulter les manuels](user/README.md) |
+| **Installation et déploiement** | Manuel d'installation local/Kubernetes et scripts | [Consulter le manuel](install/README.md) |
 | **Environnement de développement** | Guide d'installation et de configuration des outils (Java, Node, Docker) | [Consulter le guide](environnement.md) |
 | **Durcissement Sécurité (Hardening)** | Guide applicatif, infra (TLS 1.3, Vault, VPS, Trivy), PostgreSQL et checklist OWASP ASVS Niveau 2 | [Consulter le guide](security/hardening.md) |
 | **Sauvegardes & Restauration (PRA/DRP)** | Automatisation backups (PostgreSQL, MinIO, Vault), rétention 30j, RTO 1h / RPO 24h et tests mensuels | [Consulter le guide](ops/restore.md) |
